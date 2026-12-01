@@ -3,8 +3,8 @@
 // Remembered on the device only (no account needed).
 (function () {
     const MODES = [
-        { card: '.mode-card.easy', mode: 'EASY', key: 'flags-easy', link: '❓ How EASY works' },
-        { card: '.mode-card.hard', mode: 'HARD', key: 'flags-hard', link: '❓ How HARD works' },
+        { card: '.mode-card.easy', mode: 'EASY', key: 'flags-easy', link: 'How EASY works ❓' },
+        { card: '.mode-card.hard', mode: 'HARD', key: 'flags-hard', link: 'How HARD works ❓' },
     ];
     const PREFIX = 'mundoflag.tutorial.';      // same keys as MundoTutorial.markDone(...)
     const seen = function (key) {
