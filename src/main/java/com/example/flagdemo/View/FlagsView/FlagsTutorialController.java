@@ -44,11 +44,11 @@ public class FlagsTutorialController {
     // Round 1: a flag everyone knows; Italy -> Romania -> France reveals it in 3 steps
     private static final String ROUND1_TARGET = "France";
 
-    // Round 2: a real game, but only against well-known, simple flags
+    // Round 2: a real game, but only against well-known, simple flags (no flags made of many thin
+    // parts, like the United States or the United Kingdom: their outlines become a clutter of lines)
     private static final List<String> ROUND2_TARGETS = List.of(
             "Germany", "Japan", "Spain", "Canada", "Brazil", "Sweden", "Switzerland",
-            "Netherlands", "Ireland", "Poland", "Belgium", "Ukraine", "Greece",
-            "United States", "United Kingdom");
+            "Netherlands", "Ireland", "Poland", "Belgium", "Ukraine", "Greece");
 
     private final CountryController countryController;
 
