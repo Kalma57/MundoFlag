@@ -41,7 +41,7 @@
     font: inherit; font-weight: 800; color: #fff;
     background: linear-gradient(135deg, #4caf50, #2f7a34);
 }
-.tut-next[hidden] { display: none; }
+.tut-actions[hidden] { display: none; }
 
 .tut-pop { animation: tutPop .25s ease-out; }
 @keyframes tutPop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
