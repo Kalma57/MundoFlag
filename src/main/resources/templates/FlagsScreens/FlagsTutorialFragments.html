@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- Pieces of the Flags tutorial that go into the normal Flags pages, only during a tutorial
+     round (see FlagsTutorialController). Everything else lives in /js/tutorial.js,
+     /js/flags-tutorial.js and /css/tutorial.css. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Game page: loads the tutorial and tells it which round this is -->
+<th:block th:fragment="game">
+    <link rel="stylesheet" href="/css/tutorial.css?v=4">
+    <script th:inline="javascript">
+        window.FLAGS_TUTORIAL = {
+            round: [[${tutorialRound}]],
+            mode: [[${difficulty.name()}]],
+            targetFlag: [[${tutorialTargetFlag}]]
+        };
+    </script>
+    <script src="/js/tutorial.js?v=3"></script>
+    <script src="/js/flags-tutorial.js?v=4"></script>
+</th:block>
+
+<!-- End page after round 2 -->
+<div th:fragment="done" class="tutorial-done">
+    <link rel="stylesheet" href="/css/tutorial.css?v=4">
+    <p>🎓 Tutorial complete - you're ready!</p>
+    <a th:href="@{/Flags/start(difficulty=${difficulty.name()})}"
+       th:text="'Play ' + ${difficulty.name()} + ' for real'">Play EASY for real</a>
+</div>
+
+</body>
+</html>
