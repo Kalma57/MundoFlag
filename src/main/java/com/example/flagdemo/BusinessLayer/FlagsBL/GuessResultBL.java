@@ -250,7 +250,7 @@ public class GuessResultBL implements java.io.Serializable {
      * Wraps IOException as unchecked since encoding an in-memory BufferedImage
      * to a ByteArrayOutputStream does not perform real I/O and cannot realistically fail.
      */
-    private static String encodeToBase64(BufferedImage image) {
+    static String encodeToBase64(BufferedImage image) {
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             ImageIO.write(image, "png", baos);
@@ -269,9 +269,9 @@ public class GuessResultBL implements java.io.Serializable {
     private static final Color[] PALETTE = {RED, BLUE, YELLOW, GREEN, ORANGE, PURPLE, BLACK, WHITE, GRAY};
 
     // Index of GRAY in PALETTE: transparent pixels, i.e. the frame/background that is ignored
-    private static final int GRAY_INDEX = 8;
+    static final int GRAY_INDEX = 8;
 
-    private static final boolean[][] SIMILAR = new boolean[PALETTE.length][PALETTE.length];
+    static final boolean[][] SIMILAR = new boolean[PALETTE.length][PALETTE.length];
     static {
         for (int i = 0; i < PALETTE.length; i++) {
             for (int j = 0; j < PALETTE.length; j++) {
@@ -280,7 +280,8 @@ public class GuessResultBL implements java.io.Serializable {
         }
     }
 
-    private record FlagGrid(int width, int height, byte[] colorIndex) {}
+    // Package-private (with gridFor, GRAY_INDEX, SIMILAR, encodeToBase64): FlagOverlapOutlines uses them too
+    record FlagGrid(int width, int height, byte[] colorIndex) {}
 
     private static final Map<String, FlagGrid> GRID_CACHE = new ConcurrentHashMap<>();
     private static final Map<String, String> FLAG_BASE64_CACHE = new ConcurrentHashMap<>();
@@ -306,7 +307,7 @@ public class GuessResultBL implements java.io.Serializable {
         gridFor(country);
     }
 
-    private static FlagGrid gridFor(CountryBL country) {
+    static FlagGrid gridFor(CountryBL country) {
         return GRID_CACHE.computeIfAbsent(country.getFlagPath(), k -> buildGrid(country.getFlagImage()));
     }
 

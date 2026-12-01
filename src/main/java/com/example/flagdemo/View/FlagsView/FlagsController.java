@@ -93,6 +93,7 @@ public class FlagsController {
         model.addAttribute("viewModel",  viewModel);
         model.addAttribute("difficulty", viewModel.getDifficulty());
         model.addAttribute("gameId",     gameId);
+        FlagsTutorialController.addToModel(model, session, gameId, viewModel);
         return "FlagsScreens/FlagsGameScreen";
     }
 
@@ -225,6 +226,7 @@ public class FlagsController {
 
         // The finished game stays in the session (until the session expires) so this page can be
         // shown again on a refresh; it's small, since each guess's raw images were already released.
+        FlagsTutorialController.addToModel(model, session, gameId, viewModel);
         return "FlagsScreens/FlagsEndScreen";
     }
 
