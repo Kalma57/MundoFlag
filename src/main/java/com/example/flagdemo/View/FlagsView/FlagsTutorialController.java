@@ -23,15 +23,17 @@ import java.util.Random;
 import java.util.UUID;
 
 /**
- * The Flags EASY tutorial.
+ * The Flags tutorials, one for EASY and one for HARD.
  *
- * A tutorial round is a normal EASY game on the normal Flags game page and endpoints; this class
- * only starts it with a chosen target and remembers that it is a tutorial. Everything else that is
- * tutorial-specific lives in FlagOverlapOutlines and in the tutorial's own JS, CSS and template
- * fragments (FlagsScreens/FlagsTutorialFragments.html).
+ * A tutorial round is a normal EASY or HARD game on the normal Flags game page and endpoints; this
+ * class only starts it with a chosen target and remembers that it is a tutorial. Everything else
+ * that is tutorial-specific lives in FlagOverlapOutlines and in the tutorial's own JS, CSS and
+ * template fragments (FlagsScreens/FlagsTutorialFragments.html).
  *
- * Round 1: the target is France and the page shows it; three set guesses show how hints build up.
- * Round 2: a real game against a well-known flag, with coloured outlines on every guess.
+ * Round 1: the target is France and the page shows it; three set guesses show how the hints work.
+ * Round 2: a real game against a well-known flag, with an extra picture on every guess -
+ *          HARD: coloured outlines around the matching areas, on the guess and on the result;
+ *          EASY: a third picture showing what the guess revealed for the first time.
  *
  * Not counted in the stats: GameCountInterceptor only counts .../start addresses.
  */
@@ -54,9 +56,10 @@ public class FlagsTutorialController {
         this.countryController = countryController;
     }
 
-    /** Starts a tutorial round as a normal EASY game, and remembers that it is one. */
+    /** Starts a tutorial round as a normal EASY or HARD game, and remembers that it is one. */
     @GetMapping("")
     public String start(@RequestParam(name = "round", defaultValue = "1") int round,
+                        @RequestParam(name = "mode", defaultValue = "EASY") DifficultyLevel mode,
                         HttpSession session) throws SQLException {
         int tutorialRound = round == 2 ? 2 : 1;
         CountryBL target = tutorialRound == 1
@@ -65,28 +68,39 @@ public class FlagsTutorialController {
 
         String gameId = UUID.randomUUID().toString();
         FlagsViewModel viewModel = new FlagsViewModel(countryController);
-        viewModel.StartNewGame(DifficultyLevel.EASY);
+        viewModel.StartNewGame(mode);
         if (target != null) viewModel.setTargetCountry(target);   // else keep the random one
 
         session.setAttribute("flagsVM_" + gameId, viewModel);
         session.setAttribute(key(gameId), tutorialRound);
-        return "redirect:/Flags/play?gameId=" + gameId + "&difficulty=EASY";
+        return "redirect:/Flags/play?gameId=" + gameId + "&difficulty=" + mode.name();
     }
 
-    /** Round 2: the outline picture for guess number {@code guess} (1 = the first) of this game. */
-    @GetMapping("/outlines")
+    /**
+     * Round 2: the extra picture for guess number {@code guess} (1 = the first) of this game.
+     * HARD: the outlines of the matching areas. EASY: what this guess revealed for the first time,
+     * and how much of the flag that is.
+     */
+    @GetMapping("/picture")
     @ResponseBody
-    public Map<String, Object> outlines(@RequestParam("gameId") String gameId,
-                                        @RequestParam("guess") int guess,
-                                        HttpSession session) {
+    public Map<String, Object> picture(@RequestParam("gameId") String gameId,
+                                       @RequestParam("guess") int guess,
+                                       HttpSession session) {
         FlagsViewModel viewModel = (FlagsViewModel) session.getAttribute("flagsVM_" + gameId);
         if (viewModel == null || round(session, gameId) != 2) return Map.of("ok", false);
         List<GuessResultBL> guesses = viewModel.getGuesses();
         if (guess < 1 || guess > guesses.size()) return Map.of("ok", false);
 
         GuessResultBL g = guesses.get(guess - 1);
-        return Map.of("ok", true,
-                "image", FlagOverlapOutlines.base64(g.getGuessedCountry(), g.getTargetCountry()));
+        if (viewModel.getDifficulty() == DifficultyLevel.HARD) {
+            return Map.of("ok", true,
+                    "image", FlagOverlapOutlines.outlines(g.getGuessedCountry(), g.getTargetCountry()));
+        }
+        List<CountryBL> earlier = new ArrayList<>();
+        for (GuessResultBL e : guesses.subList(0, guess - 1)) earlier.add(e.getGuessedCountry());
+        FlagOverlapOutlines.NewAreas fresh =
+                FlagOverlapOutlines.newAreas(earlier, g.getGuessedCountry(), g.getTargetCountry());
+        return Map.of("ok", true, "image", fresh.base64(), "newPercent", fresh.percent());
     }
 
     /**

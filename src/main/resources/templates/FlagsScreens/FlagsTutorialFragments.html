@@ -7,19 +7,24 @@
 
 <!-- Game page: loads the tutorial and tells it which round this is -->
 <th:block th:fragment="game">
-    <link rel="stylesheet" href="/css/tutorial.css?v=1">
+    <link rel="stylesheet" href="/css/tutorial.css?v=2">
     <script th:inline="javascript">
-        window.FLAGS_TUTORIAL = { round: [[${tutorialRound}]], targetFlag: [[${tutorialTargetFlag}]] };
+        window.FLAGS_TUTORIAL = {
+            round: [[${tutorialRound}]],
+            mode: [[${difficulty.name()}]],
+            targetFlag: [[${tutorialTargetFlag}]]
+        };
     </script>
-    <script src="/js/tutorial.js?v=1"></script>
-    <script src="/js/flags-tutorial.js?v=1"></script>
+    <script src="/js/tutorial.js?v=2"></script>
+    <script src="/js/flags-tutorial.js?v=2"></script>
 </th:block>
 
 <!-- End page after round 2 -->
 <div th:fragment="done" class="tutorial-done">
-    <link rel="stylesheet" href="/css/tutorial.css?v=1">
+    <link rel="stylesheet" href="/css/tutorial.css?v=2">
     <p>🎓 Tutorial complete - you're ready!</p>
-    <a href="/Flags/start?difficulty=EASY">Play EASY for real</a>
+    <a th:href="@{/Flags/start(difficulty=${difficulty.name()})}"
+       th:text="'Play ' + ${difficulty.name()} + ' for real'">Play EASY for real</a>
 </div>
 
 </body>
