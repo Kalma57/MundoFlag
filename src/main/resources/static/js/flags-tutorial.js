@@ -155,14 +155,14 @@
     const easyRound2 = [
         yourTurn, firstGuess,
         { target: lastRow('.new-flag'), title: 'What\'s new',
-          text: 'This extra picture shows only what <b>this guess revealed for the first time</b> (striped). Everything else is faded.' },
+          text: 'This extra picture shows only what <b>this guess revealed for the first time</b> (striped). Everything else is faded. You\'ll see it <b>only in the tutorial</b>.' },
         keepGoing,
     ];
 
     const hardRound2 = [
         yourTurn, firstGuess,
         { target: lastRow('.guessed-flag'), title: 'Coloured outlines',
-          text: 'Every area of your flag that matched gets a <b>coloured outline</b>, so you can see exactly which parts of it were right. No outline = nothing matched.' },
+          text: 'Every area of your flag that matched gets a <b>coloured outline</b>, so you can see exactly which parts of it were right. No outline = nothing matched. The outlines are <b>only in the tutorial</b>.' },
         keepGoing,
     ];
 
