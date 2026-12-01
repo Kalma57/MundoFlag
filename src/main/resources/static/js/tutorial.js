@@ -67,8 +67,11 @@
         this.bubble.querySelector('.tut-progress').textContent = (i + 1) + ' / ' + this.steps.length;
         this.bubble.querySelector('.tut-title').textContent = step.title || '';
         this.bubble.querySelector('.tut-text').innerHTML = step.text;
+        // A step that waits for something in the game has no buttons at all: no Next (the action
+        // moves it on), and no Skip - the player's finger is aimed at the game right next to the
+        // bubble, where a missed tap must not end the tutorial. Skip is back on the next step.
+        this.bubble.querySelector('.tut-actions').hidden = !!step.waitFor;
         const next = this.bubble.querySelector('.tut-next');
-        next.hidden = !!step.waitFor;
         next.textContent = step.nextLabel || 'Next';
         // While the step waits for the player, let clicks reach the game
         this.blocker.style.pointerEvents = step.waitFor ? 'none' : 'auto';
