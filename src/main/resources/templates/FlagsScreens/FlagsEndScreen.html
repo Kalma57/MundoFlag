@@ -417,6 +417,8 @@
 
   </h1>
 
+  <th:block th:if="${tutorialRound == 2}" th:insert="~{FlagsScreens/FlagsTutorialFragments :: done}"></th:block>
+
   <p>Attempts: <span th:text="${attempts}">0</span></p>
 
   <p>The country was:

@@ -455,7 +455,7 @@
         // browser history - so Back from the end screen returns to the lobby instead of bouncing
         // into a finished game. (The plain form posts stay as the fallback without JavaScript.)
         let ending = false;
-        async function endGame(path) {
+        async function endGame(path, next) {
             if (ending) return;
             ending = true;
             try {
@@ -466,10 +466,17 @@
                     redirect: 'manual'
                 });
             } catch (err) { /* the end page itself sends us on if the game is already gone */ }
-            window.location.replace('/Flags/end?gameId=' + encodeURIComponent(gameId));
+            window.location.replace(next || '/Flags/end?gameId=' + encodeURIComponent(gameId));
         }
 
-        function finishGame() { endGame('/Flags/finish'); }
+        function finishGame() {
+            // Another script on the page (the tutorial) may cancel this and finish the game itself
+            if (!document.dispatchEvent(new CustomEvent('flags:win', { cancelable: true }))) return;
+            endGame('/Flags/finish');
+        }
+
+        // Lets another script on the page finish the game and choose where to go next
+        window.FlagsGame = { finish: function (next) { endGame('/Flags/finish', next); } };
 
         document.querySelector('form[action="/Flags/giveup"]').addEventListener('submit', function (e) {
             e.preventDefault();
@@ -509,6 +516,8 @@
             e.preventDefault();
             const name = input.value.trim();
             if (!name) return;
+            // Another script on the page (the tutorial) may cancel a guess before it is sent
+            if (!document.dispatchEvent(new CustomEvent('flags:before-guess', { cancelable: true, detail: { name: name } }))) return;
 
             button.disabled = true;
             showError('');
@@ -530,7 +539,10 @@
                     showError(data.error || 'Something went wrong. Please try again.');
                     return;
                 }
-                if (data.guessedName) addRow(data);
+                if (data.guessedName) {
+                    addRow(data);
+                    document.dispatchEvent(new CustomEvent('flags:guess', { detail: data }));
+                }
                 if (data.finished) { finishGame(); return; }
                 input.value = '';
             } catch (err) {
@@ -554,6 +566,7 @@
     });
 </script>
 
+<th:block th:if="${tutorialRound > 0}" th:insert="~{FlagsScreens/FlagsTutorialFragments :: game}"></th:block>
 <script src="/js/bg-music.js?v=4"></script>
 <script src="/js/mobile.js?v=3"></script>
 </body>

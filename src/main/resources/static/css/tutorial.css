@@ -1,0 +1,101 @@
+/* MundoFlag tutorials: everything they add to the normal pages.
+   Loaded only on tutorial rounds (FlagsTutorialFragments.html) and on the Flags lobby. */
+
+/* ---------- The engine: dimmed page, lit window around one element, a speech bubble ----------
+   Layers: the dimming sits under the country suggestions (10000, mobile.css) so they stay usable,
+   and the bubble sits over everything, including the music button (9999, bg-music.js). */
+.tut-blocker { position: fixed; inset: 0; z-index: 9990; }
+
+.tut-spot {
+    position: fixed; z-index: 9991; pointer-events: none;
+    border-radius: 14px;
+    box-shadow: 0 0 0 3px #3fc1aa, 0 0 0 9999px rgba(15, 30, 28, 0.62);
+    transition: left .25s, top .25s, width .25s, height .25s;
+}
+
+.tut-bubble {
+    position: fixed; z-index: 10005;
+    width: min(340px, calc(100vw - 24px));
+    box-sizing: border-box;
+    background: #fff; color: #1f3b37;
+    border-radius: 16px; padding: 14px 18px 12px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    font-family: 'Nunito', sans-serif;
+    text-align: left;
+}
+.tut-progress { font-size: 12px; font-weight: 800; letter-spacing: 1px; color: #7a9a94; }
+.tut-title {
+    font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 20px; line-height: 1.2;
+    margin: 2px 0 4px; color: #2f7a34;
+}
+.tut-text { font-size: 16px; line-height: 1.45; margin: 0 0 12px; }
+.tut-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tut-skip {
+    background: none; border: none; padding: 4px 0; cursor: pointer;
+    font: inherit; font-size: 14px; color: #7a9a94; text-decoration: underline;
+}
+.tut-next {
+    border: none; border-radius: 999px; padding: 8px 22px; cursor: pointer;
+    font: inherit; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, #4caf50, #2f7a34);
+}
+.tut-next[hidden] { display: none; }
+
+.tut-pop { animation: tutPop .25s ease-out; }
+@keyframes tutPop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+.tut-shake { animation: tutShake .4s; }
+@keyframes tutShake {
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+
+/* ---------- Flags round 1: the secret flag, shown only in the tutorial ---------- */
+.tutorial-target { display: flex; flex-direction: column; align-items: center; margin: 6px auto 14px; }
+.tutorial-target img {
+    width: 240px; max-width: 70vw; aspect-ratio: 4 / 3; object-fit: cover;
+    border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* ---------- Flags round 2: the outline picture sits exactly on the flag under it ---------- */
+.flag-frame { display: inline-block; position: relative; line-height: 0; }
+.flag-frame > img.overlap {
+    position: absolute; inset: 0;
+    width: 100% !important; height: 100% !important;
+    box-shadow: none !important; pointer-events: none;
+}
+@media (max-width: 700px) {
+    .flag-frame { display: block; width: 100%; }
+}
+
+/* ---------- Flags end page after round 2 ---------- */
+.tutorial-done {
+    margin: 10px auto 16px; padding: 12px 16px; border-radius: 14px;
+    background: #e1f5ee; max-width: 420px;
+}
+.tutorial-done p { margin: 0 0 6px; }
+.tutorial-done a { font-weight: 800; color: #2f7a34; }
+
+/* ---------- Flags lobby: "How to play" link and the first-time offer ---------- */
+.how-to-play {
+    display: block; width: fit-content; margin: 22px auto 0;
+    color: #2f7a34; font-weight: 800; text-decoration: none;
+    padding: 8px 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.7);
+    position: relative; z-index: 1;
+}
+.tut-offer {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(15, 30, 28, 0.55); padding: 16px;
+}
+.tut-offer[hidden] { display: none; }
+.tut-offer-box {
+    background: #fff; border-radius: 18px; padding: 24px; max-width: 360px; width: 100%;
+    box-sizing: border-box; text-align: center; box-shadow: 0 16px 50px rgba(0, 0, 0, 0.3);
+}
+.tut-offer-box h2 { margin: 0 0 6px; color: #2f7a34; }
+.tut-offer-box p { margin: 0 0 18px; color: #4a6b66; }
+.tut-offer-yes, .tut-offer-no {
+    display: block; padding: 12px; border-radius: 999px; font-weight: 800; text-decoration: none;
+}
+.tut-offer-yes { background: linear-gradient(135deg, #4caf50, #2f7a34); color: #fff; margin-bottom: 8px; }
+.tut-offer-no { color: #7a9a94; }
