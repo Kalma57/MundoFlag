@@ -1,4 +1,4 @@
-// Flags lobby: a short tutorial link inside the EASY and HARD cards, and - the first time one of
+// Flags lobby: a tutorial button under the EASY and HARD cards, and - the first time one of
 // them is pressed on this device - an offer to take that mode's tutorial first.
 // Remembered on the device only (no account needed).
 (function () {
@@ -36,25 +36,27 @@
     offer.addEventListener('click', function (e) { if (e.target === offer) offer.hidden = true; });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') offer.hidden = true; });
 
+    /** A grid slot that holds one card and, for EASY / HARD, its tutorial button under it. */
+    function slotFor() {
+        const slot = document.createElement('div');
+        slot.className = 'mode-slot';
+        return slot;
+    }
+
     MODES.forEach(function (m) {
         const card = document.querySelector(m.card);
         if (!card) return;
 
-        // The link sits inside the card (a link can't contain another link, so it is a
-        // button-like span that opens the tutorial instead of the game)
-        const link = document.createElement('span');
+        // A separate button under the card (a slot holds the card and its button, so the grid
+        // keeps one item per mode)
+        const slot = slotFor();
+        card.parentNode.insertBefore(slot, card);
+        slot.appendChild(card);
+        const link = document.createElement('a');
         link.className = 'mode-howto';
-        link.setAttribute('role', 'link');
-        link.tabIndex = 0;
+        link.href = tutorialUrl(m.mode);
         link.textContent = m.link;
-        const open = function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            window.location.href = tutorialUrl(m.mode);
-        };
-        link.addEventListener('click', open);
-        link.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') open(e); });
-        card.appendChild(link);
+        slot.appendChild(link);
 
         card.addEventListener('click', function (e) {
             if (seen(m.key)) return;
@@ -65,5 +67,18 @@
             no.href = card.getAttribute('href');
             offer.hidden = false;
         });
+    });
+
+    // The other cards get an invisible button of the same size, so every card in a row stays
+    // the same height (on phones, where cards are stacked, it takes no room)
+    document.querySelectorAll('.modes-grid > .mode-card').forEach(function (card) {
+        const slot = slotFor();
+        card.parentNode.insertBefore(slot, card);
+        slot.appendChild(card);
+        const spacer = document.createElement('span');
+        spacer.className = 'mode-howto mode-howto-spacer';
+        spacer.setAttribute('aria-hidden', 'true');
+        spacer.textContent = '-';
+        slot.appendChild(spacer);
     });
 })();

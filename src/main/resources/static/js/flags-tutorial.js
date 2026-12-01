@@ -4,7 +4,7 @@
 // show how the hints work. Round 2: a real game against a well-known flag, with an extra picture
 // on every guess (drawn by the server):
 //   EASY - a third picture, "what's new": the areas this guess revealed for the first time;
-//   HARD - a coloured outline around each matching area, on the guess and on the result.
+//   HARD - a coloured outline around each matching area of the guessed flag.
 //
 // The game page knows nothing about the tutorial: it only announces what happens
 // (flags:before-guess, flags:guess, flags:win) and this script listens.
@@ -63,8 +63,10 @@
             if (!data.ok || !row) return;
 
             if (mode === 'HARD') {
-                // Outlines on both the guessed flag and the result
-                row.querySelectorAll('.flag img:not(.overlap)').forEach(function (img) { overlay(img, data.image); });
+                // Outlines on the guessed flag only (HARD results don't build up, so the green
+                // there already shows the same areas)
+                const guessed = row.querySelector('.guessed-flag img:not(.overlap)');
+                if (guessed) overlay(guessed, data.image);
                 return;
             }
 
@@ -159,8 +161,8 @@
 
     const hardRound2 = [
         yourTurn, firstGuess,
-        { target: lastRow(), title: 'Coloured outlines',
-          text: 'Every area where your flag matched gets its own <b>coloured outline</b> - the same colour on your flag and on the result, so you can see exactly which part was right.' },
+        { target: lastRow('.guessed-flag'), title: 'Coloured outlines',
+          text: 'Every area of your flag that matched gets a <b>coloured outline</b>, so you can see exactly which parts of it were right. No outline = nothing matched.' },
         keepGoing,
     ];
 

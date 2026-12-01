@@ -80,14 +80,23 @@
 .tutorial-done p { margin: 0 0 6px; }
 .tutorial-done a { font-weight: 800; color: #2f7a34; }
 
-/* ---------- Flags lobby: tutorial link inside the EASY / HARD cards, and the first-time offer ---------- */
+/* ---------- Flags lobby: tutorial button under the EASY / HARD cards, and the first-time offer ---------- */
+.mode-slot { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.mode-slot > .mode-card { flex: 1; }
 .mode-howto {
-    margin-top: 2px; padding: 4px 12px; border-radius: 999px;
-    font-size: 14px; font-weight: 800; color: #2f7a34;
-    background: rgba(76, 175, 80, 0.12);
-    cursor: pointer;
+    display: block; text-align: center; text-decoration: none;
+    padding: 14px 16px; border-radius: 16px;
+    font-size: 17px; font-weight: 800; color: #2f7a34;
+    background: rgba(255, 255, 255, 0.85);
+    border: 2px solid rgba(76, 175, 80, 0.45);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    transition: transform .2s, background .2s;
 }
-.mode-howto:hover, .mode-howto:focus-visible { background: rgba(76, 175, 80, 0.25); outline: none; }
+.mode-howto:hover, .mode-howto:focus-visible { background: #fff; transform: translateY(-2px); }
+.mode-howto-spacer { visibility: hidden; }
+@media (max-width: 700px) {
+    .mode-howto-spacer { display: none; }
+}
 .tut-offer {
     position: fixed; inset: 0; z-index: 1000;
     display: flex; align-items: center; justify-content: center;
