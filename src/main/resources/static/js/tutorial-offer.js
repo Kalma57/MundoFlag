@@ -1,11 +1,13 @@
-// Flags lobby: a tutorial button under the EASY and HARD cards, and - the first time one of
-// them is pressed on this device - an offer to take that mode's tutorial first.
+// Game lobbies: a tutorial button under the cards that have a tutorial, and - the first time one
+// of those cards is pressed on this device - an offer to take its tutorial first.
 // Remembered on the device only (no account needed).
+//
+// Each lobby says which cards get one, before loading this file:
+//   window.TUTORIAL_OFFERS = [{ card: '<selector>', mode: 'EASY', key: 'flags-easy',
+//                               link: 'How EASY works ❓', url: '/Flags/tutorial?mode=EASY' }, ...]
 (function () {
-    const MODES = [
-        { card: '.mode-card.easy', mode: 'EASY', key: 'flags-easy', link: 'How EASY works ❓' },
-        { card: '.mode-card.hard', mode: 'HARD', key: 'flags-hard', link: 'How HARD works ❓' },
-    ];
+    const MODES = window.TUTORIAL_OFFERS || [];
+    if (!MODES.length) return;
     const PREFIX = 'mundoflag.tutorial.';      // same keys as MundoTutorial.markDone(...)
     const seen = function (key) {
         try { return localStorage.getItem(PREFIX + key) === 'done'; } catch (e) { return true; }  // no storage: don't nag
@@ -13,7 +15,6 @@
     const markSeen = function (key) {
         try { localStorage.setItem(PREFIX + key, 'done'); } catch (e) { /* storage blocked */ }
     };
-    const tutorialUrl = function (mode) { return '/Flags/tutorial?mode=' + mode; };
 
     // One offer box, filled in for whichever mode was pressed
     const offer = document.createElement('div');
@@ -54,7 +55,7 @@
         slot.appendChild(card);
         const link = document.createElement('a');
         link.className = 'mode-howto';
-        link.href = tutorialUrl(m.mode);
+        link.href = m.url;
         link.textContent = m.link;
         slot.appendChild(link);
 
@@ -63,7 +64,7 @@
             e.preventDefault();
             offeredKey = m.key;
             title.textContent = 'First time playing ' + m.mode + '?';
-            yes.href = tutorialUrl(m.mode);
+            yes.href = m.url;
             no.href = card.getAttribute('href');
             offer.hidden = false;
         });

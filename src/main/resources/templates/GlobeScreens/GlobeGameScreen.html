@@ -885,9 +885,14 @@
   let guessesArray   = [];
   let hintsUsedCount = 0;
 
+  /* Lets another script on the page (the tutorial) paint and show countries on the globe */
+  window.GlobeGame = { colorCountry, focusOnCountry, ready: false };
+
   initGlobe().finally(() => {
     const overlay = document.getElementById('globeLoadingOverlay');
     if (overlay) overlay.classList.add('hidden');
+    window.GlobeGame.ready = true;
+    document.dispatchEvent(new CustomEvent('globe:ready'));
   });
 
   /* Confetti burst — colors matching the green theme, same pattern as Flags' end screen */
@@ -1038,6 +1043,7 @@
     renderEndScreenHistory();
 
     overlay.style.display = "flex";
+    document.dispatchEvent(new CustomEvent('globe:end', { detail: { won: isWin } }));
 
     document.getElementById("countryInput").disabled = true;
     document.getElementById("guessBtn").disabled     = true;
@@ -1051,6 +1057,9 @@
     const country = input.value.trim();
 
     if (!country) { alert("Please choose a country."); return; }
+
+    /* Another script on the page (the tutorial) may cancel a guess before it is sent */
+    if (!document.dispatchEvent(new CustomEvent('globe:before-guess', { cancelable: true, detail: { name: country } }))) return;
 
     try {
       const response = await fetch("/Globe/guess/ajax", {
@@ -1089,6 +1098,14 @@
           const toast = document.getElementById('neighbor-toast');
           toast.classList.add('show');
           setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        document.dispatchEvent(new CustomEvent('globe:guess', { detail: result }));
+
+        /* Another script on the page (the tutorial) may cancel the win screen */
+        if (result.isCorrect && !document.dispatchEvent(new CustomEvent('globe:win', { cancelable: true }))) {
+          input.value = "";
+          return;
         }
 
         if (result.isCorrect) {
@@ -1273,6 +1290,7 @@
   });
 </script>
 
+<th:block th:if="${tutorialRound != null and tutorialRound > 0}" th:insert="~{GlobeScreens/GlobeTutorialFragments :: game}"></th:block>
 <script src="/js/game-expired.js?v=1"></script>
 <script src="/js/bg-music.js?v=4"></script>
 <script src="/js/mobile.js?v=3"></script>
