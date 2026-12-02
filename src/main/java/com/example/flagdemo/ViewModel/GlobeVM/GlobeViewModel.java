@@ -105,6 +105,10 @@ public class GlobeViewModel implements java.io.Serializable {
         return this.gm.getTargetCountry();
     }
 
+    public void setTargetCountry(CountryBL country) {
+        this.gm.setTargetCountry(country);
+    }
+
     /**
      * Indicates whether the correct country was guessed.
      */
