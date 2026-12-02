@@ -148,7 +148,7 @@ public class PvpMatchEngineBL implements java.io.Serializable {
     private CountryBL selectRandomCountry() throws SQLException {
         // Pick directly from the loaded country list rather than a random ID in
         // [1, count] - see FlagsMatchEngineBL for why (DB row IDs aren't contiguous).
-        List<CountryBL> allCountries = cc.getAllCountries();
+        List<CountryBL> allCountries = cc.getFlagGameCountries();
         Random rand = new Random();
         return allCountries.get(rand.nextInt(allCountries.size()));
     }
@@ -167,7 +167,7 @@ public class PvpMatchEngineBL implements java.io.Serializable {
         if (matchOver || paused) return null;
         if (currentRoundWinner != PvpRoundWinner.NONE) return null;
 
-        CountryBL guessedCountry = cc.getCountryByName(countryName);
+        CountryBL guessedCountry = cc.getFlagGameCountryByName(countryName);
         GuessResultBL result;
 
         if (slot == 1) {

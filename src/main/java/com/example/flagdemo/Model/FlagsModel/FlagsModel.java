@@ -47,7 +47,7 @@ public class FlagsModel implements java.io.Serializable {
      */
     public FlagsModel(CountryController cc) throws SQLException {
         gs = new GameService(cc);
-        this.allCountries = gs.getEngine().getCc().getAllCountries();
+        this.allCountries = gs.getEngine().getCc().getFlagGameCountries();
         this.guesses = new ArrayList<>();
     }
 
