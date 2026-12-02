@@ -22,7 +22,7 @@ public class FlagsBlitzModel implements java.io.Serializable {
 
     public FlagsBlitzModel(CountryController cc, DifficultyLevel difficulty, AiSkillLevel aiLevel, double durationSeconds) {
         this.service = new FlagsBlitzService(cc, difficulty, aiLevel, durationSeconds);
-        this.allCountries = cc.getAllCountries();
+        this.allCountries = cc.getFlagGameCountries();
     }
 
     public void startMatch() {

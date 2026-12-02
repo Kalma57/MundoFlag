@@ -115,7 +115,7 @@ public class FlagsMatchEngineBL implements java.io.Serializable {
         // (e.g. countries with missing flag images have been removed from the table,
         // leaving gaps), so looking up a random ID could silently return null and
         // crash later rounds — more rounds (Best of 7) meant more chances to hit a gap.
-        List<CountryBL> allCountries = cc.getAllCountries();
+        List<CountryBL> allCountries = cc.getFlagGameCountries();
         Random rand = new Random();
         return allCountries.get(rand.nextInt(allCountries.size()));
     }
@@ -138,7 +138,7 @@ public class FlagsMatchEngineBL implements java.io.Serializable {
         if (currentRoundWinner != RoundWinner.NONE) return null;
 
         humanAttemptsThisRound++;
-        CountryBL guessedCountry = cc.getCountryByName(countryName);
+        CountryBL guessedCountry = cc.getFlagGameCountryByName(countryName);
 
         GuessResultBL result;
         if (difficulty == DifficultyLevel.EASY) {

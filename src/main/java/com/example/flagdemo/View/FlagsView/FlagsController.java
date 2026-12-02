@@ -108,7 +108,7 @@ public class FlagsController {
         if (viewModel == null) return "redirect:/Flags";
         if (isOver(session, gameId)) return "redirect:/Flags/end?gameId=" + gameId;
 
-        if (countryController.getCountryByName(countryName.trim()) != null) {
+        if (countryController.getFlagGameCountryByName(countryName.trim()) != null) {
             viewModel.Guess(countryName.trim());
         }
         if (viewModel.isCorrect()) {
@@ -147,7 +147,7 @@ public class FlagsController {
             data.put("finished", true);
             return data;
         }
-        if (countryController.getCountryByName(countryName.trim()) == null) {
+        if (countryController.getFlagGameCountryByName(countryName.trim()) == null) {
             data.put("ok", false);
             data.put("error", "Pick a country from the list.");
             return data;

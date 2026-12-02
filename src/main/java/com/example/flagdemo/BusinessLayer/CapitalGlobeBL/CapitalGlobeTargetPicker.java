@@ -44,7 +44,7 @@ public final class CapitalGlobeTargetPicker {
 
     public static List<CountryBL> eligibleTargets(CountryController cc) {
         List<CountryBL> pool = new ArrayList<>();
-        for (CountryBL c : cc.getAllCountries()) {
+        for (CountryBL c : cc.getFlagGameCountries()) {
             if (!c.hasCapital()) continue;
             if (c.getLatitude() == 0.0 && c.getLongitude() == 0.0) continue;
             if (TOO_SMALL_FOR_GLOBE.contains(c.getName())) continue;

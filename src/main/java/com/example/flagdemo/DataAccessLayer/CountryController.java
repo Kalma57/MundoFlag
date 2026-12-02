@@ -94,6 +94,34 @@ public class CountryController implements java.io.Serializable {
         return allCountriesCache;
     }
 
+    // ----------------- Games that show a flag (Flags, Capital Cities) -----------------
+
+    private transient volatile List<CountryBL> flagGameCountriesCache;
+
+    /**
+     * Every country except the territories whose flag is an exact copy of another country's
+     * (see {@link SameFlagCopies}) - the countries the flag games pick from and offer as answers.
+     */
+    public List<CountryBL> getFlagGameCountries() {
+        if (flagGameCountriesCache == null) {
+            flagGameCountriesCache = getAllCountries().stream()
+                    .filter(c -> !SameFlagCopies.isCopy(c.getName()))
+                    .toList();
+        }
+        return flagGameCountriesCache;
+    }
+
+    /**
+     * Like {@link #getCountryByName(String)}, for the flag games: a territory whose flag is a copy
+     * of another country's counts as that main country (typing "Réunion" is a guess of France -
+     * the flag is the same). Returns null for an unknown name.
+     */
+    public CountryBL getFlagGameCountryByName(String countryName) {
+        CountryBL c = getCountryByName(countryName);
+        if (c == null || !SameFlagCopies.isCopy(c.getName())) return c;
+        return getCountryByName(SameFlagCopies.MAIN_COUNTRY_OF.get(c.getName()));
+    }
+
     public int getNumberOfAllCountries() {
         return cr.getAllCountries().size();
     }
