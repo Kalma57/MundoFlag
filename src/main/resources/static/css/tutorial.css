@@ -116,3 +116,33 @@
 }
 .tut-offer-yes { background: linear-gradient(135deg, #4caf50, #2f7a34); color: #fff; margin-bottom: 8px; }
 .tut-offer-no { color: #7a9a94; }
+
+/* ---------- Globe round 1: the secret country, shown only in the tutorial ---------- */
+.globe-target {
+    width: fit-content; margin: 6px auto 14px; padding: 10px 18px;
+    background: rgba(255, 255, 255, 0.85); border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    position: relative; z-index: 1;
+}
+.globe-target-row { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.globe-target-row img {
+    width: 56px; height: 42px; object-fit: cover; aspect-ratio: auto;
+    border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+.globe-target-row span {
+    font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 26px; font-weight: 800; color: #3B82F6;
+}
+
+/* ---------- Globe round 2: Warmer / Colder on each guess ---------- */
+.hotcold {
+    font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+    white-space: nowrap;
+}
+.hotcold.warmer { background: #ffe4d6; color: #c2410c; }
+.hotcold.colder { background: #dbeafe; color: #1d4ed8; }
+
+/* ---------- Globe end screen after round 2 ---------- */
+.tutorial-done-line {
+    margin: 10px auto; padding: 10px 14px; border-radius: 14px;
+    background: #e1f5ee; font-weight: 700; color: #1f3b37;
+}

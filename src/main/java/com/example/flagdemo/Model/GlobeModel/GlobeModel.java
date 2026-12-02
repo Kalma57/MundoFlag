@@ -108,4 +108,14 @@ public class GlobeModel implements java.io.Serializable {
     public CountryBL getTargetCountry() {
         return this.targetCountry;
     }
+
+    /**
+     * Replaces the target of the current game (used by the tutorial, which picks its own).
+     * Sets it in the engine, which checks the guesses, and in this model's own copy, which the
+     * give-up and hint answers read.
+     */
+    public void setTargetCountry(CountryBL country) {
+        gs.getEngine().setTargetCountry(country);
+        this.targetCountry = country;
+    }
 }
