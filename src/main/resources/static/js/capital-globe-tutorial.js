@@ -1,4 +1,4 @@
-// Capital Locations (REGULAR) tutorial (loaded only during a tutorial round - see
+// Capital Globe tutorial (loaded only during a tutorial round - see
 // CapitalGlobeTutorialFragments.html).
 //
 // Round 1: the capital is Paris; its country (France) is shown and painted blue. The player spins

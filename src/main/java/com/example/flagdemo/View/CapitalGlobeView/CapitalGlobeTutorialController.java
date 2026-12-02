@@ -19,7 +19,7 @@ import java.util.Random;
 import java.util.UUID;
 
 /**
- * The Capital Locations (REGULAR) tutorial.
+ * The Capital Globe tutorial (the Capital Locations game, played on its REGULAR format).
  *
  * A tutorial round is a normal Capital Locations game on the normal game page and endpoints
  * (CapitalGlobeController); this class only starts it with a chosen target and tells the page
