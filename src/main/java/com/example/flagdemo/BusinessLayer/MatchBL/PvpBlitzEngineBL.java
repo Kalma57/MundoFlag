@@ -96,7 +96,7 @@ public class PvpBlitzEngineBL implements java.io.Serializable {
      * both players' progress and the clock.
      */
     public synchronized void startMatch() {
-        queue = new ArrayList<>(cc.getAllCountries());
+        queue = new ArrayList<>(cc.getFlagGameCountries());
         Collections.shuffle(queue);
 
         matchStartTimeMillis = System.currentTimeMillis();
@@ -140,7 +140,7 @@ public class PvpBlitzEngineBL implements java.io.Serializable {
         if (matchOver || paused) return null;
 
         CountryBL target = queue.get(slot == 1 ? queueIndex1 : queueIndex2);
-        CountryBL guessedCountry = cc.getCountryByName(countryName);
+        CountryBL guessedCountry = cc.getFlagGameCountryByName(countryName);
         GuessResultBL result;
 
         if (slot == 1) {

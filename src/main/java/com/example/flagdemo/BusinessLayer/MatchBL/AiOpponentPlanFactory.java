@@ -67,7 +67,7 @@ public class AiOpponentPlanFactory {
         Collections.sort(timestamps);
         timestamps.add(solveTime); // final, correct attempt
 
-        List<CountryBL> candidates = pickCandidates(cc.getAllCountries(), target, attempts - 1, sampleSize);
+        List<CountryBL> candidates = pickCandidates(cc.getFlagGameCountries(), target, attempts - 1, sampleSize);
         List<Integer> percents = computeDisplayedPercents(candidates, target, flagRevealDifficulty);
 
         return new AiOpponentPlan(timestamps, percents);

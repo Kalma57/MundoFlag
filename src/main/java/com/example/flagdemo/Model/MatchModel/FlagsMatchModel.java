@@ -22,7 +22,7 @@ public class FlagsMatchModel implements java.io.Serializable {
 
     public FlagsMatchModel(CountryController cc, DifficultyLevel difficulty, AiSkillLevel aiLevel, int pointsToWin) throws SQLException {
         this.service = new FlagsMatchService(cc, difficulty, aiLevel, pointsToWin);
-        this.allCountries = cc.getAllCountries();
+        this.allCountries = cc.getFlagGameCountries();
     }
 
     public void startMatch() throws SQLException {

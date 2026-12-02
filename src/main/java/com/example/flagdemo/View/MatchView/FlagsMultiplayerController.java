@@ -178,7 +178,7 @@ public class FlagsMultiplayerController {
         model.addAttribute("playerToken", slot == 1 ? room.getPlayer1Token() : room.getPlayer2Token());
         model.addAttribute("mySlot", slot);
         model.addAttribute("difficulty", room.getDifficulty());
-        model.addAttribute("allCountries", countryController.getAllCountries());
+        model.addAttribute("allCountries", countryController.getFlagGameCountries());
 
         if (room.getGameMode() == PvpGameMode.BLITZ) {
             model.addAttribute("durationSeconds", room.getDurationSeconds());

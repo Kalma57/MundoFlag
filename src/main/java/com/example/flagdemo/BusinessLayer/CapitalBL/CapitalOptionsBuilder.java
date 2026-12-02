@@ -22,7 +22,7 @@ public final class CapitalOptionsBuilder {
     /** Only countries with a real capital on record are eligible targets - see {@link CountryBL#hasCapital()}. */
     public static List<CountryBL> eligibleTargets(CountryController cc) {
         List<CountryBL> pool = new ArrayList<>();
-        for (CountryBL c : cc.getAllCountries()) {
+        for (CountryBL c : cc.getFlagGameCountries()) {
             if (c.hasCapital()) pool.add(c);
         }
         return pool;
@@ -45,7 +45,7 @@ public final class CapitalOptionsBuilder {
         // as either the target or a decoy: it would otherwise show up as an "Unknown" or
         // otherwise-broken option.
         List<CountryBL> distractorPool = new ArrayList<>();
-        for (CountryBL c : cc.getAllCountries()) {
+        for (CountryBL c : cc.getFlagGameCountries()) {
             if (c.equals(target)) continue;
             if (!c.hasCapital()) continue;
             distractorPool.add(c);

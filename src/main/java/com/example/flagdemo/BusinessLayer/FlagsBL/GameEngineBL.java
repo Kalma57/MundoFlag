@@ -75,7 +75,7 @@ public class GameEngineBL implements java.io.Serializable {
     public GuessResultBL Guess(String countryName) throws SQLException {
         this.attempts++;
 
-        CountryBL guessedCountry = cc.getCountryByName(countryName);
+        CountryBL guessedCountry = cc.getFlagGameCountryByName(countryName);
         GuessResultBL result;
 
         if (getDifficulty() == DifficultyLevel.EASY) {
@@ -126,7 +126,7 @@ public class GameEngineBL implements java.io.Serializable {
      * @return a randomly selected CountryBL object
      */
     private CountryBL selectRandomCountry() throws SQLException {
-        List<CountryBL> allCountries = cc.getAllCountries();
+        List<CountryBL> allCountries = cc.getFlagGameCountries();
         Random rand = new Random();
         return allCountries.get(rand.nextInt(allCountries.size()));
     }

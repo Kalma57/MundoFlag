@@ -81,7 +81,7 @@ public class FlagsBlitzEngineBL implements java.io.Serializable {
      * both sides' progress and the clock.
      */
     public synchronized void startMatch() {
-        queue = new ArrayList<>(cc.getAllCountries());
+        queue = new ArrayList<>(cc.getFlagGameCountries());
         Collections.shuffle(queue);
 
         matchStartTimeMillis = System.currentTimeMillis();
@@ -118,7 +118,7 @@ public class FlagsBlitzEngineBL implements java.io.Serializable {
 
         humanAttemptsThisFlag++;
         CountryBL target = queue.get(humanQueueIndex);
-        CountryBL guessedCountry = cc.getCountryByName(countryName);
+        CountryBL guessedCountry = cc.getFlagGameCountryByName(countryName);
 
         GuessResultBL result;
         if (difficulty == DifficultyLevel.EASY) {
