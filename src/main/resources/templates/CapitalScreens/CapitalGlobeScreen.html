@@ -508,9 +508,14 @@
     const selectionDisplay = document.getElementById('selectionDisplay');
     const guessBtn = document.getElementById('guessBtn');
 
+    /* Lets another script on the page (the tutorial) paint and show countries on the globe */
+    window.CapitalGlobeGame = { colorCountry, focusOnCountry, ready: false };
+
     initGlobe().finally(() => {
         const overlay = document.getElementById('globeLoadingOverlay');
         if (overlay) overlay.classList.add('hidden');
+        window.CapitalGlobeGame.ready = true;
+        document.dispatchEvent(new CustomEvent('capitalglobe:ready'));
     });
 
     /* Click a country once to select it (highlighted on the globe); click the same one again,
@@ -525,6 +530,8 @@
             selectionDisplay.textContent = '📍 ' + countryName;
             return;
         }
+        /* Another script on the page (the tutorial) may refuse this pick */
+        if (!document.dispatchEvent(new CustomEvent('capitalglobe:select', { cancelable: true, detail: { name: countryName } }))) return;
         selectedCountry = countryName;
         setSelectedCountry(countryName);
         selectionDisplay.textContent = 'A country is selected: press Confirm Guess or Enter to submit';
@@ -654,6 +661,7 @@
 
         renderEndScreenHistory();
         overlay.style.display = "flex";
+        document.dispatchEvent(new CustomEvent('capitalglobe:end', { detail: { won: isWin } }));
 
         gameOver = true;
         clearSelection();
@@ -663,6 +671,8 @@
     window.sendGuess = async function () {
         if (gameOver || !selectedCountry) return;
         const country = selectedCountry;
+        /* Another script on the page (the tutorial) may cancel a guess before it is sent */
+        if (!document.dispatchEvent(new CustomEvent('capitalglobe:before-guess', { cancelable: true, detail: { name: country } }))) return;
 
         try {
             const response = await fetch("/Capital/globe/guess/ajax", {
@@ -695,6 +705,13 @@
                     const toast = document.getElementById('neighbor-toast');
                     toast.classList.add('show');
                     setTimeout(() => toast.classList.remove('show'), 3000);
+                }
+
+                document.dispatchEvent(new CustomEvent('capitalglobe:guess', { detail: result }));
+
+                /* Another script on the page (the tutorial) may cancel the win screen */
+                if (result.isCorrect && !document.dispatchEvent(new CustomEvent('capitalglobe:win', { cancelable: true }))) {
+                    return;
                 }
 
                 if (result.isCorrect) {
@@ -802,6 +819,7 @@
     window.closeRules = closeRules;
 </script>
 
+<th:block th:if="${tutorialRound != null and tutorialRound > 0}" th:insert="~{CapitalScreens/CapitalGlobeTutorialFragments :: game}"></th:block>
 <script src="/js/game-expired.js?v=1"></script>
 <script src="/js/bg-music.js?v=4"></script>
 <script src="/js/mobile.js?v=3"></script>

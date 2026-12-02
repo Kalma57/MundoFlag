@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- The piece of the Capital Locations tutorial that goes into the normal game page, only during
+     a tutorial round (see CapitalGlobeTutorialController). Everything else lives in
+     /js/tutorial.js, /js/capital-globe-tutorial.js and /css/tutorial.css. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Game page: loads the tutorial and tells it which round this is -->
+<th:block th:fragment="game">
+    <link rel="stylesheet" href="/css/tutorial.css?v=6">
+    <script th:inline="javascript">
+        window.CAPITAL_GLOBE_TUTORIAL = {
+            round: [[${tutorialRound}]],
+            targetName: [[${tutorialTargetName}]],
+            targetFlag: [[${tutorialTargetFlag}]],
+            targetLat: [[${tutorialTargetLat}]],
+            targetLon: [[${tutorialTargetLon}]],
+            guesses: [[${tutorialGuesses}]]
+        };
+    </script>
+    <script src="/js/tutorial.js?v=4"></script>
+    <script src="/js/capital-globe-tutorial.js?v=1"></script>
+</th:block>
+
+</body>
+</html>

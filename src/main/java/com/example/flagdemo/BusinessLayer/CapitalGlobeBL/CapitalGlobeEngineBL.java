@@ -59,4 +59,7 @@ public class CapitalGlobeEngineBL implements java.io.Serializable {
     public boolean isGameOver() { return gameOver; }
     public int getAttempts() { return attempts; }
     public CountryBL getTargetCountry() { return targetCountry; }
+
+    /** Replaces the target of the current game (used by the tutorial, which picks its own). */
+    public void setTargetCountry(CountryBL targetCountry) { this.targetCountry = targetCountry; }
 }
