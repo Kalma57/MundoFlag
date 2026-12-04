@@ -82,7 +82,7 @@
 .tutorial-done p { margin: 0 0 6px; }
 .tutorial-done a { font-weight: 800; color: #2f7a34; }
 
-/* ---------- Flags lobby: tutorial button under the EASY / HARD cards, and the first-time offer ---------- */
+/* ---------- Game lobbies: tutorial button under the cards that have a tutorial ---------- */
 .mode-slot { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .mode-slot > .mode-card { flex: 1; }
 .mode-howto {
@@ -99,23 +99,6 @@
 @media (max-width: 700px) {
     .mode-howto-spacer { display: none; }
 }
-.tut-offer {
-    position: fixed; inset: 0; z-index: 1000;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(15, 30, 28, 0.55); padding: 16px;
-}
-.tut-offer[hidden] { display: none; }
-.tut-offer-box {
-    background: #fff; border-radius: 18px; padding: 24px; max-width: 360px; width: 100%;
-    box-sizing: border-box; text-align: center; box-shadow: 0 16px 50px rgba(0, 0, 0, 0.3);
-}
-.tut-offer-box h2 { margin: 0 0 6px; color: #2f7a34; }
-.tut-offer-box p { margin: 0 0 18px; color: #4a6b66; }
-.tut-offer-yes, .tut-offer-no {
-    display: block; padding: 12px; border-radius: 999px; font-weight: 800; text-decoration: none;
-}
-.tut-offer-yes { background: linear-gradient(135deg, #4caf50, #2f7a34); color: #fff; margin-bottom: 8px; }
-.tut-offer-no { color: #7a9a94; }
 
 /* ---------- Globe round 1: the secret country, shown only in the tutorial ---------- */
 .globe-target {
