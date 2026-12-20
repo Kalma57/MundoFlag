@@ -50,16 +50,37 @@ def map_names():
     return mapping, points
 
 
-# Parts of a country farther than this from its centre are not counted (France's overseas
-# departments, New Zealand's far-off islands...): otherwise France would be "nearest" to
-# Madagascar through Réunion, and Tokelau nearer to New Zealand than Australia.
+# Parts of a country farther than this from its home (its largest part) are not counted -
+# France's overseas departments, New Zealand's far-off islands, Ascension for St Helena:
+# otherwise France would be "nearest" to Madagascar through Réunion, and Liberia to St Helena
+# through Ascension.
 HOME_REGION_KM = 1000
 
 
-def border_points(centres):
-    """Map name -> array of (lat, lon) radians: every vertex of the country's borders near home.
+def area(piece):
+    """Rough area of one ring (degrees squared, shoelace on lon * cos(lat), lat) - only used
+    to tell which part of a country is the biggest."""
+    lat = piece[:, 0]
+    lon = piece[:, 1] * np.cos(lat)
+    return abs(float(np.dot(lon, np.roll(lat, -1)) - np.dot(lat, np.roll(lon, -1)))) / 2
 
-    centres: map name -> (lat, lon) degrees of the country's centre, where known."""
+
+def detached_parts():
+    """Map name -> {part index: territory}: overseas parts that globe.js shows as their own
+    country (Réunion, Guadeloupe... out of France; Svalbard and Jan Mayen out of Norway) -
+    read from globe.js's DETACHED_SUBPOLYGONS, so both see the same countries."""
+    source = (RES / "static/js/globe.js").read_text(encoding="utf-8")
+    block = js_object(source, "DETACHED_SUBPOLYGONS")
+    parts = {}
+    for parent, body in re.findall(r'"([^"]+)":\s*\{(.*?)\n    \}', block, re.S):
+        for territory, indices in re.findall(r'"([^"]+)":\s*\[([\d,\s]+)\]', body):
+            for i in indices.split(","):
+                parts.setdefault(parent, {})[int(i)] = territory
+    return parts
+
+
+def border_points():
+    """Map name -> array of (lat, lon) radians: every vertex of the country's borders near home."""
     topo = json.loads((RES / "static/assets/countries-50m.json").read_text(encoding="utf-8"))
     sx, sy = topo["transform"]["scale"]
     tx, ty = topo["transform"]["translate"]
@@ -73,33 +94,23 @@ def border_points(centres):
             pts.append((y * sy + ty, x * sx + tx))      # (lat, lon) in degrees
         arcs.append(pts)
 
-    def rings(geometry):
-        if geometry["type"] == "Polygon":
-            return geometry["arcs"]
-        if geometry["type"] == "MultiPolygon":
-            return [ring for polygon in geometry["arcs"] for ring in polygon]
-        return []
-
-    result = {}
+    detached = detached_parts()
+    pieces_of = {}
     for g in topo["objects"]["countries"]["geometries"]:
         name = (g.get("properties") or {}).get("name")
         if not name:
             continue
-        pieces = []
-        for ring in rings(g):
-            piece = []
-            for index in ring:
-                piece.extend(arcs[index if index >= 0 else ~index])
+        polygons = [g["arcs"]] if g["type"] == "Polygon" else g["arcs"] if g["type"] == "MultiPolygon" else []
+        for i, polygon in enumerate(polygons):
+            piece = [pt for ring in polygon[:1] for index in ring for pt in arcs[index if index >= 0 else ~index]]
             if piece:
-                pieces.append(np.radians(np.array(piece)))
-        if not pieces:
-            continue
-        centre = centres.get(name)
-        if centre is not None:
-            home = np.radians(np.array([centre]))
-            near = [p for p in pieces if km(home, p) <= HOME_REGION_KM]
-            pieces = near or pieces
-        result[name] = np.concatenate(pieces)
+                owner = detached.get(name, {}).get(i, name)
+                pieces_of.setdefault(owner, []).append(np.radians(np.array(piece)))
+
+    result = {}
+    for name, pieces in pieces_of.items():
+        home = max(pieces, key=area)
+        result[name] = np.concatenate([p for p in pieces if km(home, p) <= HOME_REGION_KM])
     return result
 
 
@@ -114,8 +125,7 @@ def km(a, b):
 def main():
     countries = db_countries()
     mapping, tiny_points = map_names()
-    centres = {mapping.get(n, n): (lat, lon) for n, (lat, lon, _) in countries.items() if lat or lon}
-    borders = border_points(centres)
+    borders = border_points()
 
     # Where each DB country is: its map borders, else its point on the globe, else its DB centre
     shape = {}
