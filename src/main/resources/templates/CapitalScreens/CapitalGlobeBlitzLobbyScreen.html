@@ -78,6 +78,8 @@
         .option-card.easy label { --accent: #42a5f5; }
         .option-card.medium label { --accent: #ffa726; }
         .option-card.hard label { --accent: #ef5350; }
+        .option-card.very-hard label { --accent: #ab47bc; }
+        .option-card.expert label { --accent: #37474f; }
 
         .start-btn {
             margin-top: 6px; padding: 16px 48px; font-size: 24px; font-weight: 800; letter-spacing: 1px; color: white;
@@ -86,7 +88,7 @@
         }
         .start-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 28px rgba(0,0,0,0.35); }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=12">
+    <link rel="stylesheet" href="/css/mobile.css?v=13">
 </head>
 
 <body>
@@ -109,7 +111,7 @@
 
     <div class="section">
         <div class="section-title">🤖 Opponent Skill</div>
-        <div class="options-grid">
+        <div class="options-grid skill-grid">
             <div class="option-card easy">
                 <input type="radio" name="aiLevel" id="ai-easy" value="EASY">
                 <label for="ai-easy">
@@ -132,6 +134,22 @@
                     <span class="option-icon">🔥</span>
                     <span class="option-title">HARD</span>
                     <span class="option-desc">Fast and sharp, good luck!</span>
+                </label>
+            </div>
+            <div class="option-card very-hard">
+                <input type="radio" name="aiLevel" id="ai-very-hard" value="VERY_HARD">
+                <label for="ai-very-hard">
+                    <span class="option-icon">⚡</span>
+                    <span class="option-title">VERY HARD</span>
+                    <span class="option-desc">Rarely slips - bring your A game</span>
+                </label>
+            </div>
+            <div class="option-card expert">
+                <input type="radio" name="aiLevel" id="ai-expert" value="EXPERT">
+                <label for="ai-expert">
+                    <span class="option-icon">👑</span>
+                    <span class="option-title">EXPERT</span>
+                    <span class="option-desc">Near-perfect - can you beat it?</span>
                 </label>
             </div>
         </div>

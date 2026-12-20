@@ -759,3 +759,29 @@
         box-sizing: border-box;
     }
 }
+
+/* ---------- Opponent skill picker (4-5 levels) ----------
+   Every level in one row on desktop and tablets, with smaller text than the other option
+   cards; on phones three to a row with the descriptions hidden, so five levels stay short. */
+.options-grid.skill-grid {
+    grid-template-columns: none !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+}
+.skill-grid .option-card label { padding: 16px 8px !important; gap: 6px !important; }
+.skill-grid .option-icon { font-size: 28px !important; }
+.skill-grid .option-title { font-size: 18px !important; }
+.skill-grid .option-desc { font-size: 15px !important; }
+
+@media (max-width: 700px) {
+    .options-grid.skill-grid {
+        grid-auto-flow: row !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+    }
+    .skill-grid .option-card label { padding: 12px 4px !important; }
+    .skill-grid .option-icon { font-size: 24px !important; }
+    .skill-grid .option-title { font-size: 15px !important; }
+    .skill-grid .option-desc { display: none !important; }
+}

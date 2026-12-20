@@ -10,5 +10,18 @@ package com.example.flagdemo.BusinessLayer.MatchBL;
 public enum AiSkillLevel {
     EASY,
     MEDIUM,
-    HARD
+    HARD,
+    /** Flags, Globe and Capital Globe only (Capital's quizzes offer EXPERT at this level's numbers). */
+    VERY_HARD,
+    EXPERT;
+
+    /** The label shown on buttons and badges, e.g. "VERY HARD". */
+    public String getLabel() {
+        return name().replace('_', ' ');
+    }
+
+    /** CSS class used by the lobby cards and in-game badges, e.g. "very-hard". */
+    public String getCssClass() {
+        return name().toLowerCase().replace('_', '-');
+    }
 }

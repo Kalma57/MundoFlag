@@ -72,6 +72,8 @@
         .badge.easy   { background: linear-gradient(135deg, #e3f2fd, #ffffff); color: #1565c0; border: 2px solid #42a5f5; }
         .badge.hard   { background: linear-gradient(135deg, #fdeaea, #ffffff); color: #c62828; border: 2px solid #ef5350; }
         .badge.medium { background: linear-gradient(135deg, #fff3e0, #ffffff); color: #ef6c00; border: 2px solid #ffa726; }
+        .badge.very-hard { background: linear-gradient(135deg, #f3e5f5, #ffffff); color: #7b1fa2; border: 2px solid #ab47bc; }
+        .badge.expert { background: linear-gradient(135deg, #eceff1, #ffffff); color: #263238; border: 2px solid #546e7a; }
         .badge.format { background: linear-gradient(135deg, #f8e9fb, #ffffff); color: var(--purple-dark); border: 2px solid var(--purple); }
 
         .top-right-actions { position: fixed; top: 24px; right: 24px; display: flex; gap: 10px; z-index: 5; }
@@ -221,14 +223,14 @@
         .rules-panel p { margin: 10px 0; color: #333; }
         .close-rules { position: absolute; top: 15px; right: 25px; font-size: 32px; cursor: pointer; color: var(--purple); }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=12">
+    <link rel="stylesheet" href="/css/mobile.css?v=13">
 </head>
 
 <body th:attr="data-match-id=${matchId}">
 
 <div class="badge-stack">
-    <div class="badge" th:classappend="${aiLevel.name() eq 'EASY'} ? 'easy' : (${aiLevel.name() eq 'HARD'} ? 'hard' : 'medium')">
-        <span th:text="'🤖 AI: ' + ${aiLevel.name()}">AI: MEDIUM</span>
+    <div class="badge" th:classappend="${aiLevel.cssClass}">
+        <span th:text="'🤖 AI: ' + ${aiLevel.label}">AI: MEDIUM</span>
     </div>
     <div class="badge format">
         <span th:text="'⏱️ ' + ${durationMinutes} + ' MINUTE' + (${durationMinutes} > 1 ? 'S' : '') + ' BLITZ'">1 MINUTE BLITZ</span>
