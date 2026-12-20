@@ -1,5 +1,7 @@
 package com.example.flagdemo.View.MatchView;
 
+import com.example.flagdemo.BusinessLayer.MatchBL.MatchRule;
+
 import com.example.flagdemo.BusinessLayer.CountryBL;
 import com.example.flagdemo.BusinessLayer.FlagsBL.DifficultyLevel;
 import com.example.flagdemo.BusinessLayer.FlagsBL.GuessResultBL;
@@ -62,9 +64,11 @@ public class FlagsMatchController {
     @GetMapping("/lobby")
     public String lobby(
             @RequestParam(name = "bestOf", defaultValue = "3") int bestOf,
+            @RequestParam(name = "rule", defaultValue = "SPEED") String rule,
             Model model) {
 
         bestOf = normalizeBestOf(bestOf);
+        model.addAttribute("rule", MatchRule.parse(rule).name());
         model.addAttribute("bestOf", bestOf);
         model.addAttribute("pointsToWin", (bestOf + 1) / 2);
 
@@ -76,6 +80,7 @@ public class FlagsMatchController {
             @RequestParam(name = "difficulty", defaultValue = "HARD") DifficultyLevel difficulty,
             @RequestParam(name = "aiLevel", defaultValue = "MEDIUM") AiSkillLevel aiLevel,
             @RequestParam(name = "bestOf", defaultValue = "3") int bestOf,
+            @RequestParam(name = "rule", defaultValue = "SPEED") String ruleParam,
             Model model,
             HttpSession session) throws SQLException {
 
@@ -84,7 +89,9 @@ public class FlagsMatchController {
 
         String matchId = UUID.randomUUID().toString();
 
+        MatchRule rule = MatchRule.parse(ruleParam);
         FlagsMatchViewModel viewModel = new FlagsMatchViewModel(countryController, difficulty, aiLevel, pointsToWin);
+        viewModel.getEngine().setRule(rule);
         viewModel.startMatch();
 
         session.setAttribute("matchVM_" + matchId, viewModel);
@@ -94,6 +101,7 @@ public class FlagsMatchController {
         model.addAttribute("difficulty", difficulty);
         model.addAttribute("aiLevel", aiLevel);
         model.addAttribute("bestOf", bestOf);
+        model.addAttribute("rule", rule.name());
 
         return "FlagsScreens/FlagsMatchScreen";
     }
@@ -206,6 +214,23 @@ public class FlagsMatchController {
         boolean hasPlan = engine.getAiPlan() != null;
         data.put("aiAttempts", hasPlan ? engine.getAiPlan().getAttemptsSoFar(roundElapsed) : 0);
         data.put("aiProgressPercent", hasPlan ? engine.getAiPlan().getProgressPercent(roundElapsed) : 0);
+
+        // PRECISION (fewest guesses wins): the shared opening guess and who has found the target so far
+        data.put("rule", engine.getRule().name());
+        if (engine.getRule() == MatchRule.PRECISION) {
+            data.put("humanSolved", engine.isHumanSolved());
+            data.put("humanSolveCount", engine.getHumanSolveCount());
+            boolean aiSolved = engine.isAiSolved();
+            data.put("aiSolved", aiSolved);
+            if (aiSolved) data.put("aiSolveCount", engine.getAiSolveCount());
+            data.put("graceLeft", engine.getGraceLeft());
+            GuessResultBL opening = engine.getOpeningResult();
+            if (opening != null) {
+                data.put("openingName", opening.getGuessedCountry().getName());
+                data.put("openingFlagBase64", opening.getGuessedFlagBase64());
+                data.put("openingResultBase64", opening.getFlagDifferencesBase64());
+            }
+        }
 
         boolean roundOver = engine.isRoundOver();
         data.put("roundOver", roundOver);

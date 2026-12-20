@@ -22,7 +22,7 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <title th:text="'Globe - ' + ${durationMinutes} + ' Minute' + (${durationMinutes} > 1 ? 's' : '') + ' Blitz'">Globe - 1 Minute Blitz</title>
+    <title>Globe - Blitz</title>
 
     <link rel="stylesheet" href="/css/fonts.css?v=1">
 
@@ -208,15 +208,25 @@
 <a class="back-link" href="/Globe/match">← Back</a>
 
 <div class="lobby-header">
-    <h1><span>⏱️</span> <span th:text="${durationMinutes} + ' Minute' + (${durationMinutes} > 1 ? 's' : '') + ' Blitz'">1 Minute Blitz</span></h1>
-    <p class="lobby-subtitle">
-        Step 2 of 2 - same countries, <span th:text="${durationMinutes} + ' shared minute' + (${durationMinutes} > 1 ? 's' : '')">one shared minute</span> - most correct countries wins
-    </p>
+    <h1><span>⏱️</span> Blitz</h1>
+    <p class="lobby-subtitle">Step 2 of 2 - same countrys, one shared clock - most correct wins</p>
 </div>
 
 <form class="lobby-form" action="/Globe/match/blitz/start" method="get">
 
-    <input type="hidden" name="durationSeconds" th:value="${durationSeconds}">
+    <div class="section">
+        <div class="section-title">⏱️ Blitz Length</div>
+        <div class="options-grid skill-grid">
+            <div class="option-card medium">
+                <input type="radio" name="durationSeconds" id="dur-60" value="60" th:checked="${durationSeconds == 60}">
+                <label for="dur-60"><span class="option-icon">⏱️</span><span class="option-title">1 MINUTE</span><span class="option-desc">Quick and intense</span></label>
+            </div>
+            <div class="option-card hard">
+                <input type="radio" name="durationSeconds" id="dur-120" value="120" th:checked="${durationSeconds == 120}">
+                <label for="dur-120"><span class="option-icon">⏳</span><span class="option-title">2 MINUTES</span><span class="option-desc">More time, more points</span></label>
+            </div>
+        </div>
+    </div>
 
     <div class="section">
         <div class="section-title">🤖 Opponent Skill</div>

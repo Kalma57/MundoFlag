@@ -211,14 +211,32 @@
     <h1><span>⚔️</span> 1v1 vs Computer</h1>
     <p class="lobby-subtitle">
         Step 2 of 2 -
-        <strong th:text="'BEST OF ' + ${bestOf}">BEST OF 3</strong>
-        - first to <span th:text="${pointsToWin}">2</span> correct flags wins
+        <strong th:text="${rule} == 'PRECISION' ? '🎯 PRECISION' : '⚡ SPEED'">⚡ SPEED</strong>
+        - <span th:text="${rule} == 'PRECISION' ? 'fewest guesses wins each round' : 'first to guess right wins each round'">first to guess right wins each round</span>
     </p>
 </div>
 
 <form class="lobby-form" action="/Flags/match/start" method="get">
 
-    <input type="hidden" name="bestOf" th:value="${bestOf}">
+    <input type="hidden" name="rule" th:value="${rule}">
+
+    <div class="section">
+        <div class="section-title">📏 Match Length</div>
+        <div class="options-grid skill-grid">
+            <div class="option-card easy">
+                <input type="radio" name="bestOf" id="bo-3" value="3" th:checked="${bestOf == 3}">
+                <label for="bo-3"><span class="option-icon">🥉</span><span class="option-title">BEST OF 3</span><span class="option-desc">First to 2 rounds</span></label>
+            </div>
+            <div class="option-card medium">
+                <input type="radio" name="bestOf" id="bo-5" value="5" th:checked="${bestOf == 5}">
+                <label for="bo-5"><span class="option-icon">🥈</span><span class="option-title">BEST OF 5</span><span class="option-desc">First to 3 rounds</span></label>
+            </div>
+            <div class="option-card hard">
+                <input type="radio" name="bestOf" id="bo-7" value="7" th:checked="${bestOf == 7}">
+                <label for="bo-7"><span class="option-icon">🥇</span><span class="option-title">BEST OF 7</span><span class="option-desc">First to 4 rounds</span></label>
+            </div>
+        </div>
+    </div>
 
     <div class="section">
         <div class="section-title">🖼️ Flag Reveal Mode</div>

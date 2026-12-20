@@ -1,5 +1,7 @@
 package com.example.flagdemo.View.GlobeMatchView;
 
+import com.example.flagdemo.BusinessLayer.MatchBL.MatchRule;
+
 import com.example.flagdemo.BusinessLayer.CountryBL;
 import com.example.flagdemo.BusinessLayer.GlobeBL.GuessResultGlobeBL;
 import com.example.flagdemo.BusinessLayer.GlobeBL.ProximityLevel;
@@ -55,9 +57,11 @@ public class GlobeMatchController {
     @GetMapping("/lobby")
     public String lobby(
             @RequestParam(name = "bestOf", defaultValue = "3") int bestOf,
+            @RequestParam(name = "rule", defaultValue = "SPEED") String rule,
             Model model) {
 
         bestOf = normalizeBestOf(bestOf);
+        model.addAttribute("rule", MatchRule.parse(rule).name());
         model.addAttribute("bestOf", bestOf);
         model.addAttribute("pointsToWin", (bestOf + 1) / 2);
 
@@ -68,6 +72,7 @@ public class GlobeMatchController {
     public String start(
             @RequestParam(name = "aiLevel", defaultValue = "MEDIUM") AiSkillLevel aiLevel,
             @RequestParam(name = "bestOf", defaultValue = "3") int bestOf,
+            @RequestParam(name = "rule", defaultValue = "SPEED") String ruleParam,
             Model model,
             HttpSession session) {
 
@@ -76,7 +81,9 @@ public class GlobeMatchController {
 
         String matchId = UUID.randomUUID().toString();
 
+        MatchRule rule = MatchRule.parse(ruleParam);
         GlobeMatchViewModel viewModel = new GlobeMatchViewModel(countryController, aiLevel, pointsToWin);
+        viewModel.getEngine().setRule(rule);
         viewModel.startMatch();
         // The clock waits for the page: the globe can take a few seconds to load on a phone, and
         // those seconds must not count (the computer would be playing while the player can't).
@@ -90,6 +97,7 @@ public class GlobeMatchController {
         model.addAttribute("viewModel", viewModel);
         model.addAttribute("aiLevel", aiLevel);
         model.addAttribute("bestOf", bestOf);
+        model.addAttribute("rule", rule.name());
 
         return "GlobeScreens/GlobeMatchScreen";
     }
@@ -105,6 +113,7 @@ public class GlobeMatchController {
             @RequestParam(name = "aiLevel", defaultValue = "MEDIUM") AiSkillLevel aiLevel,
             @RequestParam(name = "bestOf", defaultValue = "3") int bestOf,
             @RequestParam(name = "oldMatchId", required = false) String oldMatchId,
+            @RequestParam(name = "rule", defaultValue = "SPEED") String rule,
             HttpSession session) {
 
         if (oldMatchId != null) session.removeAttribute("globeMatchVM_" + oldMatchId);
@@ -112,6 +121,7 @@ public class GlobeMatchController {
         bestOf = normalizeBestOf(bestOf);
         String matchId = UUID.randomUUID().toString();
         GlobeMatchViewModel viewModel = new GlobeMatchViewModel(countryController, aiLevel, (bestOf + 1) / 2);
+        viewModel.getEngine().setRule(MatchRule.parse(rule));
         viewModel.startMatch();
         session.setAttribute("globeMatchVM_" + matchId, viewModel);
 
@@ -248,6 +258,30 @@ public class GlobeMatchController {
         ProximityLevel aiProgressLevel = engine.getAiProgressLevel();
         data.put("aiProgressLevel", aiProgressLevel != null ? aiProgressLevel.name() : null);
         data.put("aiProgressColorHex", aiProgressLevel != null ? aiProgressLevel.getColorHex() : null);
+
+        // PRECISION (fewest guesses wins): the shared opening guess and who has found the target so far
+        data.put("rule", engine.getRule().name());
+        if (engine.getRule() == MatchRule.PRECISION) {
+            data.put("humanSolved", engine.isHumanSolved());
+            data.put("humanSolveCount", engine.getHumanSolveCount());
+            boolean aiSolved = engine.isAiSolved();
+            data.put("aiSolved", aiSolved);
+            if (aiSolved) data.put("aiSolveCount", engine.getAiSolveCount());
+            data.put("graceLeft", engine.getGraceLeft());
+            CountryBL opening = engine.getOpeningCountry();
+            if (opening != null) {
+                GuessResultGlobeBL o = new GuessResultGlobeBL(opening, engine.getCurrentTarget());
+                Map<String, Object> og = new HashMap<>();
+                og.put("guessedName", opening.getName());
+                og.put("colorHex", o.getColorHex());
+                og.put("distance", o.getDistance());
+                og.put("proximityLevel", o.getProximityLevel().name());
+                og.put("lat", opening.getLatitude());
+                og.put("lon", opening.getLongitude());
+                og.put("flagPath", opening.getFlagPath());
+                data.put("opening", og);
+            }
+        }
 
         boolean roundOver = engine.isRoundOver();
         data.put("roundOver", roundOver);
