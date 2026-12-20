@@ -1,0 +1,18 @@
+{
+  "_comment": "Border Hop rules on top of the land borders in the Countries table. extraLinks: short sea crossings, bridges and tunnels that count as a border in this game (islands near a mainland only - remote islands stay out). excludedEndpoints: territories that may be passed through but are never picked as the start or the goal of a day.",
+  "extraLinks": [
+    ["GBR", "FRA"],
+    ["DNK", "SWE"],
+    ["SGP", "MYS"],
+    ["JPN", "KOR"],
+    ["TWN", "CHN"],
+    ["PHL", "MYS"],
+    ["CYP", "TUR"],
+    ["TTO", "VEN"],
+    ["USA", "RUS"],
+    ["AUS", "PNG"],
+    ["BHR", "SAU"],
+    ["CAN", "GRL"]
+  ],
+  "excludedEndpoints": ["GIB", "HKG", "MAC", "ESH", "GUF"]
+}

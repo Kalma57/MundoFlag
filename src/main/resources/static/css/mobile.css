@@ -194,9 +194,18 @@
         right: auto !important;
     }
 
-    .daily-quiz-badge {
-        left: auto !important;
-        right: calc(16px + env(safe-area-inset-right, 0px)) !important;
+    /* Home page: the two daily badges sit side by side in one centered row above the title */
+    .daily-badges {
+        position: static !important;
+        display: flex !important;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px !important;
+        margin: calc(4px + env(safe-area-inset-top, 0px)) auto 10px;
+    }
+
+    .daily-badges .daily-quiz-badge {
+        position: static !important;
     }
 
     .rules-btn, .top-actions, .top-right-controls {

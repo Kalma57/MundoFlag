@@ -574,6 +574,59 @@ function animate() {
     requestAnimationFrame(animate);
     if (controls) controls.update();
     if (renderer && scene && camera) renderer.render(scene, camera);
+    if (markers.length) positionMarkers();
+}
+
+// ---------- Name labels pinned to places on the globe (Border Hop's start and goal) ----------
+// Plain HTML elements laid over the canvas and moved every frame to where their spot projects
+// on screen - only a couple of them, so this costs next to nothing - and hidden while their
+// spot is on the far side of the globe.
+let markers = [];
+const markerPoint = new THREE.Vector3();
+
+/** Replaces the labels: [{ text, lat, lng, className }]. Pass [] to remove them. */
+export function setMarkers(list) {
+    markers.forEach(m => m.el.remove());
+    markers = [];
+    const canvas = renderer && renderer.domElement;
+    if (!canvas || !canvas.parentElement) return;
+    (list || []).forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'globe-marker' + (item.className ? ' ' + item.className : '');
+        el.textContent = item.text;
+        el.style.position = 'absolute';
+        el.style.pointerEvents = 'none';
+        el.style.transform = 'translate(-50%, -120%)';
+        el.style.zIndex = '2';
+        canvas.parentElement.appendChild(el);
+        markers.push({ el, lat: item.lat, lng: item.lng });
+    });
+    if (markers.length) positionMarkers();
+}
+
+function positionMarkers() {
+    if (!world || !camera || !renderer) return;
+    const canvas = renderer.domElement;
+    const camDir = camera.position.clone().normalize();
+    markers.forEach(m => {
+        const c = world.getCoords(m.lat, m.lng, 0.02);
+        markerPoint.set(c.x, c.y, c.z);
+        const facing = markerPoint.clone().normalize().dot(camDir);
+        if (facing < 0.2) { m.el.style.display = 'none'; return; }
+        markerPoint.project(camera);
+        m.el.style.display = '';
+        m.el.style.left = (canvas.offsetLeft + (markerPoint.x + 1) / 2 * canvas.clientWidth) + 'px';
+        m.el.style.top = (canvas.offsetTop + (1 - markerPoint.y) / 2 * canvas.clientHeight) + 'px';
+    });
+}
+
+/** Turns the globe to face a point from a chosen distance (altitude in globe radii, e.g. 1.6). */
+export function showPoint(lat, lng, altitude = 1.6) {
+    if (!world || !camera) return;
+    const { x, y, z } = world.getCoords(lat, lng, altitude);
+    camera.position.set(x, y, z);
+    camera.lookAt(0, 0, 0);
+    if (controls) controls.update();
 }
 
 export function resetGlobeColors() {
