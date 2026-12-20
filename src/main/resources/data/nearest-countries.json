@@ -10,8 +10,8 @@
   "St Barthélemy"
  ],
  "Antigua & Barbuda": [
-  "Guadeloupe",
   "Montserrat",
+  "Guadeloupe",
   "St Kitts & Nevis"
  ],
  "Aruba": [
@@ -31,8 +31,8 @@
  ],
  "Bermuda": [
   "United States",
-  "Bahamas",
-  "Turks & Caicos Islands"
+  "Canada",
+  "Bahamas"
  ],
  "Bouvet Island": [
   "South Georgia & South Sandwich Islands",
@@ -65,8 +65,8 @@
   "Singapore"
  ],
  "Cocos (Keeling) Islands": [
-  "Christmas Island",
   "Indonesia",
+  "Christmas Island",
   "Malaysia"
  ],
  "Comoros": [
@@ -90,9 +90,9 @@
   "Lebanon"
  ],
  "Dominica": [
+  "Guadeloupe",
   "Martinique",
-  "St Lucia",
-  "Montserrat"
+  "St Lucia"
  ],
  "Falkland Islands": [
   "Argentina",
@@ -111,8 +111,8 @@
  ],
  "French Polynesia": [
   "Cook Islands",
-  "Pitcairn Islands",
-  "Niue"
+  "Kiribati",
+  "Pitcairn Islands"
  ],
  "French Southern Territories": [
   "Heard & McDonald Islands",
@@ -125,9 +125,9 @@
   "Venezuela"
  ],
  "Guadeloupe": [
-  "Antigua & Barbuda",
+  "Dominica",
   "Montserrat",
-  "St Kitts & Nevis"
+  "Antigua & Barbuda"
  ],
  "Guam": [
   "Northern Mariana Islands",
@@ -142,7 +142,7 @@
  "Heard & McDonald Islands": [
   "French Southern Territories",
   "Madagascar",
-  "Australia"
+  "Réunion"
  ],
  "Iceland": [
   "Greenland",
@@ -170,9 +170,9 @@
   "United Kingdom"
  ],
  "Kiribati": [
-  "Tokelau",
-  "Tuvalu",
-  "Wallis & Futuna"
+  "French Polynesia",
+  "Cook Islands",
+  "Tokelau"
  ],
  "Madagascar": [
   "Mayotte",
@@ -190,14 +190,14 @@
   "Libya"
  ],
  "Marshall Islands": [
-  "Nauru",
   "Micronesia",
+  "Nauru",
   "Tuvalu"
  ],
  "Martinique": [
   "St Lucia",
   "Dominica",
-  "St Vincent & the Grenadines"
+  "Guadeloupe"
  ],
  "Mauritius": [
   "Réunion",
@@ -210,19 +210,19 @@
   "Mozambique"
  ],
  "Micronesia": [
-  "Papua New Guinea",
-  "Guam",
-  "Northern Mariana Islands"
+  "Marshall Islands",
+  "Nauru",
+  "Papua New Guinea"
  ],
  "Montserrat": [
-  "Guadeloupe",
   "Antigua & Barbuda",
-  "St Kitts & Nevis"
+  "St Kitts & Nevis",
+  "Guadeloupe"
  ],
  "Nauru": [
   "Marshall Islands",
-  "Solomon Islands",
-  "Micronesia"
+  "Micronesia",
+  "Solomon Islands"
  ],
  "New Caledonia": [
   "Vanuatu",
@@ -246,12 +246,12 @@
  ],
  "Northern Mariana Islands": [
   "Guam",
-  "Micronesia",
-  "Palau"
+  "Japan",
+  "Micronesia"
  ],
  "Palau": [
-  "Philippines",
   "Indonesia",
+  "Philippines",
   "Papua New Guinea"
  ],
  "Philippines": [
@@ -262,7 +262,7 @@
  "Pitcairn Islands": [
   "French Polynesia",
   "Cook Islands",
-  "Niue"
+  "Kiribati"
  ],
  "Puerto Rico": [
   "US Virgin Islands",
@@ -289,20 +289,15 @@
   "Indonesia",
   "Thailand"
  ],
- "Sint Maarten": [
-  "St Martin",
-  "Anguilla",
-  "St Barthélemy"
- ],
  "Solomon Islands": [
-  "Vanuatu",
   "Papua New Guinea",
+  "Vanuatu",
   "New Caledonia"
  ],
  "South Georgia & South Sandwich Islands": [
   "Falkland Islands",
-  "Bouvet Island",
-  "Argentina"
+  "Argentina",
+  "Chile"
  ],
  "Sri Lanka": [
   "India",
@@ -315,24 +310,19 @@
   "Anguilla"
  ],
  "St Helena": [
-  "Liberia",
-  "Côte d’Ivoire",
-  "Sierra Leone"
+  "Namibia",
+  "Angola",
+  "São Tomé & Príncipe"
  ],
  "St Kitts & Nevis": [
   "Montserrat",
-  "Guadeloupe",
-  "St Barthélemy"
+  "St Barthélemy",
+  "Antigua & Barbuda"
  ],
  "St Lucia": [
-  "St Vincent & the Grenadines",
   "Martinique",
+  "St Vincent & the Grenadines",
   "Dominica"
- ],
- "St Martin": [
-  "Sint Maarten",
-  "Anguilla",
-  "St Barthélemy"
  ],
  "St Pierre & Miquelon": [
   "Canada",
@@ -360,9 +350,9 @@
   "Hong Kong SAR China"
  ],
  "Tokelau": [
-  "Kiribati",
   "Samoa",
-  "American Samoa"
+  "American Samoa",
+  "Wallis & Futuna"
  ],
  "Tonga": [
   "Fiji",
@@ -381,8 +371,8 @@
  ],
  "Tuvalu": [
   "Fiji",
-  "Kiribati",
-  "Wallis & Futuna"
+  "Wallis & Futuna",
+  "Tokelau"
  ],
  "US Virgin Islands": [
   "British Virgin Islands",
