@@ -166,7 +166,8 @@
 
         .mode-card.best3 { --accent: #9575cd; --accent-dark: #7e57c2; }
         .mode-card.best5 { --accent: #7c4dff; --accent-dark: #6a3df0; }
-        .mode-card.best7 { --accent: #5e35b1; --accent-dark: #4527a0; }
+        .mode-card.best9 { --accent: #5e35b1; --accent-dark: #4527a0; }
+        .mode-card.best13 { --accent: #311b92; --accent-dark: #1a0f5c; }
         .mode-card.blitz1 { --accent: #ab47bc; --accent-dark: #8e24aa; }
         .mode-card.blitz2 { --accent: #8e24aa; --accent-dark: #6a1b7a; }
     </style>
@@ -201,10 +202,17 @@
         <span class="mode-cta">CHOOSE ▶</span>
     </a>
 
-    <a class="mode-card best7" th:href="@{'/Capital/' + ${mode} + '/lobby'(target=7)}">
+    <a class="mode-card best9" th:href="@{'/Capital/' + ${mode} + '/lobby'(target=9)}">
         <div class="mode-icon">🥇</div>
-        <h2 class="mode-title">FIRST TO 7</h2>
-        <p class="mode-desc">First to reach 7 net correct wins (wrong answers set you back a point)</p>
+        <h2 class="mode-title">FIRST TO 9</h2>
+        <p class="mode-desc">First to reach 9 net correct wins (wrong answers set you back a point)</p>
+        <span class="mode-cta">CHOOSE ▶</span>
+    </a>
+
+    <a class="mode-card best13" th:href="@{'/Capital/' + ${mode} + '/lobby'(target=13)}">
+        <div class="mode-icon">🏆</div>
+        <h2 class="mode-title">FIRST TO 13</h2>
+        <p class="mode-desc">First to reach 13 net correct wins (wrong answers set you back a point)</p>
         <span class="mode-cta">CHOOSE ▶</span>
     </a>
 

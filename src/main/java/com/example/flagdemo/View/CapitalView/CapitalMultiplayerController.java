@@ -34,7 +34,7 @@ import java.util.*;
 @RequestMapping("/Capital/{mode}/pvp")
 public class CapitalMultiplayerController {
 
-    private static final Set<Integer> VALID_BEST_OF = Set.of(3, 5, 7);
+    private static final Set<Integer> VALID_BEST_OF = Set.of(3, 5, 9, 13);
     private static final Set<Integer> VALID_DURATIONS_SECONDS = Set.of(60, 120);
 
     private final CountryController countryController;
@@ -323,6 +323,7 @@ public class CapitalMultiplayerController {
         data.put("aiScore", engine.getScore(opponentSlot));
         data.put("roundNumber", engine.getRoundNumber());
         data.put("pointsToWin", engine.getPointsToWin());
+        data.put("tieBreak", engine.isTieBreak());
         data.put("matchElapsedSeconds", engine.getMatchElapsedSeconds());
         data.put("roundElapsedSeconds", engine.getRoundElapsedSeconds());
         data.put("answerTimeoutRemainingSeconds", (int) Math.ceil(engine.getAnswerTimeoutRemainingSeconds()));

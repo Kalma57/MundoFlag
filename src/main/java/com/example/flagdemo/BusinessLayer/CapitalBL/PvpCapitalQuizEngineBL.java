@@ -142,7 +142,9 @@ public class PvpCapitalQuizEngineBL implements java.io.Serializable {
         roundResolved = true;
         roundResolvedAtMillis = System.currentTimeMillis();
 
-        if (score1 >= pointsToWin || score2 >= pointsToWin) {
+        // Tie-break: both sides reaching the target in the same round is not a win for either -
+        // play on until one side is ahead (scores move by one each round, so the next split round decides)
+        if (Math.max(score1, score2) >= pointsToWin && score1 != score2) {
             matchOver = true;
         }
     }
@@ -220,6 +222,9 @@ public class PvpCapitalQuizEngineBL implements java.io.Serializable {
 
     public int getRoundNumber() { return roundNumber; }
     public int getPointsToWin() { return pointsToWin; }
+
+    /** True while both sides sit level at or above the target - the match is in its tie-break rounds. */
+    public boolean isTieBreak() { return !matchOver && score1 == score2 && score1 >= pointsToWin; }
     public boolean isMatchOver() { return matchOver; }
     public boolean isRoundOver() { return roundResolved; }
     public PvpRoundWinner getMatchWinner() {

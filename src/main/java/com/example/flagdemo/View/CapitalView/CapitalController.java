@@ -27,7 +27,7 @@ import java.util.*;
 @RequestMapping("/Capital")
 public class CapitalController {
 
-    private static final Set<Integer> VALID_TARGETS = Set.of(3, 5, 7);
+    private static final Set<Integer> VALID_TARGETS = Set.of(3, 5, 9, 13);
 
     private final CountryController countryController;
 
@@ -207,6 +207,7 @@ public class CapitalController {
         data.put("aiScore", engine.getAiScore());
         data.put("roundNumber", engine.getRoundNumber());
         data.put("pointsToWin", engine.getPointsToWin());
+        data.put("tieBreak", engine.isTieBreak());
         data.put("matchElapsedSeconds", engine.getMatchElapsedSeconds());
         data.put("roundElapsedSeconds", engine.getRoundElapsedSeconds());
         data.put("paused", engine.isPaused());

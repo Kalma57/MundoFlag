@@ -105,7 +105,8 @@
 
         .match-type-card.best3 label { --accent: #9575cd; }
         .match-type-card.best5 label { --accent: #7c4dff; }
-        .match-type-card.best7 label { --accent: #5e35b1; }
+        .match-type-card.best9 label { --accent: #5e35b1; }
+        .match-type-card.best13 label { --accent: #311b92; }
         .match-type-card.blitz1 label { --accent: #ab47bc; }
         .match-type-card.blitz2 label { --accent: #8e24aa; }
     </style>
@@ -155,7 +156,7 @@
             <label for="mt-best3">
                 <span class="match-type-icon">🥉</span>
                 <span class="match-type-title">FIRST TO 3</span>
-                <span class="match-type-desc">First to 2 round wins</span>
+                <span class="match-type-desc">First to 3 net correct answers</span>
             </label>
         </div>
         <div class="match-type-card best5">
@@ -163,15 +164,23 @@
             <label for="mt-best5">
                 <span class="match-type-icon">🥈</span>
                 <span class="match-type-title">FIRST TO 5</span>
-                <span class="match-type-desc">First to 3 round wins</span>
+                <span class="match-type-desc">First to 5 net correct answers</span>
             </label>
         </div>
-        <div class="match-type-card best7">
-            <input type="radio" form="createForm" name="matchType" id="mt-best7" value="BEST_7">
-            <label for="mt-best7">
+        <div class="match-type-card best9">
+            <input type="radio" form="createForm" name="matchType" id="mt-best9" value="BEST_9">
+            <label for="mt-best9">
                 <span class="match-type-icon">🥇</span>
-                <span class="match-type-title">FIRST TO 7</span>
-                <span class="match-type-desc">First to 4 round wins</span>
+                <span class="match-type-title">FIRST TO 9</span>
+                <span class="match-type-desc">First to 9 net correct answers</span>
+            </label>
+        </div>
+        <div class="match-type-card best13">
+            <input type="radio" form="createForm" name="matchType" id="mt-best13" value="BEST_13">
+            <label for="mt-best13">
+                <span class="match-type-icon">🏆</span>
+                <span class="match-type-title">FIRST TO 13</span>
+                <span class="match-type-desc">First to 13 net correct answers</span>
             </label>
         </div>
         <div class="match-type-card blitz1">
@@ -202,7 +211,7 @@
     document.getElementById('createForm').addEventListener('submit', function () {
         var checked = document.querySelector('input[name="matchType"]:checked');
         var matchType = checked ? checked.value : 'BEST_3';
-        var bestOfMap = { BEST_3: '3', BEST_5: '5', BEST_7: '7' };
+        var bestOfMap = { BEST_3: '3', BEST_5: '5', BEST_9: '9', BEST_13: '13' };
         var durationMap = { BLITZ_60: '60', BLITZ_120: '120' };
 
         if (bestOfMap.hasOwnProperty(matchType)) {

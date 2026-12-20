@@ -512,6 +512,7 @@
             cursor: pointer;
             color: #7c4dff;
         }
+        .round-indicator.tie-break { color: #c62828 !important; font-weight: 800; }
     </style>
     <link rel="stylesheet" href="/css/mobile.css?v=13">
 </head>
@@ -745,7 +746,8 @@
         if (!data || data.humanScore === undefined) { window.MundoGameGone(data); return; }
 
         updateScoreColors(data);
-        roundIndicator.textContent = 'Round ' + data.roundNumber + ' - race to ' + data.pointsToWin + ' correct';
+        roundIndicator.textContent = data.tieBreak ? ('Round ' + data.roundNumber + ' - ⚡ TIE-BREAK: first to pull ahead wins') : ('Round ' + data.roundNumber + ' - race to ' + data.pointsToWin + ' correct');
+        roundIndicator.classList.toggle('tie-break', !!data.tieBreak);
         matchClock.textContent = formatClock(data.matchElapsedSeconds);
 
         renderPrompt(data);

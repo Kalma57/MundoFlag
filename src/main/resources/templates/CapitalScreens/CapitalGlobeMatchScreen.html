@@ -243,6 +243,7 @@
         .rules-panel h2 { color: var(--purple); margin-bottom: 15px; }
         .rules-panel p { margin: 10px 0; color: #333; }
         .close-rules { position: absolute; top: 15px; right: 25px; font-size: 32px; cursor: pointer; color: var(--purple); }
+        .round-indicator.tie-break { color: #c62828 !important; font-weight: 800; }
     </style>
     <link rel="stylesheet" href="/css/mobile.css?v=13">
 </head>
@@ -487,7 +488,8 @@
         aiScoreText.textContent = data.aiScore;
         humanScoreText.classList.toggle('negative', data.humanScore < 0);
         aiScoreText.classList.toggle('negative', data.aiScore < 0);
-        roundIndicator.textContent = 'Round ' + data.roundNumber + ' - race to ' + data.pointsToWin + ' correct';
+        roundIndicator.textContent = data.tieBreak ? ('Round ' + data.roundNumber + ' - ⚡ TIE-BREAK: first to pull ahead wins') : ('Round ' + data.roundNumber + ' - race to ' + data.pointsToWin + ' correct');
+        roundIndicator.classList.toggle('tie-break', !!data.tieBreak);
         matchClock.textContent = formatClock(data.matchElapsedSeconds);
         updateOpponentPanel(data);
 

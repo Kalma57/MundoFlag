@@ -195,6 +195,7 @@ public class CapitalGlobeMatchController {
         data.put("aiScore", engine.getAiScore());
         data.put("roundNumber", engine.getRoundNumber());
         data.put("pointsToWin", engine.getPointsToWin());
+        data.put("tieBreak", engine.isTieBreak());
         data.put("humanAttempts", engine.getHumanAttemptsThisRound());
         data.put("matchElapsedSeconds", engine.getMatchElapsedSeconds());
         data.put("roundElapsedSeconds", engine.getRoundElapsedSeconds());

@@ -180,9 +180,9 @@ public class CapitalQuizEngineBL implements java.io.Serializable {
         roundHistory.add(new CapitalRoundResult(roundNumber, prompt, correctText, pickedText, lastHumanCorrect, lastAiCorrect,
                 currentTarget.getFlagPath(), lastHumanTimeSeconds, aiPlan.getAnswerTimeSeconds()));
 
-        // Human is checked first: on the rare round where both sides cross the target in the
-        // same round, the human's own answer is treated as having "landed" first.
-        if (humanScore >= pointsToWin || aiScore >= pointsToWin) {
+        // Tie-break: both sides reaching the target in the same round is not a win for either -
+        // play on until one side is ahead (scores move by one each round, so the next split round decides)
+        if (Math.max(humanScore, aiScore) >= pointsToWin && humanScore != aiScore) {
             matchOver = true;
         }
     }
@@ -224,13 +224,16 @@ public class CapitalQuizEngineBL implements java.io.Serializable {
     public int getAiScore() { return aiScore; }
     public int getRoundNumber() { return roundNumber; }
     public int getPointsToWin() { return pointsToWin; }
+
+    /** True while both sides sit level at or above the target - the match is in its tie-break rounds. */
+    public boolean isTieBreak() { return !matchOver && humanScore == aiScore && humanScore >= pointsToWin; }
     public boolean isMatchOver() { return matchOver; }
     public boolean isRoundOver() { return currentRoundOver; }
     public Boolean isLastHumanCorrect() { return lastHumanCorrect; }
     public Boolean isLastAiCorrect() { return lastAiCorrect; }
     public RoundWinner getMatchWinner() {
         if (!matchOver) return RoundWinner.NONE;
-        return humanScore >= pointsToWin ? RoundWinner.HUMAN : RoundWinner.AI;
+        return humanScore > aiScore ? RoundWinner.HUMAN : RoundWinner.AI;
     }
 
     public CountryBL getCurrentTarget() { return currentTarget; }
