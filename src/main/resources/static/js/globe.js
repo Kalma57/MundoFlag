@@ -19,7 +19,7 @@ const countryNameMapping = {
     "St Pierre & Miquelon": "St. Pierre and Miquelon",
     "Turks & Caicos Islands": "Turks and Caicos Is.",
     "Wallis & Futuna": "Wallis and Futuna Is.",
-    "Svalbard & Jan Mayen": "Svalbard",
+    "Svalbard & Jan Mayen": "Svalbard and Jan Mayen",
     "South Georgia & South Sandwich Islands": "S. Geo. and the Is.",
     "Heard & McDonald Islands": "Heard I. and McDonald Is.",
 
@@ -47,6 +47,7 @@ const countryNameMapping = {
     "Eswatini": "eSwatini",
     "Cape Verde": "Cabo Verde",
     "Falkland Islands": "Falkland Is.",
+    "French Southern Territories": "Fr. S. Antarctic Lands",
     "Solomon Islands": "Solomon Is.",
 
     // Apostrophe fix (your DB uses a curly apostrophe ’, the map expects a straight one ')
@@ -98,7 +99,12 @@ const tinyCountriesExtras = {
     "Nauru": { lat: -0.52, lon: 166.93 },
     "San Marino": { lat: 43.94, lon: 12.45 },
     "Singapore": { lat: 1.35, lon: 103.81 },
-    "Tuvalu": { lat: -7.10, lon: 177.64 }
+    "Tuvalu": { lat: -7.10, lon: 177.64 },
+    // no polygon of their own in the map data (Christmas and Cocos share one "Indian Ocean Ter.")
+    "Bouvet Island": { lat: -54.42, lon: 3.41 },
+    "Tokelau": { lat: -8.97, lon: -171.86 },
+    "Christmas Island": { lat: -10.45, lon: 105.69 },
+    "Cocos (Keeling) Islands": { lat: -12.16, lon: 96.87 }
 };
 
 // Some countries' map polygon is a MultiPolygon that includes overseas territories our own DB
@@ -186,7 +192,7 @@ function unwrapAntimeridianRings(data) {
 // a selection in the first place rather than letting the player pick something and then
 // silently fail on Confirm.
 const NON_PLAYABLE_TERRITORIES = new Set([
-    "Ashmore and Cartier Is.", "Fr. S. Antarctic Lands", "Indian Ocean Ter.",
+    "Ashmore and Cartier Is.", "Indian Ocean Ter.",
     "N. Cyprus", "Palestine", "Siachen Glacier", "Somaliland", "Åland"
 ]);
 

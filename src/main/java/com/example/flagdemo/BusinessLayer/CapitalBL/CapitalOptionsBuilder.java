@@ -23,9 +23,23 @@ public final class CapitalOptionsBuilder {
     public static List<CountryBL> eligibleTargets(CountryController cc) {
         List<CountryBL> pool = new ArrayList<>();
         for (CountryBL c : cc.getFlagGameCountries()) {
-            if (c.hasCapital()) pool.add(c);
+            if (c.hasCapital() && !capitalBelongsToAnother(cc, c)) pool.add(c);
         }
         return pool;
+    }
+
+    /**
+     * A few capitals carry the same name in two places (Kingston: Jamaica and Norfolk Island). A
+     * question showing that capital must have one right answer, so only the alphabetically first
+     * of them is ever asked about; the others still appear as wrong options elsewhere.
+     */
+    public static boolean capitalBelongsToAnother(CountryController cc, CountryBL c) {
+        if (!c.hasCapital()) return false;
+        for (CountryBL other : cc.getFlagGameCountries()) {
+            if (!other.equals(c) && c.getCapital().equalsIgnoreCase(other.getCapital())
+                    && other.getName().compareTo(c.getName()) < 0) return true;
+        }
+        return false;
     }
 
     public static CountryBL pickRandomTarget(CountryController cc) {
@@ -48,6 +62,7 @@ public final class CapitalOptionsBuilder {
         for (CountryBL c : cc.getFlagGameCountries()) {
             if (c.equals(target)) continue;
             if (!c.hasCapital()) continue;
+            if (c.getCapital().equalsIgnoreCase(target.getCapital())) continue; // would be a second right answer
             distractorPool.add(c);
         }
         Collections.shuffle(distractorPool);
