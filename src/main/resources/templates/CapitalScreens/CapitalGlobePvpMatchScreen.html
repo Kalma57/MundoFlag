@@ -559,6 +559,7 @@
         roundOverHandled = false;
         if (!matchIsOver) setGuessingEnabled(true);
         resetGlobeColors();
+        if (window.RoundGuesses) window.RoundGuesses.clear();
         clearSelection();
     }
 
@@ -624,6 +625,7 @@
             if (data.colorHex !== undefined) {
                 clearSelection();
                 colorCountry(data.guessedName, data.colorHex);
+                if (window.RoundGuesses) window.RoundGuesses.add(data.guessedName, data.colorHex, data.distance);
                 focusOnCountry(data.lat, data.lon);
                 if (data.proximityLevel === 'NEIGHBOR') {
                     const toast = document.getElementById('neighbor-toast');
@@ -742,6 +744,7 @@
 
 <script src="/js/game-expired.js?v=1"></script>
 <script src="/js/bg-music.js?v=4"></script>
+<script src="/js/capital-globe-guesses.js?v=1"></script>
 <script src="/js/mobile.js?v=3"></script>
 </body>
 </html>

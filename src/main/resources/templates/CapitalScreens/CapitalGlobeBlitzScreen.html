@@ -467,6 +467,7 @@
         if (!data.matchOver && data.promptCapital) {
             if (currentPromptCapital !== null && currentPromptCapital !== data.promptCapital) {
                 resetGlobeColors();
+                if (window.RoundGuesses) window.RoundGuesses.clear();
                 clearSelection();
             }
             currentPromptCapital = data.promptCapital;
@@ -567,6 +568,7 @@
             if (data.colorHex !== undefined) {
                 clearSelection();
                 colorCountry(data.guessedName, data.colorHex);
+                if (window.RoundGuesses) window.RoundGuesses.add(data.guessedName, data.colorHex, data.distance);
                 focusOnCountry(data.lat, data.lon);
                 if (data.proximityLevel === 'NEIGHBOR') {
                     const toast = document.getElementById('neighbor-toast');
@@ -702,6 +704,7 @@
         document.getElementById('neighbor-toast').classList.remove('show');
         promptCapital.textContent = 'Loading...';
         resetGlobeColors();
+        if (window.RoundGuesses) window.RoundGuesses.clear();
         clearSelection();
         setGuessingEnabled(true);
         resetCamera();
@@ -722,6 +725,7 @@
 <script src="/js/game-expired.js?v=1"></script>
 <script src="/js/blitz-end.js?v=1"></script>
 <script src="/js/bg-music.js?v=4"></script>
+<script src="/js/capital-globe-guesses.js?v=1"></script>
 <script src="/js/mobile.js?v=3"></script>
 </body>
 </html>
