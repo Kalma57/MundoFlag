@@ -43,6 +43,18 @@ class NearestCountriesTest {
         assertTrue(neighboursToFind("Sri Lanka").contains("India"));
         // France's overseas departments don't make France a neighbour of Madagascar
         assertFalse(neighboursToFind("Madagascar").contains("France"));
+        // Jan Mayen is not Norway, and Ascension doesn't pull St Helena towards Liberia
+        assertTrue(neighboursToFind("Iceland").contains("United Kingdom"));
+        assertFalse(neighboursToFind("Iceland").contains("Norway"));
+        assertTrue(neighboursToFind("St Helena").contains("Namibia"));
+        assertFalse(neighboursToFind("St Helena").contains("Liberia"));
+    }
+
+    @Test
+    void stMartinAndSintMaartenShareTheirIsland() {
+        // The two halves of one island: real land neighbours of each other
+        assertEquals(List.of("Sint Maarten"), neighboursToFind("St Martin"));
+        assertEquals(List.of("St Martin"), neighboursToFind("Sint Maarten"));
     }
 
     @Test
