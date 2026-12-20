@@ -301,8 +301,8 @@ export async function initGlobe() {
     try {
         const [topoResponse, manifest, geometryBuffer] = await Promise.all([
             fetch('/assets/countries-50m.json').then(r => r.json()),
-            fetch('/assets/polygon-geometry-manifest.json').then(r => r.json()),
-            fetch('/assets/polygon-geometry.bin').then(r => r.arrayBuffer())
+            fetch('/assets/polygon-geometry-manifest.json?v=2').then(r => r.json()),
+            fetch('/assets/polygon-geometry.bin?v=2').then(r => r.arrayBuffer())
         ]);
         countriesData = topojson.feature(topoResponse, topoResponse.objects.countries);
         stripDetachedSubPolygons(countriesData);

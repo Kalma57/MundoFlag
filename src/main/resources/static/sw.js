@@ -6,14 +6,14 @@
 // the Daily Quiz and everything else always go to the server exactly as before.
 
 // Bump this whenever one of the kept files changes WITHOUT its ?v= changing (for example a new
-// /assets/polygon-geometry.bin): devices then drop every old copy and download fresh ones.
-const VERSION = 'mundoflag-static-v1';
+// /assets/countries-50m.json): devices then drop every old copy and download fresh ones.
+const VERSION = 'mundoflag-static-v2';
 
 // Downloaded once, in the background, right after the first visit (~7.5 MB). The ?v= values must
 // match the pages' own links (src/test/.../ServiceWorkerTest checks this).
 const PRECACHE = [
-  '/assets/polygon-geometry.bin',
-  '/assets/polygon-geometry-manifest.json',
+  '/assets/polygon-geometry.bin?v=2',
+  '/assets/polygon-geometry-manifest.json?v=2',
   '/assets/countries-50m.json',
   '/assets/earth-day.jpg',
   '/three/three.module.js?v=2',
