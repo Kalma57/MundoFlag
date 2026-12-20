@@ -72,6 +72,7 @@ public class FlagsMultiplayerController {
     public String create(
             @RequestParam(name = "difficulty", defaultValue = "HARD") DifficultyLevel difficulty,
             @RequestParam(name = "bestOf", defaultValue = "3") int bestOf,
+            @RequestParam(name = "rule", defaultValue = "SPEED") String rule,
             Model model,
             HttpSession session) {
 
@@ -79,6 +80,7 @@ public class FlagsMultiplayerController {
 
         String token = UUID.randomUUID().toString();
         PvpMatchRoom room = registry.createRoom(difficulty, bestOf, token);
+        room.setRule(com.example.flagdemo.BusinessLayer.MatchBL.MatchRule.parse(rule));
         session.setAttribute("pvpToken_" + room.getRoomCode(), token);
 
         // Redirect to the GET room page so a refresh, Back, or Safari reopening the tab
@@ -188,6 +190,7 @@ public class FlagsMultiplayerController {
 
         model.addAttribute("bestOf", room.getBestOf());
         model.addAttribute("pointsToWin", room.getPointsToWin());
+        model.addAttribute("rule", room.getRule().name());
         return "FlagsScreens/FlagsPvpMatchScreen";
     }
 
@@ -392,6 +395,23 @@ public class FlagsMultiplayerController {
         data.put("iAmReady", roundOver && engine.isReady(mySlot));
         data.put("opponentReady", roundOver && engine.isReady(opponentSlot));
         data.put("readyRemainingSeconds", roundOver ? (int) Math.ceil(engine.getReadyRemainingMillis() / 1000.0) : 0);
+
+        // PRECISION (fewest guesses wins): the shared opening guess and who has found the target so far
+        data.put("rule", engine.getRule().name());
+        if (engine.getRule() == com.example.flagdemo.BusinessLayer.MatchBL.MatchRule.PRECISION) {
+            data.put("humanSolved", engine.isSolved(mySlot));
+            data.put("humanSolveCount", engine.getSolveCount(mySlot));
+            boolean oppSolved = engine.isSolved(opponentSlot);
+            data.put("aiSolved", oppSolved);
+            if (oppSolved) data.put("aiSolveCount", engine.getSolveCount(opponentSlot));
+            data.put("graceLeft", engine.getGraceLeft());
+            GuessResultBL opening = engine.getOpeningResult(mySlot);
+            if (opening != null) {
+                data.put("openingName", opening.getGuessedCountry().getName());
+                data.put("openingFlagBase64", opening.getGuessedFlagBase64());
+                data.put("openingResultBase64", opening.getFlagDifferencesBase64());
+            }
+        }
 
         if (engine.isMatchOver()) {
             List<Map<String, Object>> history = new ArrayList<>();

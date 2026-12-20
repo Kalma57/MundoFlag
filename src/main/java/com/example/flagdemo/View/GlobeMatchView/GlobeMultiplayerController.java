@@ -65,6 +65,7 @@ public class GlobeMultiplayerController {
     @PostMapping("/create")
     public String create(
             @RequestParam(name = "bestOf", defaultValue = "3") int bestOf,
+            @RequestParam(name = "rule", defaultValue = "SPEED") String rule,
             Model model,
             HttpSession session) {
 
@@ -72,6 +73,7 @@ public class GlobeMultiplayerController {
 
         String token = UUID.randomUUID().toString();
         GlobePvpMatchRoom room = registry.createRoom(bestOf, token);
+        room.setRule(com.example.flagdemo.BusinessLayer.MatchBL.MatchRule.parse(rule));
         session.setAttribute("pvpGlobeToken_" + room.getRoomCode(), token);
 
         // Redirect to the GET room page so a refresh, Back, or Safari reopening the tab
@@ -178,6 +180,7 @@ public class GlobeMultiplayerController {
         }
 
         model.addAttribute("bestOf", room.getBestOf());
+        model.addAttribute("rule", room.getRule().name());
         model.addAttribute("pointsToWin", room.getPointsToWin());
         return "GlobeScreens/GlobePvpMatchScreen";
     }
@@ -436,6 +439,30 @@ public class GlobeMultiplayerController {
                 history.add(roundData);
             }
             data.put("roundHistory", history);
+        }
+
+        // PRECISION (fewest guesses wins): the shared opening guess and who has found the target so far
+        data.put("rule", engine.getRule().name());
+        if (engine.getRule() == com.example.flagdemo.BusinessLayer.MatchBL.MatchRule.PRECISION) {
+            data.put("humanSolved", engine.isSolved(mySlot));
+            data.put("humanSolveCount", engine.getSolveCount(mySlot));
+            boolean oppSolved = engine.isSolved(opponentSlot);
+            data.put("aiSolved", oppSolved);
+            if (oppSolved) data.put("aiSolveCount", engine.getSolveCount(opponentSlot));
+            data.put("graceLeft", engine.getGraceLeft());
+            CountryBL opening = engine.getOpeningCountry();
+            if (opening != null) {
+                GuessResultGlobeBL o = new GuessResultGlobeBL(opening, engine.getCurrentTarget());
+                Map<String, Object> og = new HashMap<>();
+                og.put("guessedName", opening.getName());
+                og.put("colorHex", o.getColorHex());
+                og.put("distance", o.getDistance());
+                og.put("proximityLevel", o.getProximityLevel().name());
+                og.put("lat", opening.getLatitude());
+                og.put("lon", opening.getLongitude());
+                og.put("flagPath", opening.getFlagPath());
+                data.put("opening", og);
+            }
         }
 
         if (lastGuess != null) {

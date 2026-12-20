@@ -6,6 +6,8 @@ import com.example.flagdemo.BusinessLayer.GlobeBL.GuessResultGlobeBL;
 import com.example.flagdemo.BusinessLayer.GlobeBL.ProximityLevel;
 import com.example.flagdemo.BusinessLayer.MatchBL.PvpRoundResult;
 import com.example.flagdemo.BusinessLayer.MatchBL.PvpRoundWinner;
+import com.example.flagdemo.BusinessLayer.MatchBL.MatchRule;
+import com.example.flagdemo.BusinessLayer.MatchBL.PrecisionJudgeBL;
 import com.example.flagdemo.DataAccessLayer.CountryController;
 
 import java.util.ArrayList;
@@ -113,6 +115,17 @@ public class PvpGlobeMatchEngineBL implements java.io.Serializable {
 
     private final List<PvpRoundResult> roundHistory = new ArrayList<>();
 
+    // -------------------- PRECISION rule (fewest guesses wins) --------------------
+    private MatchRule rule = MatchRule.SPEED;
+    private Double solvedAt1, solvedAt2;
+    private int solveCount1, solveCount2;
+    private CountryBL openingCountry; // shared random first guess, shown to both, not counted
+
+    /** Must be called before {@link #startMatch()}. */
+    public void setRule(MatchRule rule) { this.rule = rule == null ? MatchRule.SPEED : rule; }
+    public MatchRule getRule() { return rule; }
+    private boolean precision() { return rule == MatchRule.PRECISION; }
+
     // -------------------- Constructor --------------------
 
     public PvpGlobeMatchEngineBL(CountryController cc, int pointsToWin) {
@@ -158,6 +171,14 @@ public class PvpGlobeMatchEngineBL implements java.io.Serializable {
         hints2UsedThisRound = 0;
         revealedLetterPositions1.clear();
         revealedLetterPositions2.clear();
+        solvedAt1 = null; solvedAt2 = null;
+        solveCount1 = 0; solveCount2 = 0;
+        openingCountry = null;
+        if (precision()) {
+            do {
+                openingCountry = selectRandomCountry();
+            } while (openingCountry.equals(currentTarget));
+        }
     }
 
     private CountryBL selectRandomCountry() {
@@ -180,6 +201,7 @@ public class PvpGlobeMatchEngineBL implements java.io.Serializable {
 
         PvpRoundWinner mySlotWinner = (slot == 1) ? PvpRoundWinner.PLAYER1 : PvpRoundWinner.PLAYER2;
         if (provisionalWinner == mySlotWinner) return null; // already found it - waiting out my own grace period
+        if (precision() && isSolved(slot)) return null;     // already found it - waiting for the opponent
 
         CountryBL guessedCountry = cc.getCountryByName(countryName);
         GuessResultGlobeBL result = new GuessResultGlobeBL(guessedCountry, currentTarget);
@@ -191,6 +213,15 @@ public class PvpGlobeMatchEngineBL implements java.io.Serializable {
         } else {
             attempts2++;
             if (bestOrdinal2 == NONE_ORDINAL || ordinal < bestOrdinal2) bestOrdinal2 = ordinal;
+        }
+
+        if (precision()) {
+            if (result.isCorrect()) {
+                if (slot == 1) { solvedAt1 = getRoundElapsedSeconds(); solveCount1 = attempts1; }
+                else           { solvedAt2 = getRoundElapsedSeconds(); solveCount2 = attempts2; }
+            }
+            refreshPrecision();
+            return result;
         }
 
         if (result.isCorrect()) {
@@ -224,6 +255,7 @@ public class PvpGlobeMatchEngineBL implements java.io.Serializable {
         if (matchOver || paused || currentRoundWinner != PvpRoundWinner.NONE) return;
         PvpRoundWinner mySlotWinner = (slot == 1) ? PvpRoundWinner.PLAYER1 : PvpRoundWinner.PLAYER2;
         if (provisionalWinner == mySlotWinner) return; // already found it - nothing to give up
+        if (precision() && isSolved(slot)) return;
         if (slot == 1) {
             currentRoundWinner = PvpRoundWinner.PLAYER2;
             score2++;
@@ -233,6 +265,33 @@ public class PvpGlobeMatchEngineBL implements java.io.Serializable {
         }
         finishRound();
     }
+
+    // -------------------- PRECISION --------------------
+
+    private PrecisionJudgeBL.Side side(int slot) {
+        return new PrecisionJudgeBL.Side() {
+            public Double solvedAt(double now) { return slot == 1 ? solvedAt1 : solvedAt2; }
+            public int solveCount() { return slot == 1 ? solveCount1 : solveCount2; }
+            public int attemptsAt(double t) { return slot == 1 ? attempts1 : attempts2; }
+        };
+    }
+
+    private void refreshPrecision() {
+        if (matchOver || paused || currentTarget == null || currentRoundWinner != PvpRoundWinner.NONE) return;
+        PrecisionJudgeBL.Verdict verdict = PrecisionJudgeBL.decide(getRoundElapsedSeconds(),
+                PrecisionJudgeBL.GLOBE_ROUND_CAP_SECONDS, side(1), side(2));
+        switch (verdict) {
+            case A -> { currentRoundWinner = PvpRoundWinner.PLAYER1; score1++; finishRound(); }
+            case B -> { currentRoundWinner = PvpRoundWinner.PLAYER2; score2++; finishRound(); }
+            case DRAW -> { currentRoundWinner = PvpRoundWinner.DRAW; finishRound(); }
+            case PENDING -> { }
+        }
+    }
+
+    public boolean isSolved(int slot) { return (slot == 1 ? solvedAt1 : solvedAt2) != null; }
+    public int getSolveCount(int slot) { return slot == 1 ? solveCount1 : solveCount2; }
+    public double getGraceLeft() { return precision() ? PrecisionJudgeBL.graceLeft(getRoundElapsedSeconds(), side(1), side(2)) : -1; }
+    public CountryBL getOpeningCountry() { return openingCountry; }
 
     private void finishRound() {
         lastRoundDurationSeconds = getRoundElapsedSeconds();
@@ -289,12 +348,18 @@ public class PvpGlobeMatchEngineBL implements java.io.Serializable {
 
         PvpRoundWinner mySlotWinner = (slot == 1) ? PvpRoundWinner.PLAYER1 : PvpRoundWinner.PLAYER2;
         if (provisionalWinner == mySlotWinner) return getHintMaskedName(slot); // already found it
+        if (precision() && isSolved(slot)) return getHintMaskedName(slot);
 
         Set<Integer> myPositions = (slot == 1) ? revealedLetterPositions1 : revealedLetterPositions2;
         int totalLetters = CountryNameHintUtil.countRevealableLetters(currentTarget.getName());
         if (myPositions.size() < totalLetters) {
             CountryNameHintUtil.revealRandomLetter(currentTarget.getName(), myPositions);
             if (slot == 1) hints1UsedThisRound++; else hints2UsedThisRound++;
+            if (precision()) {
+                // in PRECISION a hint costs one guess (instead of grace time)
+                if (slot == 1) attempts1++; else attempts2++;
+                refreshPrecision();
+            }
 
             PvpRoundWinner opponentWinner = (slot == 1) ? PvpRoundWinner.PLAYER2 : PvpRoundWinner.PLAYER1;
             if (provisionalWinner == opponentWinner) {
@@ -331,6 +396,7 @@ public class PvpGlobeMatchEngineBL implements java.io.Serializable {
     /** Finalizes the provisional winner's round once the grace deadline passes unchallenged. */
     public synchronized void refreshGraceTimeout() {
         if (matchOver || paused) return;
+        if (precision()) { refreshPrecision(); return; }
         if (provisionalWinner == PvpRoundWinner.NONE) return;
         if (getRoundElapsedSeconds() >= graceDeadlineElapsedSeconds) {
             currentRoundWinner = provisionalWinner;
@@ -361,10 +427,10 @@ public class PvpGlobeMatchEngineBL implements java.io.Serializable {
     }
 
     public synchronized void refreshPauseTimeout() {
-        if (!paused) return;
-        if (System.currentTimeMillis() - pauseStartedAtMillis >= PAUSE_MAX_MILLIS) {
+        if (paused && System.currentTimeMillis() - pauseStartedAtMillis >= PAUSE_MAX_MILLIS) {
             resumeMatch();
         }
+        if (precision()) refreshPrecision();
     }
 
     public boolean isPaused() { return paused; }
