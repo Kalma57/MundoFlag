@@ -78,6 +78,11 @@ public class GlobeMatchController {
 
         GlobeMatchViewModel viewModel = new GlobeMatchViewModel(countryController, aiLevel, pointsToWin);
         viewModel.startMatch();
+        // The clock waits for the page: the globe can take a few seconds to load on a phone, and
+        // those seconds must not count (the computer would be playing while the player can't).
+        // The page resumes the match as soon as its globe is ready. ("Play Again" doesn't reload
+        // the globe, so /restart/ajax starts right away.)
+        viewModel.pauseMatch();
 
         session.setAttribute("globeMatchVM_" + matchId, viewModel);
 

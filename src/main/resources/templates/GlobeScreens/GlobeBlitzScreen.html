@@ -900,6 +900,8 @@
     initGlobe().finally(() => {
         const overlay = document.getElementById('globeLoadingOverlay');
         if (overlay) overlay.classList.add('hidden');
+        // The match started paused on the server (see the controller's /start): the clock starts now
+        postForm('/Globe/match/blitz/resume/ajax', 'matchId=' + encodeURIComponent(MATCH_ID)).catch(() => {});
         resetGlobeColors();
     });
 
