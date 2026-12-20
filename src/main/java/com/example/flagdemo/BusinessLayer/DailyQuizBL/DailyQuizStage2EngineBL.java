@@ -3,10 +3,16 @@ package com.example.flagdemo.BusinessLayer.DailyQuizBL;
 import com.example.flagdemo.BusinessLayer.CountryBL;
 import com.example.flagdemo.DataAccessLayer.CountryController;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -15,11 +21,12 @@ import java.util.Set;
  * of its neighbors, typed in one at a time.
  *
  * Countries with no land neighbors (island nations) have an empty
- * {@link CountryBL#getNeighborsList()} - for those, the 3 geographically
- * nearest countries are used instead, computed on the fly with the same
- * Haversine formula already used by {@code GuessResultGlobeBL}. This runs at
- * most once per day's play-through (not per guess), so there is no need to
- * store it as a precomputed column.
+ * {@link CountryBL#getNeighborsList()} - for those, the 3 nearest countries are used instead,
+ * measured coast to coast on the real map borders. They are worked out ahead of time by
+ * tools/nearest-countries/build.py into data/nearest-countries.json (centre-to-centre distance
+ * got them wrong: Aruba's "nearest" were the Dominican Republic, Puerto Rico and Haiti, while
+ * Venezuela is 27 km from its coast). A country missing from that file falls back to
+ * centre-to-centre distance, leaving out the countries with no coordinates on record.
  */
 public class DailyQuizStage2EngineBL {
 
@@ -58,9 +65,37 @@ public class DailyQuizStage2EngineBL {
         return resolved;
     }
 
+    // Country name -> its nearest countries, coast to coast (see the class comment)
+    private static volatile Map<String, List<String>> nearestByBorders;
+
+    private static Map<String, List<String>> nearestByBorders() {
+        if (nearestByBorders == null) {
+            Map<String, List<String>> loaded = Map.of();
+            try (InputStream in = DailyQuizStage2EngineBL.class.getResourceAsStream("/data/nearest-countries.json")) {
+                if (in != null) {
+                    loaded = new ObjectMapper().readValue(in, new TypeReference<Map<String, List<String>>>() {});
+                }
+            } catch (IOException e) {
+                System.err.println("Could not read data/nearest-countries.json: " + e.getMessage());
+            }
+            nearestByBorders = loaded;
+        }
+        return nearestByBorders;
+    }
+
     private static List<CountryBL> nearestCountries(CountryController cc, CountryBL target, int count) {
+        List<String> names = nearestByBorders().get(target.getName());
+        if (names != null) {
+            List<CountryBL> nearest = new ArrayList<>();
+            for (String name : names) {
+                CountryBL c = cc.getCountryByName(name);
+                if (c != null && !c.equals(target)) nearest.add(c);
+            }
+            if (!nearest.isEmpty()) return nearest.stream().limit(count).toList();
+        }
         return cc.getAllCountries().stream()
                 .filter(c -> !c.equals(target))
+                .filter(c -> c.getLatitude() != 0.0 || c.getLongitude() != 0.0)   // no coordinates on record
                 .sorted((a, b) -> Double.compare(
                         distanceKm(target, a),
                         distanceKm(target, b)))

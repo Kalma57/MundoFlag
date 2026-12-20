@@ -1,0 +1,402 @@
+{
+ "American Samoa": [
+  "Samoa",
+  "Niue",
+  "Tonga"
+ ],
+ "Anguilla": [
+  "St Martin",
+  "Sint Maarten",
+  "St Barthélemy"
+ ],
+ "Antigua & Barbuda": [
+  "Guadeloupe",
+  "Montserrat",
+  "St Kitts & Nevis"
+ ],
+ "Aruba": [
+  "Venezuela",
+  "Curaçao",
+  "Colombia"
+ ],
+ "Bahamas": [
+  "Turks & Caicos Islands",
+  "Cuba",
+  "Haiti"
+ ],
+ "Barbados": [
+  "St Lucia",
+  "St Vincent & the Grenadines",
+  "Martinique"
+ ],
+ "Bermuda": [
+  "United States",
+  "Bahamas",
+  "Turks & Caicos Islands"
+ ],
+ "Bouvet Island": [
+  "South Georgia & South Sandwich Islands",
+  "South Africa",
+  "Namibia"
+ ],
+ "British Indian Ocean Territory": [
+  "Maldives",
+  "Sri Lanka",
+  "India"
+ ],
+ "British Virgin Islands": [
+  "US Virgin Islands",
+  "Puerto Rico",
+  "Anguilla"
+ ],
+ "Cape Verde": [
+  "Senegal",
+  "Mauritania",
+  "Gambia"
+ ],
+ "Cayman Islands": [
+  "Cuba",
+  "Jamaica",
+  "Bahamas"
+ ],
+ "Christmas Island": [
+  "Indonesia",
+  "Cocos (Keeling) Islands",
+  "Singapore"
+ ],
+ "Cocos (Keeling) Islands": [
+  "Christmas Island",
+  "Indonesia",
+  "Malaysia"
+ ],
+ "Comoros": [
+  "Mayotte",
+  "Mozambique",
+  "Tanzania"
+ ],
+ "Cook Islands": [
+  "French Polynesia",
+  "Niue",
+  "American Samoa"
+ ],
+ "Curaçao": [
+  "Venezuela",
+  "Aruba",
+  "Colombia"
+ ],
+ "Cyprus": [
+  "Turkey",
+  "Syria",
+  "Lebanon"
+ ],
+ "Dominica": [
+  "Martinique",
+  "St Lucia",
+  "Montserrat"
+ ],
+ "Falkland Islands": [
+  "Argentina",
+  "Chile",
+  "South Georgia & South Sandwich Islands"
+ ],
+ "Faroe Islands": [
+  "United Kingdom",
+  "Iceland",
+  "Norway"
+ ],
+ "Fiji": [
+  "Wallis & Futuna",
+  "Tonga",
+  "Vanuatu"
+ ],
+ "French Polynesia": [
+  "Cook Islands",
+  "Pitcairn Islands",
+  "Niue"
+ ],
+ "French Southern Territories": [
+  "Heard & McDonald Islands",
+  "Madagascar",
+  "Réunion"
+ ],
+ "Grenada": [
+  "St Vincent & the Grenadines",
+  "Trinidad & Tobago",
+  "Venezuela"
+ ],
+ "Guadeloupe": [
+  "Antigua & Barbuda",
+  "Montserrat",
+  "St Kitts & Nevis"
+ ],
+ "Guam": [
+  "Northern Mariana Islands",
+  "Micronesia",
+  "Palau"
+ ],
+ "Guernsey": [
+  "Jersey",
+  "France",
+  "United Kingdom"
+ ],
+ "Heard & McDonald Islands": [
+  "French Southern Territories",
+  "Madagascar",
+  "Australia"
+ ],
+ "Iceland": [
+  "Greenland",
+  "Faroe Islands",
+  "United Kingdom"
+ ],
+ "Isle of Man": [
+  "United Kingdom",
+  "Ireland",
+  "France"
+ ],
+ "Jamaica": [
+  "Cuba",
+  "Haiti",
+  "Cayman Islands"
+ ],
+ "Japan": [
+  "Russia",
+  "South Korea",
+  "North Korea"
+ ],
+ "Jersey": [
+  "France",
+  "Guernsey",
+  "United Kingdom"
+ ],
+ "Kiribati": [
+  "Tokelau",
+  "Tuvalu",
+  "Wallis & Futuna"
+ ],
+ "Madagascar": [
+  "Mayotte",
+  "Comoros",
+  "Mozambique"
+ ],
+ "Maldives": [
+  "India",
+  "Sri Lanka",
+  "British Indian Ocean Territory"
+ ],
+ "Malta": [
+  "Italy",
+  "Tunisia",
+  "Libya"
+ ],
+ "Marshall Islands": [
+  "Nauru",
+  "Micronesia",
+  "Tuvalu"
+ ],
+ "Martinique": [
+  "St Lucia",
+  "Dominica",
+  "St Vincent & the Grenadines"
+ ],
+ "Mauritius": [
+  "Réunion",
+  "Madagascar",
+  "Mayotte"
+ ],
+ "Mayotte": [
+  "Comoros",
+  "Madagascar",
+  "Mozambique"
+ ],
+ "Micronesia": [
+  "Papua New Guinea",
+  "Guam",
+  "Northern Mariana Islands"
+ ],
+ "Montserrat": [
+  "Guadeloupe",
+  "Antigua & Barbuda",
+  "St Kitts & Nevis"
+ ],
+ "Nauru": [
+  "Marshall Islands",
+  "Solomon Islands",
+  "Micronesia"
+ ],
+ "New Caledonia": [
+  "Vanuatu",
+  "Fiji",
+  "Norfolk Island"
+ ],
+ "New Zealand": [
+  "Norfolk Island",
+  "New Caledonia",
+  "Fiji"
+ ],
+ "Niue": [
+  "Tonga",
+  "American Samoa",
+  "Samoa"
+ ],
+ "Norfolk Island": [
+  "New Caledonia",
+  "New Zealand",
+  "Vanuatu"
+ ],
+ "Northern Mariana Islands": [
+  "Guam",
+  "Micronesia",
+  "Palau"
+ ],
+ "Palau": [
+  "Philippines",
+  "Indonesia",
+  "Papua New Guinea"
+ ],
+ "Philippines": [
+  "Malaysia",
+  "Taiwan",
+  "Indonesia"
+ ],
+ "Pitcairn Islands": [
+  "French Polynesia",
+  "Cook Islands",
+  "Niue"
+ ],
+ "Puerto Rico": [
+  "US Virgin Islands",
+  "Dominican Republic",
+  "British Virgin Islands"
+ ],
+ "Réunion": [
+  "Mauritius",
+  "Madagascar",
+  "Mayotte"
+ ],
+ "Samoa": [
+  "American Samoa",
+  "Wallis & Futuna",
+  "Tokelau"
+ ],
+ "Seychelles": [
+  "Madagascar",
+  "Somalia",
+  "Mayotte"
+ ],
+ "Singapore": [
+  "Malaysia",
+  "Indonesia",
+  "Thailand"
+ ],
+ "Sint Maarten": [
+  "St Martin",
+  "Anguilla",
+  "St Barthélemy"
+ ],
+ "Solomon Islands": [
+  "Vanuatu",
+  "Papua New Guinea",
+  "New Caledonia"
+ ],
+ "South Georgia & South Sandwich Islands": [
+  "Falkland Islands",
+  "Bouvet Island",
+  "Argentina"
+ ],
+ "Sri Lanka": [
+  "India",
+  "Maldives",
+  "Indonesia"
+ ],
+ "St Barthélemy": [
+  "Sint Maarten",
+  "St Martin",
+  "Anguilla"
+ ],
+ "St Helena": [
+  "Liberia",
+  "Côte d’Ivoire",
+  "Sierra Leone"
+ ],
+ "St Kitts & Nevis": [
+  "Montserrat",
+  "Guadeloupe",
+  "St Barthélemy"
+ ],
+ "St Lucia": [
+  "St Vincent & the Grenadines",
+  "Martinique",
+  "Dominica"
+ ],
+ "St Martin": [
+  "Sint Maarten",
+  "Anguilla",
+  "St Barthélemy"
+ ],
+ "St Pierre & Miquelon": [
+  "Canada",
+  "United States",
+  "Greenland"
+ ],
+ "St Vincent & the Grenadines": [
+  "St Lucia",
+  "Grenada",
+  "Martinique"
+ ],
+ "Svalbard & Jan Mayen": [
+  "Russia",
+  "Norway",
+  "Greenland"
+ ],
+ "São Tomé & Príncipe": [
+  "Equatorial Guinea",
+  "Gabon",
+  "Cameroon"
+ ],
+ "Taiwan": [
+  "China",
+  "Philippines",
+  "Hong Kong SAR China"
+ ],
+ "Tokelau": [
+  "Kiribati",
+  "Samoa",
+  "American Samoa"
+ ],
+ "Tonga": [
+  "Fiji",
+  "Niue",
+  "Samoa"
+ ],
+ "Trinidad & Tobago": [
+  "Venezuela",
+  "Grenada",
+  "St Vincent & the Grenadines"
+ ],
+ "Turks & Caicos Islands": [
+  "Bahamas",
+  "Haiti",
+  "Dominican Republic"
+ ],
+ "Tuvalu": [
+  "Fiji",
+  "Kiribati",
+  "Wallis & Futuna"
+ ],
+ "US Virgin Islands": [
+  "British Virgin Islands",
+  "Puerto Rico",
+  "Anguilla"
+ ],
+ "Vanuatu": [
+  "New Caledonia",
+  "Solomon Islands",
+  "Fiji"
+ ],
+ "Wallis & Futuna": [
+  "Fiji",
+  "Samoa",
+  "American Samoa"
+ ]
+}

@@ -333,8 +333,8 @@ public class GuessResultBL implements java.io.Serializable {
     private static final int WHITE_INDEX = 7;
 
     /**
-     * Index of the base color a pixel "looks like" to a human, or GRAY_INDEX if the pixel is not
-     * fully opaque.
+     * Index of the base color a pixel "looks like" to a human, or GRAY_INDEX if the pixel is
+     * mostly transparent (outside the flag).
      *
      * This classifies by hue (HSV), not by raw Euclidean RGB distance. Plain RGB distance judges
      * colors mostly by brightness, so a dark, muted color ends up nearest to whichever base color
@@ -346,7 +346,11 @@ public class GuessResultBL implements java.io.Serializable {
      * brightness alone, and every other pixel is classified by which hue sector it falls into.
      */
     private static int nearestBaseColorIndex(int argb) {
-        if ((argb >>> 24) < 255) return GRAY_INDEX;
+        // Mostly transparent = outside the flag (the frame around it). A pixel only partly
+        // transparent is part of the flag: many flag pictures have a half-transparent pixel
+        // column on the seam between two stripes (Senegal, Chad, Belgium, Romania...), and
+        // counting those as "outside" drew thin white lines through every result.
+        if ((argb >>> 24) < 128) return GRAY_INDEX;
 
         int r = (argb >> 16) & 0xFF;
         int g = (argb >> 8) & 0xFF;

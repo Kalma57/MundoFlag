@@ -49,6 +49,30 @@ const topoData = JSON.parse(fs.readFileSync(SRC_TOPOJSON, 'utf8'));
 const geo = topojson.feature(topoData, topoData.objects.countries);
 console.log(`Converted ${geo.features.length} country features.`);
 
+// Apply the SAME changes globe.js makes to the shapes before drawing them, or the keys of the
+// changed shapes won't match and the browser builds them live. That's what happened after
+// unwrapAntimeridianRings was added: Russia and Antarctica - the two biggest shapes on the map -
+// missed and were rebuilt on every globe load, most of the loading time. The functions are read
+// straight out of globe.js, so the two can't drift apart again.
+applyGlobeJsShapeChanges(geo);
+
+function applyGlobeJsShapeChanges(data) {
+  const globeJs = fs.readFileSync(path.join(REPO_ROOT, 'src/main/resources/static/js/globe.js'), 'utf8');
+  const grab = (start, endMark) => {
+    const i = globeJs.indexOf(start);
+    if (i < 0) throw new Error(`globe.js no longer contains "${start}" - update precompute-geometry.js`);
+    return globeJs.slice(i, globeJs.indexOf(endMark, i) + endMark.length);
+  };
+  const code = [
+    grab('const DETACHED_SUBPOLYGONS', '\n};'),
+    grab('function stripDetachedSubPolygons', '\n}\n'),
+    grab('function unwrapAntimeridianRings', '\n}\n'),
+    'stripDetachedSubPolygons(data); unwrapAntimeridianRings(data);'
+  ].join('\n');
+  new Function('data', code)(data);
+  console.log(`Applied globe.js shape changes: now ${data.features.length} features.`);
+}
+
 // Replicate three-globe's own polygons.js splitting logic exactly:
 // Polygon -> single entry; MultiPolygon -> one entry per part.
 // (See tools/globe-geometry-build/README notes / the three-globe source
