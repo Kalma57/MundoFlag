@@ -67,16 +67,16 @@
     .glow2 { width: 340px; height: 340px; background: #CE93D8; bottom: -120px; right: -100px; }
 
     .top-bar { position: relative; z-index: 1; width: 100%; max-width: 800px; display: flex; justify-content: space-between; align-items: center; }
-    .back-link { color: #2c2c2c; text-decoration: none; font-weight: 800; font-size: 20px; }
-    .rules-btn { border: none; background: rgba(255,255,255,0.85); border-radius: 999px; padding: 8px 18px; font-weight: 800; font-size: 17px; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
+    .bh-back { color: #2c2c2c; text-decoration: none; font-weight: 800; font-size: 20px; }
+    .bh-rules { border: none; background: rgba(255,255,255,0.85); border-radius: 999px; padding: 8px 18px; font-weight: 800; font-size: 17px; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
 
     h1 { position: relative; z-index: 1; margin: 6px 0 2px; font-size: 44px; }
     .sub { position: relative; z-index: 1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 18px; color: #555; }
-    .difficulty-badge { padding: 3px 14px; border-radius: 999px; font-weight: 800; font-size: 16px; color: #fff; }
-    .difficulty-badge.easy { background: #42a5f5; }
-    .difficulty-badge.medium { background: #ffa726; }
-    .difficulty-badge.hard { background: #ef5350; }
-    .difficulty-badge.very-hard { background: #6a1b9a; }
+    .bh-level { padding: 3px 14px; border-radius: 999px; font-weight: 800; font-size: 16px; color: #fff; }
+    .bh-level.easy { background: #42a5f5; }
+    .bh-level.medium { background: #ffa726; }
+    .bh-level.hard { background: #ef5350; }
+    .bh-level.very-hard { background: #6a1b9a; }
 
     .route-banner {
       position: relative; z-index: 1; margin: 16px 0 6px; width: 100%; max-width: 800px;
@@ -163,10 +163,12 @@
       .guess-chip { font-size: 15px; }
       .end-box { padding: 20px 16px; }
       .end-box h2 { font-size: 28px; }
+      .bh-back { font-size: 17px; }
+      .bh-rules { font-size: 14px; padding: 6px 14px; }
     }
   </style>
   <link rel="stylesheet" href="/css/fonts.css?v=1">
-  <link rel="stylesheet" href="/css/mobile.css?v=13">
+  <link rel="stylesheet" href="/css/mobile.css?v=14">
 </head>
 <body>
 
@@ -181,14 +183,14 @@
 </script>
 
 <div class="top-bar">
-  <a class="back-link" href="/">← Home</a>
-  <button class="rules-btn" type="button" onclick="openRules()">RULES</button>
+  <a class="bh-back" href="/">← Home</a>
+  <button class="bh-rules" type="button" onclick="openRules()">RULES</button>
 </div>
 
 <h1>🧭 Border Hop</h1>
 <div class="sub">
   <span>Daily route</span>
-  <span class="difficulty-badge" th:classappend="${difficulty.cssClass}" th:text="${difficulty.label}">Hard</span>
+  <span class="bh-level" th:classappend="${difficulty.cssClass}" th:text="${difficulty.label}">Hard</span>
   <span th:text="${date}">2026-01-01</span>
 </div>
 
