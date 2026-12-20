@@ -59,6 +59,11 @@ public class CapitalGlobeBlitzController {
 
         CapitalGlobeBlitzViewModel viewModel = new CapitalGlobeBlitzViewModel(countryController, aiLevel, durationSeconds);
         viewModel.startMatch();
+        // The clock waits for the page: the globe can take a few seconds to load on a phone, and
+        // those seconds must not count (the computer would be playing while the player can't).
+        // The page resumes the match as soon as its globe is ready. ("Play Again" doesn't reload
+        // the globe, so /restart/ajax starts right away.)
+        viewModel.pauseMatch();
 
         session.setAttribute("capitalGlobeBlitzVM_" + matchId, viewModel);
 

@@ -321,12 +321,24 @@ export async function initGlobe() {
         // all 241 countries otherwise) — see tools/globe-geometry-build.
         __setPrecomputedPolygonGeometry(manifest, geometryBuffer);
 
-        world.polygonsData(countriesData.features);
+        world.polygonsData(paintedFeatures());
     } catch (error) {
         console.error("Globe Error:", error);
     }
 
     animate();
+}
+
+// Only the countries that are actually painted (guessed, revealed or selected) are handed to the
+// globe's polygon layer. An unpainted country is fully transparent anyway, but as a polygon it
+// was still built and drawn on every frame - all 1616 of them, invisible, with their sides and
+// border lines - which made every frame heavy, the globe sluggish and the first seconds after
+// loading look stuck. Clicks don't need these meshes: findCountryAtLatLon() tests the click
+// against countriesData directly.
+function paintedFeatures() {
+    if (!countriesData) return [];
+    return countriesData.features.filter(f =>
+        f.properties.name === selectedMapName || guessedCountriesColors[f.properties.name] !== undefined);
 }
 
 function capColorFor(feat) {
@@ -554,7 +566,7 @@ function scheduleColorRefresh() {
     colorRefreshScheduled = true;
     requestAnimationFrame(() => {
         colorRefreshScheduled = false;
-        if (world && countriesData) world.polygonsData(countriesData.features);
+        if (world && countriesData) world.polygonsData(paintedFeatures());
     });
 }
 
@@ -570,7 +582,7 @@ export function resetGlobeColors() {
     selectedMapName = null;
     if (world) {
         world.pointsData(guessedPoints);
-        if (countriesData) world.polygonsData(countriesData.features);
+        if (countriesData) world.polygonsData(paintedFeatures());
     }
 }
 
