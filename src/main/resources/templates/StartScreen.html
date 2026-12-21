@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="description" content="Free geography games: guess countries by their flags, find them on a 3D globe, match capital cities, and take a new daily quiz. Play solo, against the computer, or 1v1 with a friend.">
+    <meta name="description" content="Free geography games: guess countries by their flags, find them on a 3D globe, match capital cities, and play two daily puzzles. Play solo, against the computer, or 1v1 with a friend.">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -17,7 +17,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="MundoFlag">
     <meta property="og:title" content="MundoFlag - geography games">
-    <meta property="og:description" content="Guess countries by their flags, find them on a 3D globe, match capital cities, and take a new daily quiz. Solo, vs the computer, or 1v1 with a friend.">
+    <meta property="og:description" content="Guess countries by their flags, find them on a 3D globe, match capital cities, and play two daily puzzles. Solo, vs the computer, or 1v1 with a friend.">
     <meta property="og:image" th:if="${siteUrl}" th:content="${siteUrl} + '/img/og-image.png'">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -405,12 +405,16 @@
 
         /* Daily Quiz entry point — fixed top-right, deliberately separate from
            the games grid since it's a once-a-day pick, not another game mode */
-        .daily-quiz-badge{
-
+        .daily-badges{
             position:fixed;
             top:28px;
             right:28px;
             z-index:10;
+            display:flex;
+            gap:12px;
+        }
+
+        .daily-quiz-badge{
 
             display:flex;
             align-items:center;
@@ -443,6 +447,12 @@
             50%      { box-shadow:0 8px 28px rgba(230,126,34,0.6); }
         }
 
+        .daily-quiz-badge.border-hop{
+            background:linear-gradient(135deg, #2e9e5b, #1e7a8c);
+            box-shadow:0 8px 20px rgba(30,122,140,0.35);
+            animation:none;
+        }
+
         .daily-quiz-badge:hover{
             transform:translateY(-2px);
             box-shadow:0 12px 26px rgba(230,126,34,0.5);
@@ -468,7 +478,7 @@
             text-decoration:underline;
         }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=12">
+    <link rel="stylesheet" href="/css/mobile.css?v=14">
 </head>
 
 <body>
@@ -477,12 +487,18 @@
 <div class="glow-circle glow2"></div>
 <div class="glow-circle glow3"></div>
 
-<!-- Daily Quiz entry point — the once-a-day pick lives outside the regular
-     games grid, so it stays visible and reachable from every visit -->
-<a class="daily-quiz-badge" href="/DailyQuiz/start">
-    <span>📅</span>
-    <span>DAILY QUIZ</span>
-</a>
+<!-- The two daily games - once-a-day picks that live outside the regular games grid,
+     so they stay visible and reachable from every visit -->
+<div class="daily-badges">
+    <a class="daily-quiz-badge border-hop" href="/BorderHop">
+        <span>🧭</span>
+        <span>BORDER HOP</span>
+    </a>
+    <a class="daily-quiz-badge" href="/DailyQuiz/start">
+        <span>📅</span>
+        <span>COUNTRY OF THE DAY</span>
+    </a>
+</div>
 
 <!-- Hub header -->
 <div class="hub-header">

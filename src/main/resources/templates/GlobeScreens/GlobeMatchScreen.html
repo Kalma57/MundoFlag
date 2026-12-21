@@ -42,7 +42,7 @@
   <link rel="preload" href="/assets/earth-day.jpg" as="image" crossorigin="anonymous">
   <link rel="modulepreload" href="/three/three.module.js?v=2">
   <link rel="modulepreload" href="/js/three-globe.bundle.js?v=1">
-  <link rel="modulepreload" href="/js/globe.js?v=2064">
+  <link rel="modulepreload" href="/js/globe.js?v=2066">
   <link rel="modulepreload" href="/controls/OrbitControls.js">
 
     <style>
@@ -117,6 +117,8 @@
         .badge.easy   { background: linear-gradient(135deg, #e3f2fd, #ffffff); color: #1565c0; border: 2px solid #42a5f5; }
         .badge.hard   { background: linear-gradient(135deg, #fdeaea, #ffffff); color: #c62828; border: 2px solid #ef5350; }
         .badge.medium { background: linear-gradient(135deg, #fff3e0, #ffffff); color: #ef6c00; border: 2px solid #ffa726; }
+        .badge.very-hard { background: linear-gradient(135deg, #f3e5f5, #ffffff); color: #7b1fa2; border: 2px solid #ab47bc; }
+        .badge.expert { background: linear-gradient(135deg, #eceff1, #ffffff); color: #263238; border: 2px solid #546e7a; }
         .badge.format { background: linear-gradient(135deg, #e3f2fd, #ffffff); color: #1565c0; border: 2px solid #2196F3; }
 
         .top-right-actions {
@@ -676,17 +678,17 @@
             color: #2196F3;
         }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=12">
+    <link rel="stylesheet" href="/css/mobile.css?v=14">
 </head>
 
-<body th:attr="data-match-id=${matchId}">
+<body th:attr="data-match-id=${matchId},data-rule=${rule}">
 
 <div class="badge-stack">
-    <div class="badge" th:classappend="${aiLevel.name() eq 'EASY'} ? 'easy' : (${aiLevel.name() eq 'HARD'} ? 'hard' : 'medium')">
-        <span th:text="'🤖 AI: ' + ${aiLevel.name()}">AI: MEDIUM</span>
+    <div class="badge" th:classappend="${aiLevel.cssClass}">
+        <span th:text="'🤖 AI: ' + ${aiLevel.label}">AI: MEDIUM</span>
     </div>
     <div class="badge format">
-        <span th:text="'🎯 BEST OF ' + ${bestOf}">BEST OF 3</span>
+        <span th:text="'🎯 BEST OF ' + ${bestOf} + (${rule} == 'PRECISION' ? ' · PRECISION' : '')">BEST OF 3</span>
     </div>
 </div>
 
@@ -786,6 +788,7 @@
         <h2 id="roundOverlayTitle">Round Over!</h2>
         <div class="overlay-country-name" id="roundOverlayCountry">Country</div>
         <div class="overlay-sub" id="roundOverlaySub">It was ...</div>
+        <div class="overlay-sub" id="precisionResult" style="font-size:17px;color:#333;line-height:1.5;"></div>
         <div class="overlay-sub" id="roundOverlayRecap" style="font-size:15px;color:#666;"></div>
         <div class="overlay-note">Next round starting soon...</div>
         <div class="overlay-actions">
@@ -803,7 +806,7 @@
         <div class="overlay-actions">
             <a class="overlay-btn secondary" href="/">HOME</a>
             <a class="overlay-btn secondary" href="/Globe">GLOBE</a>
-            <a class="overlay-btn primary" th:href="@{/Globe/match/start(aiLevel=${aiLevel}, bestOf=${bestOf})}">PLAY AGAIN</a>
+            <a class="overlay-btn primary" th:href="@{/Globe/match/start(aiLevel=${aiLevel}, bestOf=${bestOf}, rule=${rule})}">PLAY AGAIN</a>
         </div>
     </div>
 </div>
@@ -813,7 +816,11 @@
 <div id="rulesPanel" class="rules-panel">
     <span class="close-rules" onclick="closeRules()">&times;</span>
     <h2>1v1 vs Computer Rules</h2>
-    <p>You and the AI opponent both try to guess the location of the <strong>exact same country</strong>, every round. Whoever guesses it correctly first wins the round.</p>
+    <p th:if="${rule} != 'PRECISION'">You and the AI opponent both try to guess the location of the <strong>exact same country</strong>, every round. Whoever guesses it correctly first wins the round.</p>
+    <p th:if="${rule} == 'PRECISION'">🎯 <strong>Precision:</strong> you and the AI both look for the <strong>exact same country</strong>. Whoever finds it in <strong>fewer guesses</strong> wins the round - on a tie, whoever found it first.
+        Every round starts with the same random opening guess for both sides (free, not counted). Each hint counts as one guess.
+        Once one side finds the country, the other has 15 seconds to beat it - and the round ends as soon as they've used as many guesses without finding it.
+        A round nobody solves in 4 minutes is a draw.</p>
     <p>You can't see the opponent's actual guesses - only a live <strong>proximity badge</strong> and attempt count, so you know roughly how close they are without ever seeing their guesses.</p>
     <p><strong th:text="'Best of ' + ${bestOf} + ':'">Best of 3:</strong>
         <span th:text="'first side to win ' + ${viewModel.engine.pointsToWin} + ' rounds wins the match.'">first side to win 2 rounds wins the match.</span></p>
@@ -829,7 +836,7 @@
 <script src="/js/topojson-client.min.js?v=2"></script>
 
 <script type="module" th:inline="none">
-    import { initGlobe, colorCountry, focusOnCountry, resetGlobeColors, resetCamera } from '/js/globe.js?v=2064';
+    import { initGlobe, colorCountry, focusOnCountry, resetGlobeColors, resetCamera, isCountryColored as isColored } from '/js/globe.js?v=2066';
 
     let MATCH_ID = document.body.getAttribute('data-match-id'); // replaced in place by Play Again
 
@@ -982,7 +989,30 @@
     // country using hints, the round isn't decided yet - the AI still has a window to steal
     // it. This state always resolves straight into a real round-over, never back to normal
     // play, so there's no "else, re-enable" branch to worry about.
+    let openingShownRound = 0;
     function handleGraceState(data) {
+        if (data.rule === 'PRECISION') {
+            if (data.opening) {
+                const o = data.opening;
+                if (openingShownRound !== data.roundNumber) {
+                    openingShownRound = data.roundNumber;
+                    addGuessCard('🎲 ' + o.guessedName + ' (free)', o.flagPath, o.colorHex, o.distance, o.proximityLevel, false);
+                }
+                // repainted on every update: the first one can arrive before the globe has loaded
+                if (!isColored(o.guessedName)) colorCountry(o.guessedName, o.colorHex);
+            }
+            const left = Math.ceil(data.graceLeft || 0);
+            let text = '';
+            if (!data.roundOver && data.humanSolved && !data.aiSolved) {
+                text = '✅ Found in ' + data.humanSolveCount + '! The AI has ' + left + 's to beat it with fewer guesses';
+                setGuessingEnabled(false);
+            } else if (!data.roundOver && data.aiSolved && !data.humanSolved) {
+                text = '🤖 The AI found it in ' + data.aiSolveCount + ' - beat it in fewer than ' + data.aiSolveCount + ' guesses! ⏱ ' + left + 's';
+            }
+            graceBanner.textContent = text;
+            graceBanner.classList.toggle('shown', !!text);
+            return;
+        }
         if (data.provisionalWinner === 'HUMAN' && !data.roundOver) {
             setGuessingEnabled(false);
             const secs = Math.max(0, Math.ceil(data.graceRemainingSeconds || 0));
@@ -992,6 +1022,26 @@
             graceBanner.classList.remove('shown');
             graceBanner.textContent = '';
         }
+    }
+
+    // PRECISION: both sides' guess counts for a round, and on equal counts who found it first
+    function precisionHtml(p, opp) {
+        if (!p) return '';
+        const g = n => n + (n === 1 ? ' guess' : ' guesses');
+        if (p.myCount == null && p.oppCount == null) return '🎯 Nobody found it in time';
+        let line = '🎯 You: <b>' + (p.myCount != null ? g(p.myCount) : "didn't find it") + '</b> · '
+                 + opp + ': <b>' + (p.oppCount != null ? g(p.oppCount) : "didn't find it") + '</b>';
+        if (p.myCount != null && p.myCount === p.oppCount) {
+            const gap = Math.abs(p.myAt - p.oppAt).toFixed(1) + 's';
+            line += '<br>Same count - ' + (p.myAt <= p.oppAt ? 'you found it ' + gap + ' earlier' : opp + ' found it ' + gap + ' earlier');
+        }
+        return line;
+    }
+    function precisionShort(p) {
+        if (!p) return '';
+        let t = ' (' + (p.myCount != null ? p.myCount : '✗') + ' vs ' + (p.oppCount != null ? p.oppCount : '✗');
+        if (p.myCount != null && p.myCount === p.oppCount) t += ', ' + Math.abs(p.myAt - p.oppAt).toFixed(1) + 's';
+        return t + ')';
     }
 
     function applyState(data) {
@@ -1054,10 +1104,14 @@
         clearInterval(statusPollTimer);
 
         const wonRound = data.roundWinner === 'HUMAN';
-        roundOverlayPanel.classList.toggle('lost', !wonRound);
-        roundOverlayTitle.textContent = wonRound ? '🎉 You won the round!' : '🤖 The AI got it first!';
+        const draw = data.roundWinner === 'DRAW';
+        roundOverlayPanel.classList.toggle('lost', !wonRound && !draw);
+        if (draw) roundOverlayTitle.textContent = '⏱️ Time\'s up - nobody scores';
+        else if (data.rule === 'PRECISION') roundOverlayTitle.textContent = wonRound ? '🎯 You won the round - fewer guesses!' : '🤖 The AI won the round';
+        else roundOverlayTitle.textContent = wonRound ? '🎉 You won the round!' : '🤖 The AI got it first!';
         roundOverlayCountry.textContent = data.targetCountryName;
         roundOverlaySub.textContent = 'It was ' + data.targetCountryName;
+        document.getElementById('precisionResult').innerHTML = data.rule === 'PRECISION' ? precisionHtml(data.precisionRound, 'The AI') : '';
         roundOverlayRecap.textContent = '⏱ ' + formatClock(data.lastRoundDurationSeconds) + ' round · '
             + 'You: ' + data.humanAttempts + ' guesses, ' + data.hintsUsed + ' hints · '
             + 'AI: ' + data.aiAttempts + ' guesses';
@@ -1073,12 +1127,13 @@
         if (!history) return;
         history.forEach(function (r) {
             const won = r.winner === 'HUMAN';
+            const draw = r.winner === 'DRAW';
             const row = document.createElement('div');
-            row.className = 'recap-row ' + (won ? 'won' : 'lost');
+            row.className = 'recap-row ' + (won ? 'won' : (draw ? '' : 'lost'));
             row.innerHTML =
                 '<span class="recap-round-num">Round ' + r.roundNumber + '</span>' +
                 '<span class="recap-country">' + r.targetCountryName + '</span>' +
-                '<span class="recap-result">' + (won ? '🎉 You' : '🤖 AI') + '</span>';
+                '<span class="recap-result">' + (draw ? '🤝 Draw' : (won ? '🎉 You' : '🤖 AI')) + (document.body.dataset.rule === 'PRECISION' ? precisionShort(r.precision) : '') + '</span>';
             matchRecap.appendChild(row);
         });
     }
@@ -1308,6 +1363,7 @@
         matchIsOver = false;
         roundOverHandled = false;
         isPaused = false;
+        openingShownRound = 0;
         guessesArray = [];
         guessesList.innerHTML = '';
         matchRecap.innerHTML = '';

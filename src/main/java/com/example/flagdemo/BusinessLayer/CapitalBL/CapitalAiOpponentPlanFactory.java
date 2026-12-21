@@ -28,6 +28,11 @@ public class CapitalAiOpponentPlanFactory {
                 minSeconds = 1.5; maxSeconds = 3.5;
                 correctProbability = 0.85;
             }
+            // The quizzes offer one level above HARD, labelled EXPERT; VERY_HARD maps to the same numbers
+            case VERY_HARD, EXPERT -> {
+                minSeconds = 1.2; maxSeconds = 2.8;
+                correctProbability = 0.92;
+            }
             default -> { // MEDIUM
                 minSeconds = 3; maxSeconds = 6;
                 correctProbability = 0.50;

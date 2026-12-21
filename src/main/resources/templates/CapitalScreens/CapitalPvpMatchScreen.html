@@ -158,8 +158,9 @@
         .rules-panel h2 { color: var(--pink-dark); margin-bottom: 15px; }
         .rules-panel p { margin: 10px 0; color: #333; }
         .close-rules { position: absolute; top: 15px; right: 25px; font-size: 32px; cursor: pointer; color: var(--pink-dark); }
+        .round-indicator.tie-break { color: #c62828 !important; font-weight: 800; }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=12">
+    <link rel="stylesheet" href="/css/mobile.css?v=14">
 </head>
 
 <body th:attr="data-mode=${mode},data-room-code=${roomCode},data-player-token=${playerToken}">
@@ -177,7 +178,7 @@
 <h1><span th:text="${modeLabel}">Flag → Capital</span> - 1v1 vs Friend</h1>
 
 <div class="scoreboard">
-    <div class="round-indicator" id="roundIndicator" th:text="'Round 1 of ' + ${bestOf} + ' (first to ' + ${pointsToWin} + ')'">Round 1 of 3 (first to 2)</div>
+    <div class="round-indicator" id="roundIndicator" th:text="'Round 1 - race to ' + ${pointsToWin} + ' correct'">Round 1 - race to 3 correct</div>
     <div class="score-line">
         <span class="score-you" id="humanScoreText">0</span>
         <span class="score-sep">YOU - OPPONENT</span>
@@ -377,7 +378,7 @@
             return;
         }
         const humanCorrect = data.humanCorrectThisRound === true;
-        feedbackBanner.textContent = humanCorrect ? '✅ Correct! (+1)' : '❌ Wrong (-1)';
+        feedbackBanner.textContent = humanCorrect ? (data.humanPoints === 0 ? '✅ Correct, but slower (+0)' : '✅ Correct! (+1)') : '❌ Wrong (-1)';
         feedbackBanner.classList.add('shown');
         feedbackBanner.classList.toggle('correct', humanCorrect);
         feedbackBanner.classList.toggle('wrong', !humanCorrect);
@@ -401,7 +402,7 @@
         opponentProgressFill.style.width = fillPercent + '%';
 
         if (data.roundOver) {
-            opponentStatusText.textContent = data.aiCorrectThisRound ? '✅ Correct (+1)' : '❌ Wrong (-1)';
+            opponentStatusText.textContent = data.aiCorrectThisRound ? ('✅ Correct (' + pts(data.aiPoints) + ')') : '❌ Wrong (-1)';
         } else {
             opponentStatusText.textContent = data.aiAnswered ? '🔒 Locked in...' : '🤔 Thinking...';
         }
@@ -417,6 +418,15 @@
         pauseBtn.textContent = data.pauseUsedByMe ? '⏸ PAUSE USED' : '⏸ PAUSE';
     }
 
+    // "+1" / "-1" / "+0" - a right answer scores nothing when the other side was right faster in a decider
+    function pts(n) { return n > 0 ? '+' + n : (n < 0 ? String(n) : '+0'); }
+    function speedNote(data, opp) {
+        if (!data.decidedBySpeed) return '';
+        const gap = (data.speedGapSeconds || 0).toFixed(1) + 's';
+        return data.humanPoints > 0 ? ('⚡ Both right - you were ' + gap + ' faster')
+                                    : ('⚡ Both right - ' + opp + ' was ' + gap + ' faster');
+    }
+
     function applyState(data) {
         if (!data || data.humanScore === undefined) { window.MundoGameGone(data); return; }
 
@@ -424,7 +434,8 @@
         aiScoreText.textContent = data.aiScore;
         humanScoreText.classList.toggle('negative', data.humanScore < 0);
         aiScoreText.classList.toggle('negative', data.aiScore < 0);
-        roundIndicator.textContent = 'Round ' + data.roundNumber + ' of ' + (data.bestOf || (pointsToWin * 2 - 1)) + ' (first to ' + data.pointsToWin + ')';
+        roundIndicator.textContent = data.tieBreak ? ('Round ' + data.roundNumber + ' - ⚡ DECIDER: if you are both right, the faster answer wins') : ('Round ' + data.roundNumber + ' - race to ' + data.pointsToWin + ' correct');
+        roundIndicator.classList.toggle('tie-break', !!data.tieBreak);
         matchClock.textContent = formatClock(data.matchElapsedSeconds);
 
         renderPrompt(data);
@@ -500,7 +511,7 @@
         const won = data.matchWinner === 'HUMAN';
         matchOverlayPanel.classList.toggle('lost', !won);
         matchOverlayTitle.textContent = won ? '🏆 You Win the Match!' : '😬 Your Opponent Wins the Match';
-        matchOverlaySub.textContent = 'Final score: ' + data.humanScore + ' - ' + data.aiScore;
+        matchOverlaySub.textContent = 'Final score: ' + data.humanScore + ' - ' + data.aiScore + (data.decidedBySpeed ? ' · ' + speedNote(data, 'your opponent') : '');
         renderMatchRecap(data.roundHistory);
         matchOverlay.classList.add('active');
         if (won) launchConfetti();

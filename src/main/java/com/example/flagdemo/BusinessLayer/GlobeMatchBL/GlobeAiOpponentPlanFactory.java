@@ -44,6 +44,16 @@ public class GlobeAiOpponentPlanFactory {
                 minSeconds = 16; maxSeconds = 35;
                 sampleSize = 10; // samples several candidates and keeps the closest match
             }
+            case VERY_HARD -> {
+                minAttempts = 4; maxAttempts = 6;
+                minSeconds = 12; maxSeconds = 24;
+                sampleSize = 20;
+            }
+            case EXPERT -> {
+                minAttempts = 3; maxAttempts = 5;
+                minSeconds = 9; maxSeconds = 17;
+                sampleSize = 40;
+            }
             default -> { // MEDIUM
                 minAttempts = 8; maxAttempts = 13;
                 minSeconds = 36; maxSeconds = 60;

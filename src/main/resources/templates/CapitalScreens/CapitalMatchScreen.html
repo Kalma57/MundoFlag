@@ -102,6 +102,8 @@
         .badge.easy   { background: linear-gradient(135deg, #e3f2fd, #ffffff); color: #1565c0; border: 2px solid #42a5f5; }
         .badge.hard   { background: linear-gradient(135deg, #fdeaea, #ffffff); color: #c62828; border: 2px solid #ef5350; }
         .badge.medium { background: linear-gradient(135deg, #fff3e0, #ffffff); color: #ef6c00; border: 2px solid #ffa726; }
+        .badge.very-hard { background: linear-gradient(135deg, #f3e5f5, #ffffff); color: #7b1fa2; border: 2px solid #ab47bc; }
+        .badge.expert { background: linear-gradient(135deg, #eceff1, #ffffff); color: #263238; border: 2px solid #546e7a; }
         .badge.format { background: linear-gradient(135deg, #f3e9ff, #ffffff); color: #5e35b1; border: 2px solid #7c4dff; }
 
         .top-right-actions {
@@ -510,15 +512,16 @@
             cursor: pointer;
             color: #7c4dff;
         }
+        .round-indicator.tie-break { color: #c62828 !important; font-weight: 800; }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=12">
+    <link rel="stylesheet" href="/css/mobile.css?v=14">
 </head>
 
 <body th:attr="data-match-id=${matchId}, data-mode=${mode}">
 
 <div class="badge-stack">
-    <div class="badge" th:classappend="${aiLevel.name() eq 'EASY'} ? 'easy' : (${aiLevel.name() eq 'HARD'} ? 'hard' : 'medium')">
-        <span th:text="'🤖 AI: ' + ${aiLevel.name()}">AI: MEDIUM</span>
+    <div class="badge" th:classappend="${aiLevel.cssClass}">
+        <span th:text="'🤖 AI: ' + ${aiLevel.label}">AI: MEDIUM</span>
     </div>
     <div class="badge format">
         <span th:text="'🎯 FIRST TO ' + ${target}">FIRST TO 3</span>
@@ -707,7 +710,7 @@
             return;
         }
         const humanCorrect = data.humanCorrectThisRound === true;
-        feedbackBanner.textContent = humanCorrect ? '✅ Correct! (+1)' : '❌ Wrong (-1)';
+        feedbackBanner.textContent = humanCorrect ? (data.humanPoints === 0 ? '✅ Correct, but slower (+0)' : '✅ Correct! (+1)') : '❌ Wrong (-1)';
         feedbackBanner.classList.add('shown');
         feedbackBanner.classList.toggle('correct', humanCorrect);
         feedbackBanner.classList.toggle('wrong', !humanCorrect);
@@ -728,7 +731,7 @@
         opponentProgressFill.style.width = fillPercent + '%';
 
         if (data.roundOver) {
-            opponentStatusText.textContent = data.aiCorrectThisRound ? '✅ Correct (+1)' : '❌ Wrong (-1)';
+            opponentStatusText.textContent = data.aiCorrectThisRound ? ('✅ Correct (' + pts(data.aiPoints) + ')') : '❌ Wrong (-1)';
         } else {
             opponentStatusText.textContent = data.aiAnswered ? '🔒 Locked in...' : '🤔 Thinking...';
         }
@@ -739,11 +742,21 @@
         Array.from(optionsGrid.querySelectorAll('.option-btn')).forEach(b => { b.disabled = !enabled; });
     }
 
+    // "+1" / "-1" / "+0" - a right answer scores nothing when the other side was right faster in a decider
+    function pts(n) { return n > 0 ? '+' + n : (n < 0 ? String(n) : '+0'); }
+    function speedNote(data, opp) {
+        if (!data.decidedBySpeed) return '';
+        const gap = (data.speedGapSeconds || 0).toFixed(1) + 's';
+        return data.humanPoints > 0 ? ('⚡ Both right - you were ' + gap + ' faster')
+                                    : ('⚡ Both right - ' + opp + ' was ' + gap + ' faster');
+    }
+
     function applyState(data) {
         if (!data || data.humanScore === undefined) { window.MundoGameGone(data); return; }
 
         updateScoreColors(data);
-        roundIndicator.textContent = 'Round ' + data.roundNumber + ' - race to ' + data.pointsToWin + ' correct';
+        roundIndicator.textContent = data.tieBreak ? ('Round ' + data.roundNumber + ' - ⚡ DECIDER: if you are both right, the faster answer wins') : ('Round ' + data.roundNumber + ' - race to ' + data.pointsToWin + ' correct');
+        roundIndicator.classList.toggle('tie-break', !!data.tieBreak);
         matchClock.textContent = formatClock(data.matchElapsedSeconds);
 
         renderPrompt(data);
@@ -816,7 +829,7 @@
         const won = data.matchWinner === 'HUMAN';
         matchOverlayPanel.classList.toggle('lost', !won);
         matchOverlayTitle.textContent = won ? '🏆 You Win the Match!' : '🤖 The AI Wins the Match';
-        matchOverlaySub.textContent = 'Final score: ' + data.humanScore + ' - ' + data.aiScore;
+        matchOverlaySub.textContent = 'Final score: ' + data.humanScore + ' - ' + data.aiScore + (data.decidedBySpeed ? ' · ' + speedNote(data, 'the computer') : '');
         renderMatchRecap(data.roundHistory);
         matchOverlay.classList.add('active');
     }

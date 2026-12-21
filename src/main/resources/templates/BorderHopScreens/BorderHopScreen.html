@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Border Hop - a new daily geography puzzle: get from one country to another through neighbouring countries, naming as few as you can.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MundoFlag">
+  <meta name="theme-color" content="#E8F9F4">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MundoFlag">
+  <meta property="og:title" content="Border Hop - MundoFlag daily route">
+  <meta property="og:description" content="Get from one country to another through neighbouring countries. A new route every day.">
+  <meta property="og:image" th:if="${siteUrl}" th:content="${siteUrl} + '/img/og-image.png'">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Border Hop - Daily Route</title>
+
+  <script type="importmap">
+    { "imports": {
+        "three": "/three/three.module.js?v=2",
+        "three/": "/three/",
+        "three-globe": "/js/three-globe.bundle.js?v=1",
+        "three-conic-polygon-geometry": "/js/three-globe.bundle.js?v=1"
+    } }
+  </script>
+  <link rel="preload" href="/assets/countries-50m.json" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="/assets/polygon-geometry-manifest.json?v=2" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="/assets/polygon-geometry.bin?v=2" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="/assets/earth-day.jpg" as="image" crossorigin="anonymous">
+  <link rel="modulepreload" href="/three/three.module.js?v=2">
+  <link rel="modulepreload" href="/js/three-globe.bundle.js?v=1">
+  <link rel="modulepreload" href="/js/globe.js?v=2066">
+  <link rel="modulepreload" href="/controls/OrbitControls.js">
+
+  <style>
+    :root {
+      --green: #4CAF50;
+      --green-dark: #3f9142;
+      --start: #1E88E5;
+      --goal: #8E24AA;
+      --start-chain: #64B5F6;
+      --goal-chain: #BA68C8;
+      --loose: #B0BEC5;
+      --route: #2E9E5B;
+      --shadow-lg: 0 14px 34px rgba(0,0,0,0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #E8F9F4, #FFF8E7);
+      color: #2c2c2c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 60px;
+      overflow-x: hidden;
+    }
+    h1, h2, h3 { font-family: 'Baloo 2', 'Nunito', sans-serif; }
+    .glow { position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.35; z-index: 0; pointer-events: none; }
+    .glow1 { width: 380px; height: 380px; background: #81C784; top: -120px; left: -120px; }
+    .glow2 { width: 340px; height: 340px; background: #CE93D8; bottom: -120px; right: -100px; }
+
+    .top-bar { position: relative; z-index: 1; width: 100%; max-width: 800px; display: flex; justify-content: space-between; align-items: center; }
+    .bh-back { color: #2c2c2c; text-decoration: none; font-weight: 800; font-size: 20px; }
+    .bh-rules { border: none; background: rgba(255,255,255,0.85); border-radius: 999px; padding: 8px 18px; font-weight: 800; font-size: 17px; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
+
+    h1 { position: relative; z-index: 1; margin: 6px 0 2px; font-size: 44px; }
+    .sub { position: relative; z-index: 1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 18px; color: #555; }
+    .bh-level { padding: 3px 14px; border-radius: 999px; font-weight: 800; font-size: 16px; color: #fff; }
+    .bh-level.easy { background: #42a5f5; }
+    .bh-level.medium { background: #ffa726; }
+    .bh-level.hard { background: #ef5350; }
+    .bh-level.very-hard { background: #6a1b9a; }
+
+    .route-banner {
+      position: relative; z-index: 1; margin: 16px 0 6px; width: 100%; max-width: 800px;
+      display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+      background: rgba(255,255,255,0.9); border-radius: 22px; padding: 14px 18px; box-shadow: var(--shadow-lg);
+    }
+    .end-country { display: flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; }
+    .end-country img { height: 30px; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    .end-country.start { color: var(--start); }
+    .end-country.goal { color: var(--goal); }
+    .route-arrow { font-size: 26px; color: #999; }
+    .task { position: relative; z-index: 1; margin: 4px 0 12px; font-size: 18px; color: #555; text-align: center; max-width: 760px; }
+
+    .guess-section { position: relative; z-index: 1; width: 100%; max-width: 800px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 8px; }
+    .guess-section[hidden] { display: none; }
+    .guess-controls { display: flex; gap: 10px; flex: 1 1 420px; }
+    #countryInput { flex: 1; min-width: 0; font-size: 20px; padding: 12px 16px; border-radius: 14px; border: 2px solid rgba(76,175,80,0.4); outline: none; font-family: inherit; }
+    #countryInput:focus { border-color: var(--green); }
+    .btn { border: none; border-radius: 14px; padding: 12px 20px; font-size: 18px; font-weight: 800; cursor: pointer; font-family: inherit; transition: 0.2s; }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .btn-primary { background: linear-gradient(135deg, var(--green), var(--green-dark)); color: #fff; box-shadow: 0 8px 18px rgba(0,0,0,0.18); }
+    .btn-secondary { background: rgba(255,255,255,0.9); color: #2c2c2c; box-shadow: 0 6px 14px rgba(0,0,0,0.1); }
+    .side-buttons { display: flex; gap: 10px; }
+
+    #message { position: relative; z-index: 1; min-height: 26px; font-size: 18px; font-weight: 700; color: #c62828; text-align: center; margin: 2px 0 8px; }
+    #message.info { color: #2e7d32; }
+
+    #globeContainer {
+      position: relative; z-index: 1; width: 800px; max-width: 100%; height: 560px;
+      border: 3px solid rgba(76,175,80,0.35); border-radius: 24px; background: #fff;
+      display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-lg);
+    }
+    #globeCanvas { width: 100%; flex: 1; display: block; outline: none; background: #fff; }
+    #globeLoadingOverlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #fff; z-index: 3; transition: opacity 0.4s; }
+    #globeLoadingOverlay.hidden { opacity: 0; pointer-events: none; }
+    .globe-spinner { width: 46px; height: 46px; border: 5px solid #e0e0e0; border-top-color: var(--green); border-radius: 50%; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .globe-marker { background: rgba(255,255,255,0.95); border-radius: 10px; padding: 3px 10px; font-weight: 800; font-size: 15px; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.25); }
+    .globe-marker.start { color: var(--start); border: 2px solid var(--start); }
+    .globe-marker.goal { color: var(--goal); border: 2px solid var(--goal); }
+    .globe-marker.mini { font-size: 12px; padding: 1px 7px; border-radius: 8px; font-weight: 700; color: #333; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    .globe-marker.mini.route { color: #1b6e3f; border: 2px solid var(--route); }
+    .globe-marker.mini.chain-start { border: 2px solid var(--start-chain); }
+    .globe-marker.mini.chain-goal { border: 2px solid var(--goal-chain); }
+
+    .legend { position: relative; z-index: 1; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; margin: 12px 0 4px; font-size: 16px; color: #555; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+
+    .guesses-title { position: relative; z-index: 1; margin: 14px 0 8px; font-size: 26px; }
+    #guessesList { position: relative; z-index: 1; width: 100%; max-width: 800px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .guess-chip { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.92); border-radius: 999px; padding: 6px 14px 6px 8px; font-size: 17px; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 3px solid transparent; }
+    .guess-chip img { height: 20px; border-radius: 3px; }
+    .guess-chip.side-start { border-color: var(--start-chain); }
+    .guess-chip.side-goal { border-color: var(--goal-chain); }
+    .guess-chip.side-route { border-color: var(--route); }
+    .guess-chip.side-joined { border-color: #A5D6A7; }
+    .guess-chip.side-none { border-color: var(--loose); border-style: dashed; opacity: 0.75; }
+    .guess-chip .tag { font-size: 14px; }
+    .empty-guesses { color: #888; font-size: 17px; }
+
+    /* ---------- End card (shown under the globe, the page scrolls down to it) ---------- */
+    #endCard { position: relative; z-index: 1; width: 100%; max-width: 800px; margin: 22px 0 6px; background: #fff; border-radius: 26px; padding: 26px 24px 24px; text-align: center; box-shadow: var(--shadow-lg); border: 3px solid rgba(46,158,91,0.35); scroll-margin-top: 16px; }
+    #endCard[hidden] { display: none; }
+    #endCard.gave-up { border-color: rgba(0,0,0,0.12); }
+    #endCard h2 { margin: 0 0 6px; font-size: 36px; }
+    .end-rating { font-size: 20px; margin: 0 0 14px; color: #555; font-weight: 700; }
+    .stat-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 6px 0 16px; }
+    .stat { flex: 1 1 0; max-width: 200px; background: #F3FAF6; border-radius: 18px; padding: 12px 10px; }
+    .stat .num { font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 44px; font-weight: 800; line-height: 1; color: #2c2c2c; }
+    .stat .lbl { font-size: 14px; font-weight: 800; letter-spacing: 0.6px; color: #6a7a70; margin-top: 4px; }
+    .stat.best .num { color: var(--route); }
+    .route-block { margin: 14px 0 4px; }
+    .route-block > b { display: block; font-size: 14px; color: #777; letter-spacing: 0.8px; margin-bottom: 8px; }
+    .flag-route { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 4px; }
+    .hop { display: inline-flex; align-items: center; gap: 6px; background: #F3FAF6; border: 2px solid var(--route); border-radius: 999px; padding: 4px 12px 4px 5px; font-weight: 800; font-size: 16px; }
+    .hop img { height: 22px; width: 33px; object-fit: cover; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+    .hop.start { border-color: var(--start); color: var(--start); background: #EEF6FD; }
+    .hop.goal { border-color: var(--goal); color: var(--goal); background: #F7EEFA; }
+    .hop.alt { border-color: #cfd8dc; background: #fafafa; font-weight: 700; }
+    .hop-arrow { color: #9aa; font-size: 16px; }
+    .squares { font-size: 22px; letter-spacing: 2px; word-break: break-all; margin: 14px 0 4px; }
+    .streak { font-size: 17px; color: #555; margin: 6px 0; }
+    .end-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+
+    /* ---------- Rules drawer ---------- */
+    .rules-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; z-index: 40; }
+    .rules-backdrop.show { display: block; }
+    .rules-panel { position: fixed; top: 0; right: -460px; width: 440px; max-width: 92vw; height: 100%; background: #fff; z-index: 41; transition: right 0.3s; overflow-y: auto; box-shadow: -10px 0 30px rgba(0,0,0,0.2); }
+    .rules-panel.show { right: 0; }
+    .rules-inner { padding: 24px; font-size: 18px; line-height: 1.5; }
+    .close-rules { float: right; font-size: 32px; cursor: pointer; }
+
+    @media (max-width: 700px) {
+      h1 { font-size: 34px; }
+      .end-country { font-size: 19px; }
+      .end-country img { height: 24px; }
+      .route-banner { gap: 8px; padding: 10px 12px; }
+      .guess-controls { flex-basis: 100%; }
+      .side-buttons { width: 100%; justify-content: center; }
+      .guess-chip { font-size: 15px; }
+      #endCard { padding: 20px 12px; }
+      #endCard h2 { font-size: 29px; }
+      .stat .num { font-size: 36px; }
+      .hop { font-size: 14px; padding: 3px 9px 3px 4px; }
+      .hop img { height: 18px; width: 27px; }
+      .bh-back { font-size: 17px; }
+      .bh-rules { font-size: 14px; padding: 6px 14px; }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/fonts.css?v=1">
+  <link rel="stylesheet" href="/css/mobile.css?v=14">
+</head>
+<body>
+
+<div class="glow glow1"></div>
+<div class="glow glow2"></div>
+
+<script th:inline="javascript">
+  const BH_DATE = /*[[${date}]]*/ '2026-01-01';
+  const BH_DEV_DATE = /*[[${devDate}]]*/ null;
+  const BH_ALREADY_PLAYED = /*[[${alreadyPlayed}]]*/ false;
+  const BH_SITE = /*[[${siteUrl}]]*/ null;
+</script>
+
+<div class="top-bar">
+  <a class="bh-back" href="/">← Home</a>
+  <button class="bh-rules" type="button" onclick="openRules()">RULES</button>
+</div>
+
+<h1>🧭 Border Hop</h1>
+<div class="sub">
+  <span>Daily route</span>
+  <span class="bh-level" th:classappend="${difficulty.cssClass}" th:text="${difficulty.label}">Hard</span>
+  <span th:text="${date}">2026-01-01</span>
+</div>
+
+<div class="route-banner">
+  <div class="end-country start"><img id="startFlag" alt="" hidden><span th:text="${startName}">Spain</span></div>
+  <div class="route-arrow">➜ ··· ➜</div>
+  <div class="end-country goal"><img id="goalFlag" alt="" hidden><span th:text="${goalName}">Brazil</span></div>
+</div>
+<p class="task">Connect the two countries through neighbouring countries. Name the countries in between - as few as you can.</p>
+
+<div class="guess-section" id="guessSection">
+  <div class="guess-controls">
+    <input list="countriesList" id="countryInput" placeholder="Name a country..." autocomplete="off">
+    <datalist id="countriesList"></datalist>
+    <button id="guessBtn" class="btn btn-primary" type="button">Guess</button>
+  </div>
+  <div class="side-buttons">
+    <button id="hintBtn" class="btn btn-secondary" type="button">💡 Hint</button>
+    <button id="giveUpBtn" class="btn btn-secondary" type="button">Give Up</button>
+  </div>
+</div>
+<div id="message"></div>
+
+<div id="globeContainer">
+  <canvas id="globeCanvas"></canvas>
+  <div id="globeLoadingOverlay">
+    <div class="globe-spinner"></div>
+    <div>Loading globe...</div>
+  </div>
+</div>
+
+<div class="legend" id="legend">
+  <span><i class="dot" style="background:var(--start)"></i> Start</span>
+  <span><i class="dot" style="background:var(--start-chain)"></i> Linked to the start</span>
+  <span><i class="dot" style="background:var(--goal-chain)"></i> Linked to the goal</span>
+  <span><i class="dot" style="background:var(--goal)"></i> Goal</span>
+  <span><i class="dot" style="background:var(--loose)"></i> Not linked yet</span>
+  <span><i class="dot" style="background:var(--route)"></i> The chains met - your route</span>
+</div>
+
+<!-- End card: shown when the day's attempt is over -->
+<section id="endCard" hidden>
+  <h2 id="endTitle">Route complete!</h2>
+  <div class="end-rating" id="endRating"></div>
+  <div class="stat-row">
+    <div class="stat"><div class="num" id="endCount">0</div><div class="lbl" id="endCountLabel">YOUR COUNTRIES</div></div>
+    <div class="stat best"><div class="num" id="endBest">0</div><div class="lbl">FASTEST POSSIBLE</div></div>
+  </div>
+  <div class="route-block" id="playerRouteBlock"><b>YOUR ROUTE</b><div class="flag-route" id="playerRouteRow"></div></div>
+  <div class="route-block" id="shortestRouteBlock"><b id="shortestRouteTitle">A SHORTEST ROUTE</b><div class="flag-route" id="shortestRouteRow"></div></div>
+  <div class="squares" id="endSquares"></div>
+  <div class="streak" id="streakLine"></div>
+  <div class="streak">A new route every day 🌍</div>
+  <div class="end-buttons">
+    <button class="btn btn-primary" id="shareBtn" type="button">📤 Share</button>
+    <a class="btn btn-secondary" href="/" style="text-decoration:none">🏠 Home</a>
+  </div>
+</section>
+
+<h2 class="guesses-title">Your countries (<span id="guessCount">0</span>)</h2>
+<div id="guessesList"><span class="empty-guesses">No countries yet</span></div>
+
+<div id="rulesBackdrop" class="rules-backdrop" onclick="closeRules()"></div>
+<div id="rulesPanel" class="rules-panel">
+  <div class="rules-inner">
+    <span class="close-rules" onclick="closeRules()">&times;</span>
+    <h2>Border Hop</h2>
+    <p>Every day there are two countries: a <strong style="color:var(--start)">start</strong> and a <strong style="color:var(--goal)">goal</strong>.</p>
+    <p>Name countries to build a chain of neighbours from one to the other. You may name any country, in any order - the route is complete as soon as your countries link the start to the goal without a gap.</p>
+    <p>Each end grows its own chain: countries linked to the start turn <span style="color:var(--start)">blue</span>, countries linked to the goal turn <span style="color:var(--goal)">purple</span>, and countries not linked to either yet stay <span style="color:#78909c">gray</span>.</p>
+    <p>When the two chains meet, the whole route turns <span style="color:var(--route)">● green</span>.</p>
+    <p>There is no limit - try to use as few countries as possible. At the end you'll see the day's best possible score.</p>
+    <p>💡 One hint a day names the next country on a short way to finish. It counts as one of your countries.</p>
+    <p>Neighbours are land borders, plus a few short crossings: Britain-France, Denmark-Sweden, Malaysia-Singapore, Malaysia-Philippines, Japan-South Korea, China-Taiwan, Turkey-Cyprus, Venezuela-Trinidad, Saudi Arabia-Bahrain, Australia-Papua New Guinea, Canada-Greenland and Russia-USA (Bering Strait).</p>
+    <p>Difficulty follows the week: easy on Monday and Tuesday, up to very hard on Sunday.</p>
+  </div>
+</div>
+
+<script>
+  function openRules() { document.getElementById('rulesPanel').classList.add('show'); document.getElementById('rulesBackdrop').classList.add('show'); }
+  function closeRules() { document.getElementById('rulesPanel').classList.remove('show'); document.getElementById('rulesBackdrop').classList.remove('show'); }
+</script>
+
+<script src="/js/topojson-client.min.js?v=2"></script>
+<script src="/js/confetti.browser.js?v=1"></script>
+
+<script type="module">
+  import { initGlobe, colorCountry, setMarkers, showPoint } from '/js/globe.js?v=2066';
+
+  const COLORS = {
+    start: '#1E88E5', goal: '#8E24AA',
+    startChain: '#64B5F6', goalChain: '#BA68C8',
+    loose: '#B0BEC5', route: '#2E9E5B', joined: '#A5D6A7'
+  };
+  const SIDE_COLOR = { start: COLORS.startChain, goal: COLORS.goalChain, route: COLORS.route, joined: COLORS.joined, none: COLORS.loose };
+  const SIDE_SQUARE = { start: '🟦', goal: '🟪', route: '🟩', joined: '⬜', none: '⬜' };
+  const SIDE_TITLE = { start: 'Linked to the start', goal: 'Linked to the goal', route: 'On your route', joined: 'Linked, but not needed', none: 'Not linked yet' };
+  const isPhone = () => window.matchMedia('(max-width: 700px)').matches;
+  const RESULT_KEY = 'mundoflag.borderhop.result.' + BH_DATE;
+  const STREAK_KEY = 'mundoflag.borderhop.streak';
+
+  let state = null;
+  let globeReady = false;
+  let painted = new Set();
+  let endShown = false;
+
+  const input = document.getElementById('countryInput');
+  const messageEl = document.getElementById('message');
+
+  function withDev(url) {
+    if (!BH_DEV_DATE) return url;
+    return url + (url.includes('?') ? '&' : '?') + 'devDate=' + encodeURIComponent(BH_DEV_DATE);
+  }
+
+  function sideOf(g) { return g.side || (g.connected ? 'start' : 'none'); }
+  function square(g) { return g.hint ? '💡' : SIDE_SQUARE[sideOf(g)]; }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+
+  function showMessage(text, info) {
+    messageEl.textContent = text || '';
+    messageEl.classList.toggle('info', !!info);
+  }
+
+  // ---------- Globe ----------
+  initGlobe().finally(() => {
+    document.getElementById('globeLoadingOverlay').classList.add('hidden');
+    globeReady = true;
+    if (state) { paintGlobe(); frameRoute(); }
+  });
+
+  // Look at the middle of a set of places, from far enough to see them all.
+  function framePoints(points) {
+    if (!points.length) return;
+    const toVec = c => {
+      const la = c.lat * Math.PI / 180, lo = c.lng * Math.PI / 180;
+      return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)];
+    };
+    const vs = points.map(toVec);
+    const m = vs.reduce((acc, v) => [acc[0] + v[0], acc[1] + v[1], acc[2] + v[2]], [0, 0, 0]);
+    const len = Math.hypot(m[0], m[1], m[2]) || 1;
+    const c = [m[0] / len, m[1] / len, m[2] / len];
+    const lat = Math.asin(c[2]) * 180 / Math.PI;
+    const lng = Math.atan2(c[1], c[0]) * 180 / Math.PI;
+    const spread = Math.max(...vs.map(v => Math.acos(Math.max(-1, Math.min(1, v[0] * c[0] + v[1] * c[1] + v[2] * c[2]))) * 180 / Math.PI));
+    showPoint(lat, lng, Math.max(0.7, Math.min(2.6, spread / 30)));
+  }
+
+  function frameRoute() {
+    if (!state) return;
+    const route = state.playerRouteCountries && state.playerRouteCountries.length
+      ? state.playerRouteCountries
+      : (state.status !== 'PLAYING' && state.shortestRouteCountries ? state.shortestRouteCountries : [state.start, state.goal]);
+    framePoints(route);
+  }
+
+  // Name labels: the two ends always; while playing, the chain countries (not on phones - too crowded);
+  // once the day is over, every country of the route.
+  function updateLabels() {
+    if (!globeReady || !state) return;
+    const ends = [
+      { text: state.start.name, lat: state.start.lat, lng: state.start.lng, className: 'start' },
+      { text: state.goal.name, lat: state.goal.lat, lng: state.goal.lng, className: 'goal' }
+    ];
+    let middle = [];
+    const over = state.status !== 'PLAYING';
+    const route = state.playerRouteCountries && state.playerRouteCountries.length
+      ? state.playerRouteCountries : (over ? (state.shortestRouteCountries || []) : []);
+    // on a phone a long route would bury the globe in labels - the flag row under it lists them anyway
+    if (route.length && !(isPhone() && route.length > 8)) {
+      middle = route.slice(1, -1).map(c => ({ text: c.name, lat: c.lat, lng: c.lng, className: 'mini route' }));
+    } else if (!over && !isPhone()) {
+      middle = state.guesses.filter(g => sideOf(g) === 'start' || sideOf(g) === 'goal')
+        .map(g => ({ text: g.name, lat: g.lat, lng: g.lng, className: 'mini chain-' + sideOf(g) }));
+    }
+    setMarkers([...middle, ...ends]);
+  }
+
+  function paintGlobe() {
+    if (!globeReady || !state) return;
+    const solved = state.status === 'SOLVED';
+    // once the chains meet, the whole route - both ends included - turns green
+    colorCountry(state.start.name, solved ? COLORS.route : COLORS.start);
+    colorCountry(state.goal.name, solved ? COLORS.route : COLORS.goal);
+    // sides change as countries get linked, so every guess is repainted (colorCountry is cheap and batched)
+    state.guesses.forEach(g => colorCountry(g.name, SIDE_COLOR[sideOf(g)]));
+    // gave up: show the day's shortest route in green, over the player's colors
+    if (state.status === 'GAVE_UP' && state.shortestRouteCountries) {
+      state.shortestRouteCountries.slice(1, -1).forEach(c => colorCountry(c.name, COLORS.route));
+    }
+    updateLabels();
+  }
+
+  // ---------- Rendering ----------
+  function render(s) {
+    state = s;
+    const startFlag = document.getElementById('startFlag');
+    const goalFlag = document.getElementById('goalFlag');
+    if (s.start.flag) { startFlag.src = s.start.flag; startFlag.hidden = false; }
+    if (s.goal.flag) { goalFlag.src = s.goal.flag; goalFlag.hidden = false; }
+
+    document.getElementById('guessCount').textContent = s.guessCount;
+    const list = document.getElementById('guessesList');
+    if (!s.guesses.length) {
+      list.innerHTML = '<span class="empty-guesses">No countries yet</span>';
+    } else {
+      list.innerHTML = s.guesses.map(g => `
+        <div class="guess-chip side-${sideOf(g)}" title="${SIDE_TITLE[sideOf(g)]}">
+          ${g.flag ? `<img src="${g.flag}" alt="">` : ''}
+          <span>${escapeHtml(g.name)}</span>
+          ${g.hint ? '<span class="tag">💡</span>' : ''}
+          ${g.connected ? '<span class="tag">🔗</span>' : ''}
+        </div>`).join('');
+    }
+
+    const playing = s.status === 'PLAYING' && !BH_ALREADY_PLAYED;
+    document.getElementById('guessBtn').disabled = !playing;
+    input.disabled = !playing;
+    document.getElementById('giveUpBtn').disabled = !playing;
+    const hintBtn = document.getElementById('hintBtn');
+    hintBtn.disabled = !playing || s.hintsLeft <= 0;
+    hintBtn.textContent = s.hintsLeft > 0 ? '💡 Hint' : '💡 Hint used';
+
+    document.getElementById('guessSection').hidden = !playing && s.status !== 'PLAYING';
+    paintGlobe();
+    if (s.status !== 'PLAYING') finish(s);
+  }
+
+  // ---------- Actions ----------
+  async function post(url, body) {
+    const res = await fetch(withDev(url), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body ? new URLSearchParams(body) : null
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  async function submitGuess() {
+    const name = input.value.trim();
+    if (!name || !state || state.status !== 'PLAYING') return;
+    try {
+      const s = await post('/BorderHop/guess', { countryName: name });
+      if (s.outcome === 'ACCEPTED') {
+        input.value = '';
+        const added = s.guesses[s.guesses.length - 1];
+        showMessage('');
+        render(s);
+        if (globeReady && added && s.status === 'PLAYING') showPoint(added.lat, added.lng, 1.5);
+      } else {
+        showMessage(s.message || 'Try another country');
+        render(s);
+      }
+    } catch (e) {
+      showMessage('Connection problem - please try again');
+    }
+    input.focus();
+  }
+
+  document.getElementById('guessBtn').addEventListener('click', submitGuess);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') submitGuess(); });
+
+  document.getElementById('hintBtn').addEventListener('click', async () => {
+    try {
+      const s = await post('/BorderHop/hint');
+      if (s.hintCountry) showMessage('💡 Try ' + s.hintCountry + ' - it has been added for you', true);
+      render(s);
+      const added = s.guesses[s.guesses.length - 1];
+      if (globeReady && added && s.status === 'PLAYING') showPoint(added.lat, added.lng, 1.5);
+    } catch (e) { showMessage('Connection problem - please try again'); }
+  });
+
+  document.getElementById('giveUpBtn').addEventListener('click', async () => {
+    if (!confirm('Give up and see a shortest route?')) return;
+    try { render(await post('/BorderHop/giveup')); } catch (e) { showMessage('Connection problem - please try again'); }
+  });
+
+
+  // ---------- End of the day's attempt ----------
+  function buildShareText(r) {
+    const lines = ['🧭 MundoFlag Border Hop · ' + r.date + ' (' + r.difficulty + ')', r.start + ' ➜ ' + r.goal, r.squares];
+    lines.push(r.status === 'SOLVED'
+      ? 'Route in ' + r.count + ' · best possible ' + r.minimum + (r.count === r.minimum ? ' 🏆' : '')
+      : 'Gave up after ' + r.count);
+    lines.push('', 'Can you find a shorter route? ' + (BH_SITE || location.origin) + '/BorderHop');
+    return lines.join('\n');
+  }
+
+  function updateStreak(r) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STREAK_KEY) || 'null') || { last: null, count: 0 };
+      if (saved.last === r.date) return saved.count;
+      const yesterday = new Date(r.date + 'T12:00:00Z');
+      yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+      const solved = r.status === 'SOLVED';
+      const count = solved ? (saved.last === yesterday.toISOString().slice(0, 10) ? saved.count + 1 : 1) : 0;
+      localStorage.setItem(STREAK_KEY, JSON.stringify({ last: r.date, count }));
+      return count;
+    } catch (e) { return 0; }
+  }
+
+  function resultFromState(s) {
+    return {
+      date: s.date, difficulty: s.difficulty, status: s.status,
+      start: s.start.name, goal: s.goal.name,
+      count: s.guessCount, minimum: s.minimum,
+      squares: s.guesses.map(square).join(''),
+      playerRoute: s.playerRoute || [], shortestRoute: s.shortestRoute || [],
+      playerRouteCountries: (s.playerRouteCountries || []).map(c => ({ name: c.name, flag: c.flag })),
+      shortestRouteCountries: (s.shortestRouteCountries || []).map(c => ({ name: c.name, flag: c.flag }))
+    };
+  }
+
+  function finish(s) {
+    if (endShown) return;
+    endShown = true;
+    const r = resultFromState(s);
+    if (!BH_DEV_DATE) { try { localStorage.setItem(RESULT_KEY, JSON.stringify(r)); } catch (e) { /* no storage */ } }
+    r.streak = BH_DEV_DATE ? null : updateStreak(r);
+    if (globeReady) frameRoute();
+    // let the green route show on the globe for a moment, then celebrate and scroll down to the result
+    setTimeout(() => {
+      showEnd(r, true);
+      if (r.status === 'SOLVED' && typeof confetti === 'function') {
+        confetti({ particleCount: 140, spread: 90, origin: { y: 0.6 } });
+        setTimeout(() => confetti({ particleCount: 80, spread: 120, origin: { y: 0.4 } }), 350);
+      }
+    }, 900);
+  }
+
+  // A row of flags: start ➜ ... ➜ goal. Old saved results only have names.
+  function flagRow(countries, names, alt) {
+    const list = countries && countries.length ? countries : (names || []).map(n => ({ name: n, flag: null }));
+    return list.map((c, i) => {
+      const cls = i === 0 ? 'start' : (i === list.length - 1 ? 'goal' : (alt ? 'alt' : ''));
+      return `<span class="hop ${cls}">${c.flag ? `<img src="${c.flag}" alt="">` : ''}${escapeHtml(c.name)}</span>`;
+    }).join('<span class="hop-arrow">➜</span>');
+  }
+
+  function showEnd(r, scroll) {
+    const solved = r.status === 'SOLVED';
+    const card = document.getElementById('endCard');
+    card.classList.toggle('gave-up', !solved);
+    document.getElementById('endTitle').textContent = solved ? 'Route complete! 🎉' : 'Here is the way 🧭';
+    let rating = '';
+    if (solved) {
+      if (r.count === r.minimum) rating = '🏆 Perfect - the shortest possible route!';
+      else if (r.count <= r.minimum + 2) rating = '🎯 Great route, very close to the best';
+      else rating = '✅ You made it';
+    } else {
+      rating = 'You named ' + r.count + (r.count === 1 ? ' country' : ' countries') + ' - here is a shortest route';
+    }
+    document.getElementById('endRating').textContent = rating;
+    document.getElementById('endCount').textContent = r.count;
+    document.getElementById('endCountLabel').textContent = solved ? 'YOUR COUNTRIES' : 'COUNTRIES NAMED';
+    document.getElementById('endBest').textContent = r.minimum;
+
+    const hasPlayerRoute = solved && ((r.playerRouteCountries && r.playerRouteCountries.length) || r.playerRoute.length);
+    document.getElementById('playerRouteBlock').hidden = !hasPlayerRoute;
+    if (hasPlayerRoute) document.getElementById('playerRouteRow').innerHTML = flagRow(r.playerRouteCountries, r.playerRoute, false);
+    // the shortest route is worth showing only if it is not the player's own
+    const sameAsPlayer = hasPlayerRoute && r.playerRoute.join('|') === r.shortestRoute.join('|');
+    const showShortest = r.shortestRoute.length && !sameAsPlayer;
+    document.getElementById('shortestRouteBlock').hidden = !showShortest;
+    if (showShortest) {
+      document.getElementById('shortestRouteTitle').textContent = solved ? 'A SHORTER ROUTE' : 'A SHORTEST ROUTE';
+      if (solved && r.count === r.minimum) document.getElementById('shortestRouteTitle').textContent = 'ANOTHER SHORTEST ROUTE';
+      document.getElementById('shortestRouteRow').innerHTML = flagRow(r.shortestRouteCountries, r.shortestRoute, !solved ? false : true);
+    }
+    document.getElementById('endSquares').textContent = r.squares;
+    document.getElementById('streakLine').textContent = r.streak ? '🔥 Daily streak: ' + r.streak : '';
+    document.getElementById('shareBtn').onclick = async () => {
+      const text = buildShareText(r);
+      if (window.MundoFlag && window.MundoFlag.share) {
+        const how = await window.MundoFlag.share(text);
+        if (how !== 'cancelled' && window.MundoFlag.countEvent) window.MundoFlag.countEvent('borderhop-share');
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(text);
+        showMessage('Result copied - paste it anywhere', true);
+      }
+    };
+    card.hidden = false;
+    if (scroll) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ---------- Start ----------
+  async function loadCountries() {
+    try {
+      const names = await (await fetch('/BorderHop/countries')).json();
+      const list = document.getElementById('countriesList');
+      names.forEach(n => { const o = document.createElement('option'); o.value = n; list.appendChild(o); });
+    } catch (e) { /* typing still works */ }
+  }
+
+  async function start() {
+    loadCountries();
+    try {
+      const s = await (await fetch(withDev('/BorderHop/state'))).json();
+      if (BH_ALREADY_PLAYED) {
+        // this browser played today, but the server no longer holds the attempt (new session):
+        // show what this device remembers, if anything
+        endShown = true; // the day's result was already recorded on the first visit
+        render(s);
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(RESULT_KEY) || 'null'); } catch (e) { /* ignore */ }
+        if (saved) { endShown = true; showEnd(saved, false); }
+        showMessage('You already played today\'s Border Hop - come back tomorrow for a new route!', true);
+        return;
+      }
+      render(s);
+      if (globeReady) frameRoute();
+      if (s.status === 'PLAYING') input.focus();
+    } catch (e) {
+      showMessage('Could not load today\'s route - please refresh');
+    }
+  }
+  start();
+</script>
+
+<script src="/js/bg-music.js?v=4"></script>
+<script src="/js/mobile.js?v=3"></script>
+</body>
+</html>

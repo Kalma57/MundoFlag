@@ -40,7 +40,7 @@
   <link rel="preload" href="/assets/earth-day.jpg" as="image" crossorigin="anonymous">
   <link rel="modulepreload" href="/three/three.module.js?v=2">
   <link rel="modulepreload" href="/js/three-globe.bundle.js?v=1">
-  <link rel="modulepreload" href="/js/globe.js?v=2064">
+  <link rel="modulepreload" href="/js/globe.js?v=2066">
   <link rel="modulepreload" href="/controls/OrbitControls.js">
 
     <link rel="stylesheet" href="/css/fonts.css?v=1">
@@ -223,8 +223,9 @@
         .rules-panel h2 { color: var(--pink-dark); margin-bottom: 15px; }
         .rules-panel p { margin: 10px 0; color: #333; }
         .close-rules { position: absolute; top: 15px; right: 25px; font-size: 32px; cursor: pointer; color: var(--pink-dark); }
+        .round-indicator.tie-break { color: #c62828 !important; font-weight: 800; }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=12">
+    <link rel="stylesheet" href="/css/mobile.css?v=14">
 </head>
 
 <body th:attr="data-room-code=${roomCode},data-player-token=${playerToken}">
@@ -246,7 +247,7 @@
 <h1>🌍👥 1v1 vs Friend</h1>
 
 <div class="scoreboard">
-    <div class="round-indicator" id="roundIndicator" th:text="'Round 1 of ' + ${bestOf} + ' (first to ' + ${pointsToWin} + ')'">Round 1 of 3 (first to 2)</div>
+    <div class="round-indicator" id="roundIndicator" th:text="'Round 1 - race to ' + ${pointsToWin} + ' correct'">Round 1 - race to 3 correct</div>
     <div class="score-line">
         <span class="score-you" id="humanScoreText">0</span>
         <span class="score-sep">YOU - OPPONENT</span>
@@ -356,7 +357,7 @@
 <script src="/js/confetti.browser.js?v=1"></script>
 
 <script type="module">
-    import { initGlobe, colorCountry, focusOnCountry, resetGlobeColors, onCountryClick, setSelectedCountry, isCountryColored } from '/js/globe.js?v=2064';
+    import { initGlobe, colorCountry, focusOnCountry, resetGlobeColors, onCountryClick, setSelectedCountry, isCountryColored } from '/js/globe.js?v=2066';
 
     const ROOM_CODE    = document.body.getAttribute('data-room-code');
     const PLAYER_TOKEN = document.body.getAttribute('data-player-token');
@@ -475,7 +476,8 @@
         aiScoreText.textContent = data.aiScore;
         humanScoreText.classList.toggle('negative', data.humanScore < 0);
         aiScoreText.classList.toggle('negative', data.aiScore < 0);
-        roundIndicator.textContent = 'Round ' + data.roundNumber + ' of ' + data.bestOf + ' (first to ' + data.pointsToWin + ')';
+        roundIndicator.textContent = data.tieBreak ? ('Round ' + data.roundNumber + ' - ⚡ TIE-BREAK: first to pull ahead wins') : ('Round ' + data.roundNumber + ' - race to ' + data.pointsToWin + ' correct');
+        roundIndicator.classList.toggle('tie-break', !!data.tieBreak);
         matchClock.textContent = formatClock(data.matchElapsedSeconds);
         updateOpponentPanel(data);
 

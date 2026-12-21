@@ -27,7 +27,7 @@ import java.util.*;
 public class StatsController {
 
     static final List<String> PLATFORMS = List.of("web", "app", "home");
-    private static final Set<String> EVENTS = Set.of("daily-share");
+    private static final Set<String> EVENTS = Set.of("daily-share", "borderhop-share");
     private static final LocalDate EARLIEST = LocalDate.of(2026, 1, 1);
 
     private final StatsService stats;
@@ -102,7 +102,7 @@ public class StatsController {
             r.put("back1", sumPrefix(c, "back1|"));
             r.put("games", sumPrefix(c, "game|"));
             r.put("dailyDone", get(c, "game|Daily Quiz|finished"));
-            r.put("shares", get(c, "event|daily-share"));
+            r.put("shares", get(c, "event|daily-share") + get(c, "event|borderhop-share"));
             rows.add(r);
         }
 
@@ -132,7 +132,7 @@ public class StatsController {
         model.addAttribute("people", people);
         model.addAttribute("peopleTotal", people.values().stream().mapToLong(Long::longValue).sum());
         model.addAttribute("games", games);
-        model.addAttribute("shares", get(totals, "event|daily-share"));
+        model.addAttribute("shares", get(totals, "event|daily-share") + get(totals, "event|borderhop-share"));
         model.addAttribute("retention", retention);
         model.addAttribute("today", today.toString());
         return "StatsScreen";

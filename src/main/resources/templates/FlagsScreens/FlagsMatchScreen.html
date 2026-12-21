@@ -98,6 +98,8 @@
         .badge.easy   { background: linear-gradient(135deg, #e3f2fd, #ffffff); color: #1565c0; border: 2px solid #42a5f5; }
         .badge.hard   { background: linear-gradient(135deg, #fdeaea, #ffffff); color: #c62828; border: 2px solid #ef5350; }
         .badge.medium { background: linear-gradient(135deg, #fff3e0, #ffffff); color: #ef6c00; border: 2px solid #ffa726; }
+        .badge.very-hard { background: linear-gradient(135deg, #f3e5f5, #ffffff); color: #7b1fa2; border: 2px solid #ab47bc; }
+        .badge.expert { background: linear-gradient(135deg, #eceff1, #ffffff); color: #263238; border: 2px solid #546e7a; }
         .badge.format { background: linear-gradient(135deg, #f3e5f5, #ffffff); color: #6a1b9a; border: 2px solid #ab47bc; }
 
         .top-right-actions {
@@ -247,6 +249,10 @@
         .giveup-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .attempts-text { font-size: 18px; color: #666; }
+        .precision-banner { margin: 8px auto 0; padding: 10px 16px; border-radius: 14px; font-size: 18px; font-weight: 800; text-align: center;
+            background: #fff8e1; color: #8d6e00; border: 2px solid #ffd54f; max-width: 520px; }
+        .precision-banner.mine { background: #e8f5e9; color: #2e7d32; border-color: #81c784; }
+        .guess-row.opening { opacity: 0.85; border: 2px dashed #b0bec5; }
 
         /* -------------------- Guess history -------------------- */
 
@@ -491,20 +497,20 @@
             color: #4CAF50;
         }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=12">
+    <link rel="stylesheet" href="/css/mobile.css?v=14">
 </head>
 
-<body th:attr="data-match-id=${matchId}">
+<body th:attr="data-match-id=${matchId},data-rule=${rule}">
 
 <div class="badge-stack">
     <div class="badge" th:classappend="${difficulty.name() eq 'EASY'} ? 'easy' : 'hard'">
         <span th:text="${difficulty.name() eq 'EASY'} ? '🟢 EASY FLAGS' : '🔴 HARD FLAGS'">HARD FLAGS</span>
     </div>
-    <div class="badge" th:classappend="${aiLevel.name() eq 'EASY'} ? 'easy' : (${aiLevel.name() eq 'HARD'} ? 'hard' : 'medium')">
-        <span th:text="'🤖 AI: ' + ${aiLevel.name()}">AI: MEDIUM</span>
+    <div class="badge" th:classappend="${aiLevel.cssClass}">
+        <span th:text="'🤖 AI: ' + ${aiLevel.label}">AI: MEDIUM</span>
     </div>
     <div class="badge format">
-        <span th:text="'🎯 BEST OF ' + ${bestOf}">BEST OF 3</span>
+        <span th:text="'🎯 BEST OF ' + ${bestOf} + (${rule} == 'PRECISION' ? ' · PRECISION' : '')">BEST OF 3</span>
     </div>
 </div>
 
@@ -540,6 +546,7 @@
         </form>
 
         <div class="attempts-text">Attempts this round: <span id="humanAttemptsText">0</span></div>
+        <div class="precision-banner" id="precisionBanner" hidden></div>
 
         <button class="giveup-btn" id="giveupBtn">GIVE UP ROUND</button>
 
@@ -578,6 +585,7 @@
         <h2 id="roundOverlayTitle">Round Over!</h2>
         <div class="overlay-flag"><img id="roundOverlayFlag" src="" alt="Correct Flag"></div>
         <div class="overlay-sub" id="roundOverlaySub">It was ...</div>
+        <div class="overlay-sub" id="precisionResult" style="font-size:17px;color:#333;line-height:1.5;"></div>
         <div class="overlay-note">Next round starting soon...</div>
         <div class="overlay-actions">
             <button class="overlay-btn primary" id="continueBtn">CONTINUE ▶</button>
@@ -594,7 +602,7 @@
         <div class="overlay-actions">
             <a class="overlay-btn secondary" href="/">HOME</a>
             <a class="overlay-btn secondary" href="/Flags">FLAGS</a>
-            <a class="overlay-btn primary" th:href="@{/Flags/match/start(difficulty=${difficulty}, aiLevel=${aiLevel}, bestOf=${bestOf})}">PLAY AGAIN</a>
+            <a class="overlay-btn primary" th:href="@{/Flags/match/start(difficulty=${difficulty}, aiLevel=${aiLevel}, bestOf=${bestOf}, rule=${rule})}">PLAY AGAIN</a>
         </div>
     </div>
 </div>
@@ -604,7 +612,11 @@
 <div id="rulesPanel" class="rules-panel">
     <span class="close-rules" onclick="closeRules()">&times;</span>
     <h2>1v1 vs Computer Rules</h2>
-    <p>You and the AI opponent both try to guess the <strong>exact same flag</strong>, every round. Whoever guesses it correctly first wins the round.</p>
+    <p th:if="${rule} != 'PRECISION'">You and the AI opponent both try to guess the <strong>exact same flag</strong>, every round. Whoever guesses it correctly first wins the round.</p>
+    <p th:if="${rule} == 'PRECISION'">🎯 <strong>Precision:</strong> you and the AI both try to guess the <strong>exact same flag</strong>. Whoever finds it in <strong>fewer guesses</strong> wins the round - on a tie, whoever found it first.
+        Every round starts with the same random opening guess for both sides (free, not counted).
+        Once one side finds the flag, the other has 15 seconds to beat it - and the round ends as soon as they've used as many guesses without finding it.
+        A round nobody solves in 3 minutes is a draw.</p>
     <p>You can't see the opponent's actual guesses - only a live <strong>progress percentage</strong> and attempt count, so you know roughly how close they are without ever seeing their flags.</p>
     <p><strong th:text="'Best of ' + ${bestOf} + ':'">Best of 3:</strong>
         <span th:text="'first side to win ' + ${viewModel.engine.pointsToWin} + ' rounds wins the match.'">first side to win 2 rounds wins the match.</span></p>
@@ -654,6 +666,34 @@
     let isPaused = false;
     let statusPollTimer = null;
     let autoAdvanceTimer = null;
+    let openingShownRound = 0;
+    const precisionBanner = document.getElementById('precisionBanner');
+
+    function updatePrecision(data) {
+        if (data.rule !== 'PRECISION') return;
+        if (data.openingName && openingShownRound !== data.roundNumber) {
+            openingShownRound = data.roundNumber;
+            addGuessCard('🎲 ' + data.openingName + ' (free)', data.openingFlagBase64, data.openingResultBase64, 'opening');
+        }
+        const left = Math.ceil(data.graceLeft || 0);
+        let text = '', mine = false;
+        if (!data.roundOver) {
+            if (data.humanSolved && !data.aiSolved) {
+                text = '✅ Found in ' + data.humanSolveCount + '! The AI has ' + left + 's to beat it with fewer guesses';
+                mine = true;
+            } else if (data.aiSolved && !data.humanSolved) {
+                text = '🤖 The AI found it in ' + data.aiSolveCount + ' - beat it in fewer than ' + data.aiSolveCount + ' guesses! ⏱ ' + left + 's';
+            }
+        }
+        precisionBanner.hidden = !text;
+        precisionBanner.textContent = text;
+        precisionBanner.classList.toggle('mine', mine);
+        if (data.humanSolved && !data.roundOver) {
+            countryInput.disabled = true;
+            guessBtn.disabled = true;
+            giveupBtn.disabled = true;
+        }
+    }
 
     function formatClock(totalSeconds) {
         const s = Math.max(0, Math.floor(totalSeconds));
@@ -669,9 +709,9 @@
         return '🤔 Thinking...';
     }
 
-    function addGuessCard(name, guessedImg, resultImg) {
+    function addGuessCard(name, guessedImg, resultImg, extraClass) {
         const row = document.createElement('div');
-        row.className = 'guess-row';
+        row.className = 'guess-row' + (extraClass ? ' ' + extraClass : '');
         row.innerHTML =
             '<div class="flag">' +
                 '<div class="guess-label">' + name + '</div>' +
@@ -691,6 +731,26 @@
         pauseBtn.disabled = !enabled;
     }
 
+    // PRECISION: both sides' guess counts for a round, and on equal counts who found it first
+    function precisionHtml(p, opp) {
+        if (!p) return '';
+        const g = n => n + (n === 1 ? ' guess' : ' guesses');
+        if (p.myCount == null && p.oppCount == null) return '🎯 Nobody found it in time';
+        let line = '🎯 You: <b>' + (p.myCount != null ? g(p.myCount) : "didn't find it") + '</b> · '
+                 + opp + ': <b>' + (p.oppCount != null ? g(p.oppCount) : "didn't find it") + '</b>';
+        if (p.myCount != null && p.myCount === p.oppCount) {
+            const gap = Math.abs(p.myAt - p.oppAt).toFixed(1) + 's';
+            line += '<br>Same count - ' + (p.myAt <= p.oppAt ? 'you found it ' + gap + ' earlier' : opp + ' found it ' + gap + ' earlier');
+        }
+        return line;
+    }
+    function precisionShort(p) {
+        if (!p) return '';
+        let t = ' (' + (p.myCount != null ? p.myCount : '✗') + ' vs ' + (p.oppCount != null ? p.oppCount : '✗');
+        if (p.myCount != null && p.myCount === p.oppCount) t += ', ' + Math.abs(p.myAt - p.oppAt).toFixed(1) + 's';
+        return t + ')';
+    }
+
     function applyState(data) {
         if (!data || data.humanScore === undefined) { window.MundoGameGone(data); return; }
 
@@ -704,6 +764,8 @@
         aiProgressBar.style.width = data.aiProgressPercent + '%';
         aiStatusText.textContent = aiStatusLabel(data.aiProgressPercent);
         aiAttemptsText.textContent = data.aiAttempts;
+
+        updatePrecision(data);
 
         if (data.guessedName) {
             addGuessCard(data.guessedName, data.guessedFlagBase64, data.resultFlagBase64);
@@ -726,9 +788,14 @@
         clearInterval(statusPollTimer);
 
         const wonRound = data.roundWinner === 'HUMAN';
-        roundOverlayPanel.classList.toggle('lost', !wonRound);
-        roundOverlayTitle.textContent = wonRound ? '🎉 You won the round!' : '🤖 The AI got it first!';
+        const draw = data.roundWinner === 'DRAW';
+        roundOverlayPanel.classList.toggle('lost', !wonRound && !draw);
+        if (draw) roundOverlayTitle.textContent = '⏱️ Time\'s up - nobody scores';
+        else if (data.rule === 'PRECISION') roundOverlayTitle.textContent = wonRound ? '🎯 You won the round - fewer guesses!' : '🤖 The AI won the round';
+        else roundOverlayTitle.textContent = wonRound ? '🎉 You won the round!' : '🤖 The AI got it first!';
+        precisionBanner.hidden = true;
         roundOverlaySub.textContent = 'It was ' + data.targetCountryName;
+        document.getElementById('precisionResult').innerHTML = data.rule === 'PRECISION' ? precisionHtml(data.precisionRound, 'The AI') : '';
         roundOverlayFlag.src = 'data:image/png;base64,' + data.targetFlagBase64;
         roundOverlay.classList.add('active');
 
@@ -740,15 +807,16 @@
         if (!history) return;
         history.forEach(function (r) {
             const won = r.winner === 'HUMAN';
+            const draw = r.winner === 'DRAW';
             const row = document.createElement('div');
-            row.className = 'recap-row ' + (won ? 'won' : 'lost');
+            row.className = 'recap-row ' + (won ? 'won' : (draw ? '' : 'lost'));
             const flagImg = r.targetFlagBase64
                 ? '<div class="recap-flag"><img src="data:image/png;base64,' + r.targetFlagBase64 + '" alt="' + r.targetCountryName + '"></div>'
                 : '';
             row.innerHTML =
                 '<span class="recap-round-num">Round ' + r.roundNumber + '</span>' +
                 '<span class="recap-country-info">' + flagImg + '<span class="recap-country">' + r.targetCountryName + '</span></span>' +
-                '<span class="recap-result">' + (won ? '🎉 You' : '🤖 AI') + '</span>';
+                '<span class="recap-result">' + (draw ? '🤝 Draw' : (won ? '🎉 You' : '🤖 AI')) + (document.body.dataset.rule === 'PRECISION' ? precisionShort(r.precision) : '') + '</span>';
             matchRecap.appendChild(row);
         });
     }

@@ -22,7 +22,7 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Daily Quiz</title>
+    <title>Country of the Day</title>
 
     <script type="importmap">
         { "imports": {
@@ -40,7 +40,7 @@
   <link rel="preload" href="/assets/earth-day.jpg" as="image" crossorigin="anonymous">
   <link rel="modulepreload" href="/three/three.module.js?v=2">
   <link rel="modulepreload" href="/js/three-globe.bundle.js?v=1">
-  <link rel="modulepreload" href="/js/globe.js?v=2064">
+  <link rel="modulepreload" href="/js/globe.js?v=2066">
   <link rel="modulepreload" href="/controls/OrbitControls.js">
 
     <link rel="stylesheet" href="/css/fonts.css?v=1">
@@ -256,7 +256,7 @@
         .stage4-card p { font-size: 25px; line-height: 1.8; color: #333; }
         .daily-quiz-done { margin-top: 28px; font-size: 27px; font-weight: 700; color: #888; text-align: center; }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=12">
+    <link rel="stylesheet" href="/css/mobile.css?v=14">
 </head>
 
 <body th:attr="data-gameid=${gameId}">
@@ -264,10 +264,10 @@
 <div id="appLoadingOverlay">
     <div id="appLoadingSpinnerWrap">
         <div class="app-loading-spinner"></div>
-        <div class="app-loading-text">Loading Daily Quiz…</div>
+        <div class="app-loading-text">Loading Country of the Day…</div>
     </div>
     <div id="appCountdownWrap" hidden>
-        <div class="app-countdown-label">DAILY QUIZ STARTS IN</div>
+        <div class="app-countdown-label">COUNTRY OF THE DAY STARTS IN</div>
         <div class="app-countdown-number" id="appCountdownNumber">3</div>
     </div>
 </div>
@@ -287,7 +287,7 @@
     </div>
 </div>
 
-<h1>Daily Quiz</h1>
+<h1>Country of the Day</h1>
 
 <!-- ===================== STAGE 1 ===================== -->
 <section class="stage" id="stage1">
@@ -377,7 +377,7 @@
         <h2 id="stage4EventTitle"></h2>
         <p id="stage4InfoText"></p>
     </div>
-    <div class="daily-quiz-done">That's today's Daily Quiz — come back tomorrow for a new country.</div>
+    <div class="daily-quiz-done">That's today's Country of the Day — come back tomorrow for a new country.</div>
     <!-- Phones only (see mobile.css): the page is long by now and the Home button at the top is far away -->
     <a class="control-btn stage4-home" href="/">🏠 Back to home</a>
 </section>
@@ -416,7 +416,7 @@
 </script>
 
 <script type="module">
-    import { initGlobe, colorCountry, focusOnCountry } from '/js/globe.js?v=2064';
+    import { initGlobe, colorCountry, focusOnCountry } from '/js/globe.js?v=2066';
 
     let globeReady = false;
     let globeInitStarted = false;
@@ -540,6 +540,7 @@
             body: 'countryName=' + encodeURIComponent(name) + '&gameId=' + encodeURIComponent(GAME_ID)
         });
         const data = await response.json();
+        if (window.MundoGameGone(data)) return; // the session expired (idle, or the server restarted)
         renderStage1Guess(data);
         input.value = '';
 
@@ -560,6 +561,7 @@
             body: 'gameId=' + encodeURIComponent(GAME_ID)
         });
         const data = await response.json();
+        if (window.MundoGameGone(data)) return; // the session expired (idle, or the server restarted)
         finishStage1(data, false);
     });
 
@@ -642,6 +644,7 @@
             body: 'countryName=' + encodeURIComponent(name) + '&gameId=' + encodeURIComponent(GAME_ID)
         });
         const data = await response.json();
+        if (window.MundoGameGone(data)) return; // the session expired (idle, or the server restarted)
 
         const feedback = document.getElementById('stage2Feedback');
 
@@ -684,6 +687,7 @@
             body: 'gameId=' + encodeURIComponent(GAME_ID)
         });
         const data = await response.json();
+        if (window.MundoGameGone(data)) return; // the session expired (idle, or the server restarted)
         data.revealed.forEach(c => {
             colorCountry(c.name, '#8B0000');
             if (!stage2GuessesArray.find(g => g.name === c.name)) {
@@ -749,7 +753,9 @@
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: 'gameId=' + encodeURIComponent(GAME_ID) + '&pickedIndex=' + pickedIndex
         });
-        Object.assign(data, await response.json());
+        const answer = await response.json();
+        if (window.MundoGameGone(answer)) return;
+        Object.assign(data, answer);
 
         buttons.forEach((btn, i) => {
             if (i === data.stage3CorrectIndex) btn.classList.add('correct');
@@ -776,7 +782,7 @@
         const total = document.getElementById('neighborTotal').textContent;
         const day = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
         const lines = [
-            'MundoFlag Daily Quiz · ' + day + ' 🌍',
+            'MundoFlag Country of the Day · ' + day + ' 🌍',
             '🏳️ Country: ' + (stage1Success ? '✅ ' + guesses + (guesses === 1 ? ' guess' : ' guesses') : '❌'),
             '🗺️ ' + (stage2UsedFallback ? 'Closest: ' : 'Neighbors: ') + (stage2Success ? '✅ ' : '❌ ') + found + '/' + total,
             '🏛️ Capital: ' + (data.stage3Success ? '✅' : '❌'),
@@ -870,6 +876,7 @@
 </script>
 
 <script src="/js/bg-music.js?v=4"></script>
+<script src="/js/game-expired.js?v=1"></script>
 <script src="/js/mobile.js?v=3"></script>
 </body>
 </html>

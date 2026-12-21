@@ -18,6 +18,7 @@ import java.util.regex.Pattern;
  *                    POST .../new/ajax, .../restart/ajax                  (Play Again without reloading)
  *                    POST .../pvp/create, .../pvp/blitz/create            (a vs-friend room)
  * Daily Quiz:        GET  /DailyQuiz/start = opened, POST /DailyQuiz/stage3/answer = finished.
+ * Border Hop:        GET  /BorderHop = opened (finished is counted by BorderHopController itself).
  */
 @Configuration
 public class GameCountInterceptor implements HandlerInterceptor, WebMvcConfigurer {
@@ -34,7 +35,7 @@ public class GameCountInterceptor implements HandlerInterceptor, WebMvcConfigure
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(this).addPathPatterns("/Flags/**", "/Globe/**", "/Capital/**", "/DailyQuiz/**");
+        registry.addInterceptor(this).addPathPatterns("/Flags/**", "/Globe/**", "/Capital/**", "/DailyQuiz/**", "/BorderHop", "/BorderHop/**");
     }
 
     @Override
@@ -49,6 +50,10 @@ public class GameCountInterceptor implements HandlerInterceptor, WebMvcConfigure
     /** "Game|kind" for a request that starts a game, or null for anything else. Package-private for tests. */
     static String gameKey(String method, String path) {
         boolean get = "GET".equals(method), post = "POST".equals(method);
+
+        if (path.startsWith("/BorderHop")) {
+            return get && (path.equals("/BorderHop") || path.equals("/BorderHop/")) ? "Border Hop|opened" : null;
+        }
 
         if (path.startsWith("/DailyQuiz")) {
             if (get && path.equals("/DailyQuiz/start")) return "Daily Quiz|opened";

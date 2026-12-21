@@ -170,7 +170,7 @@
         .mode-card.blitz1 { --accent: #ff7043; --accent-dark: #e64a19; }
         .mode-card.blitz2 { --accent: #e64a19; --accent-dark: #bf360c; }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=12">
+    <link rel="stylesheet" href="/css/mobile.css?v=14">
 </head>
 
 <body>
@@ -182,41 +182,33 @@
 
 <div class="lobby-header">
     <h1><span>🌍⚔️</span> 1v1 vs Computer</h1>
-    <p class="lobby-subtitle">Step 1 of 2 - choose your match format</p>
+    <p class="lobby-subtitle">Step 1 of 2 - how do you want to win?</p>
 </div>
 
 <div class="modes-grid">
 
-    <a class="mode-card best3" href="/Globe/match/lobby?bestOf=3">
-        <div class="mode-icon">🥉</div>
-        <h2 class="mode-title">BEST OF 3</h2>
-        <p class="mode-desc">First to 2 round wins - same country, first to guess it right wins the round</p>
+    <a class="mode-card best5" href="/Globe/match/lobby?rule=SPEED">
+        <div class="mode-icon">⚡</div>
+        <h2 class="mode-title">SPEED</h2>
+        <p class="mode-desc">Same country for both - the first to guess it right wins the round</p>
         <span class="mode-cta">CHOOSE ▶</span>
     </a>
 
-    <a class="mode-card best5" href="/Globe/match/lobby?bestOf=5">
-        <div class="mode-icon">🥈</div>
-        <h2 class="mode-title">BEST OF 5</h2>
-        <p class="mode-desc">First to 3 round wins - same country, first to guess it right wins the round</p>
-        <span class="mode-cta">CHOOSE ▶</span>
-    </a>
-
-    <a class="mode-card best7" href="/Globe/match/lobby?bestOf=7">
-        <div class="mode-icon">🥇</div>
-        <h2 class="mode-title">BEST OF 7</h2>
-        <p class="mode-desc">First to 4 round wins - same country, first to guess it right wins the round</p>
+    <a class="mode-card best7" href="/Globe/match/lobby?rule=PRECISION">
+        <div class="mode-icon">🎯</div>
+        <h2 class="mode-title">PRECISION</h2>
+        <p class="mode-desc">Same country for both - fewest guesses wins the round</p>
         <span class="mode-cta">CHOOSE ▶</span>
     </a>
 
     <a class="mode-card blitz1" href="/Globe/match/blitz/lobby?durationSeconds=60">
         <div class="mode-icon">⏱️</div>
-        <h2 class="mode-title">1 MINUTE BLITZ</h2>
-        <p class="mode-desc">Same countries, one shared minute - whoever correctly guesses more before time's up wins</p>
+        <h2 class="mode-title">BLITZ</h2>
+        <p class="mode-desc">Shared clock - whoever gets the most countries right before time's up wins</p>
         <span class="mode-cta">CHOOSE ▶</span>
     </a>
 
-    <a class="mode-card blitz2" href="/Globe/match/blitz/lobby?durationSeconds=120">
-        <div class="mode-icon">⏳</div>
+</div>
         <h2 class="mode-title">2 MINUTE BLITZ</h2>
         <p class="mode-desc">Same countries, two shared minutes - whoever correctly guesses more before time's up wins</p>
         <span class="mode-cta">CHOOSE ▶</span>
