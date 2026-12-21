@@ -264,8 +264,17 @@
         .match-type-card.best7 label { --accent: #1565c0; }
         .match-type-card.blitz1 label { --accent: #26c6da; }
         .match-type-card.blitz2 label { --accent: #00838f; }
+            #ruleSection { margin-top: 26px; }
+        #ruleSection .rule-blitz-note { display: none; font-size: 17px; color: #777; }
+        #ruleSection.rule-muted .modes-grid { opacity: 0.4; pointer-events: none; }
+        #ruleSection.rule-muted .rule-blitz-note { display: block; }
+        /* phones: right under Create / Join, before the other choices */
+        @media (max-width: 700px) {
+            .lobby-header, .top-area { order: -2; }
+            #ruleSection { order: -1; margin-top: 18px; }
+        }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=14">
+    <link rel="stylesheet" href="/css/mobile.css?v=15">
 </head>
 
 <body>
@@ -304,6 +313,29 @@
         <button type="submit" form="joinForm" class="action-btn join-btn">JOIN ROOM</button>
     </div>
 
+</div>
+
+<div class="section match-format-section" id="ruleSection">
+    <div class="section-title">🏁 How to Win a Round</div>
+    <div class="rule-blitz-note">Blitz: whoever gets the most right before time's up wins</div>
+    <div class="modes-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 620px; margin-left: auto; margin-right: auto;">
+        <div class="match-type-card best5">
+            <input type="radio" form="createForm" name="rule" id="rule-speed" value="SPEED" checked>
+            <label for="rule-speed">
+                <span class="match-type-icon">⚡</span>
+                <span class="match-type-title">SPEED</span>
+                <span class="match-type-desc">First to guess the country right</span>
+            </label>
+        </div>
+        <div class="match-type-card best7">
+            <input type="radio" form="createForm" name="rule" id="rule-precision" value="PRECISION">
+            <label for="rule-precision">
+                <span class="match-type-icon">🎯</span>
+                <span class="match-type-title">PRECISION</span>
+                <span class="match-type-desc">Fewest guesses wins</span>
+            </label>
+        </div>
+    </div>
 </div>
 
 <div class="section match-format-section">
@@ -352,35 +384,13 @@
     </div>
 </div>
 
-<div class="section match-format-section" id="ruleSection">
-    <div class="section-title">🏁 How to Win a Round</div>
-    <div class="modes-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 620px; margin-left: auto; margin-right: auto;">
-        <div class="match-type-card best5">
-            <input type="radio" form="createForm" name="rule" id="rule-speed" value="SPEED" checked>
-            <label for="rule-speed">
-                <span class="match-type-icon">⚡</span>
-                <span class="match-type-title">SPEED</span>
-                <span class="match-type-desc">First to guess the country right</span>
-            </label>
-        </div>
-        <div class="match-type-card best7">
-            <input type="radio" form="createForm" name="rule" id="rule-precision" value="PRECISION">
-            <label for="rule-precision">
-                <span class="match-type-icon">🎯</span>
-                <span class="match-type-title">PRECISION</span>
-                <span class="match-type-desc">Fewest guesses wins</span>
-            </label>
-        </div>
-    </div>
-</div>
-
 <script>
-    // SPEED / PRECISION only applies to Best-of matches - hidden while a Blitz is picked
+    // SPEED / PRECISION only applies to Best-of matches - greyed out while a Blitz is picked
     (function () {
         function syncRule() {
             var checked = document.querySelector('input[name="matchType"]:checked');
             var blitz = checked && checked.value.indexOf('BLITZ') === 0;
-            document.getElementById('ruleSection').style.display = blitz ? 'none' : '';
+            document.getElementById('ruleSection').classList.toggle('rule-muted', !!blitz);
         }
         document.querySelectorAll('input[name="matchType"]').forEach(function (r) { r.addEventListener('change', syncRule); });
         syncRule();

@@ -100,7 +100,7 @@ public class BorderHopController {
             case NO_LAND_ROUTE -> country.getName() + " has no land route on this map - try another country";
             case ALREADY_NAMED -> "You already named " + country.getName();
             case IS_START_OR_GOAL -> country.getName() + " is the start or the goal - name the countries in between";
-            case GAME_OVER -> "Today's Border Hop is over";
+            case GAME_OVER -> "Today's Daily Route is over";
             case ACCEPTED -> null;
         };
         if (message != null) result.put("message", message);

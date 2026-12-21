@@ -194,14 +194,22 @@
         right: auto !important;
     }
 
-    /* Home page: the two daily badges sit side by side in one centered row above the title */
+    /* Home page: the two daily badges one under the other, centered above the title, as part of the
+       page (not over it) - so they cover nothing and scroll away with the page */
     .daily-badges {
         position: static !important;
         display: flex !important;
-        justify-content: center;
-        flex-wrap: wrap;
+        flex-direction: column !important;
+        align-items: center !important;
         gap: 8px !important;
         margin: calc(4px + env(safe-area-inset-top, 0px)) auto 10px;
+    }
+    body:has(> .daily-badges) {
+        padding-top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+    }
+    .daily-badges .daily-quiz-badge {
+        width: 210px !important;
+        justify-content: center !important;
     }
 
     .daily-badges .daily-quiz-badge {
@@ -797,4 +805,28 @@
     .skill-grid .option-icon { font-size: 24px !important; }
     .skill-grid .option-title { font-size: 15px !important; }
     .skill-grid .option-desc { display: none !important; }
+}
+
+/* ================= Desktop and tablets: card rows centered, corner badges stay at the top ================= */
+@media (min-width: 701px) {
+    /* Mode / format cards: a short last row (e.g. 3 cards in a row of 5, or 3 cards in two columns)
+       sits in the middle instead of hugging the left edge */
+    .modes-grid {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+    .modes-grid > .mode-card, .modes-grid > .match-type-card, .modes-grid > a, .modes-grid > div {
+        flex: 1 1 240px !important;
+        max-width: 330px !important;
+        min-width: 0 !important;
+    }
+
+    /* The level / AI / format badges, Back, Pause and Rules sit at the top of the page and scroll away
+       with it - only the guess box follows you down the page */
+    .back-link, .badge-stack, .top-right-actions, .top-actions, .top-right-controls, .timer-badge, .daily-badges {
+        position: absolute !important;
+    }
 }
