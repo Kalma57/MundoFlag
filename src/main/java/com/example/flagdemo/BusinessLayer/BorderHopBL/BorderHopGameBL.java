@@ -107,6 +107,30 @@ public class BorderHopGameBL implements Serializable {
         return connected;
     }
 
+    /**
+     * Which chain each named country belongs to: "start" (linked to the start), "goal" (linked to the goal),
+     * "route" (on the finished route), "joined" (linked, once the chains have met, but not on the route)
+     * or "none" (not linked to either end yet).
+     */
+    public synchronized Map<String, String> chainSides(BorderGraphBL graph) {
+        Set<String> named = namedCodes();
+        Set<String> fromStart = graph.reachableWithin(puzzle.startIso3(), named);
+        Set<String> fromGoal = graph.reachableWithin(puzzle.goalIso3(), named);
+        Set<String> route = new HashSet<>(playerRoute(graph));
+        Map<String, String> sides = new java.util.LinkedHashMap<>();
+        for (Guess g : guesses) {
+            String c = g.iso3();
+            String side;
+            if (route.contains(c)) side = "route";
+            else if (fromStart.contains(c) && fromGoal.contains(c)) side = "joined";
+            else if (fromStart.contains(c)) side = "start";
+            else if (fromGoal.contains(c)) side = "goal";
+            else side = "none";
+            sides.put(c, side);
+        }
+        return sides;
+    }
+
     public BorderHopPuzzle getPuzzle() { return puzzle; }
     public synchronized List<Guess> getGuesses() { return List.copyOf(guesses); }
     public synchronized Status getStatus() { return status; }

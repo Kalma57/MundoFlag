@@ -173,6 +173,7 @@ public class BorderHopController {
         Map<String, Integer> fromStart = graph.distancesFrom(puzzle.startIso3());
         Map<String, Integer> fromGoal = graph.distancesFrom(puzzle.goalIso3());
         Set<String> connected = game.connectedCodes(graph);
+        Map<String, String> sides = game.chainSides(graph);
         boolean over = game.getStatus() != BorderHopGameBL.Status.PLAYING;
 
         Map<String, Object> state = new LinkedHashMap<>();
@@ -188,6 +189,7 @@ public class BorderHopController {
             Map<String, Object> row = countryJson(graph.country(g.iso3()));
             row.put("extra", game.extraCrossings(g.iso3(), fromStart, fromGoal));
             row.put("connected", connected.contains(g.iso3()));
+            row.put("side", sides.getOrDefault(g.iso3(), "none"));
             row.put("hint", g.fromHint());
             guesses.add(row);
         }
@@ -199,6 +201,8 @@ public class BorderHopController {
             state.put("minimum", puzzle.minimumGuesses());
             state.put("shortestRoute", namesOf(puzzle.shortestRoute(), graph));
             state.put("playerRoute", namesOf(game.playerRoute(graph), graph));
+            state.put("playerRouteCountries", game.playerRoute(graph).stream().map(c -> countryJson(graph.country(c))).toList());
+            state.put("shortestRouteCountries", puzzle.shortestRoute().stream().map(c -> countryJson(graph.country(c))).toList());
         }
         return state;
     }
