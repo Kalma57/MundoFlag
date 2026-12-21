@@ -102,6 +102,9 @@ public class PvpMatchEngineBL implements java.io.Serializable {
     /** Must be called before {@link #startMatch()}. */
     public void setRule(MatchRule rule) { this.rule = rule == null ? MatchRule.SPEED : rule; }
     public MatchRule getRule() { return rule; }
+    private final java.util.List<PrecisionRoundInfo> precisionHistory = new java.util.ArrayList<>();
+    public java.util.List<PrecisionRoundInfo> getPrecisionHistory() { return precisionHistory; }
+    public PrecisionRoundInfo getLastPrecisionRound() { return precisionHistory.isEmpty() ? null : precisionHistory.get(precisionHistory.size() - 1); }
     private boolean precision() { return rule == MatchRule.PRECISION; }
 
     // -------------------- Constructor --------------------
@@ -123,6 +126,7 @@ public class PvpMatchEngineBL implements java.io.Serializable {
         this.roundNumber = 0;
         this.matchOver = false;
         this.roundHistory.clear();
+        this.precisionHistory.clear();
         this.matchStartTimeMillis = System.currentTimeMillis();
         startNextRound();
     }
@@ -291,6 +295,7 @@ public class PvpMatchEngineBL implements java.io.Serializable {
     public GuessResultBL getOpeningResult(int slot) { return slot == 1 ? openingResult1 : openingResult2; }
 
     private void finishRound() {
+        if (precision()) precisionHistory.add(PrecisionRoundInfo.of(roundNumber, solvedAt1, solveCount1, solvedAt2, solveCount2));
         roundHistory.add(new PvpRoundResult(roundNumber, currentRoundWinner, currentTarget.getName(), attempts1, attempts2));
 
         if (score1 >= pointsToWin || score2 >= pointsToWin) {

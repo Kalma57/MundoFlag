@@ -124,6 +124,9 @@ public class PvpGlobeMatchEngineBL implements java.io.Serializable {
     /** Must be called before {@link #startMatch()}. */
     public void setRule(MatchRule rule) { this.rule = rule == null ? MatchRule.SPEED : rule; }
     public MatchRule getRule() { return rule; }
+    private final java.util.List<com.example.flagdemo.BusinessLayer.MatchBL.PrecisionRoundInfo> precisionHistory = new java.util.ArrayList<>();
+    public java.util.List<com.example.flagdemo.BusinessLayer.MatchBL.PrecisionRoundInfo> getPrecisionHistory() { return precisionHistory; }
+    public com.example.flagdemo.BusinessLayer.MatchBL.PrecisionRoundInfo getLastPrecisionRound() { return precisionHistory.isEmpty() ? null : precisionHistory.get(precisionHistory.size() - 1); }
     private boolean precision() { return rule == MatchRule.PRECISION; }
 
     // -------------------- Constructor --------------------
@@ -141,6 +144,7 @@ public class PvpGlobeMatchEngineBL implements java.io.Serializable {
         this.roundNumber = 0;
         this.matchOver = false;
         this.roundHistory.clear();
+        this.precisionHistory.clear();
         this.matchStartTimeMillis = System.currentTimeMillis();
         startNextRound();
     }
@@ -294,6 +298,7 @@ public class PvpGlobeMatchEngineBL implements java.io.Serializable {
     public CountryBL getOpeningCountry() { return openingCountry; }
 
     private void finishRound() {
+        if (precision()) precisionHistory.add(com.example.flagdemo.BusinessLayer.MatchBL.PrecisionRoundInfo.of(roundNumber, solvedAt1, solveCount1, solvedAt2, solveCount2));
         lastRoundDurationSeconds = getRoundElapsedSeconds();
         roundHistory.add(new PvpRoundResult(roundNumber, currentRoundWinner, currentTarget.getName(), attempts1, attempts2));
 

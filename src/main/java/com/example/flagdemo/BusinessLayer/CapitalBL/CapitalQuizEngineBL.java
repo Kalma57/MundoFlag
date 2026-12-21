@@ -51,6 +51,17 @@ public class CapitalQuizEngineBL implements java.io.Serializable {
     private int humanScore;
     private int aiScore;
     private int roundNumber;
+    // A round where both are right and the scores are level on the doorstep of the target is
+    // decided by speed: only the faster right answer scores (otherwise two players who never miss
+    // would tie forever). Kept for the screen to explain what happened.
+    private int lastHumanPoints, lastAiPoints;
+    private boolean lastDecidedBySpeed;
+    private double lastSpeedGapSeconds;
+    public int getLastHumanPoints() { return lastHumanPoints; }
+    public int getLastAiPoints() { return lastAiPoints; }
+    public boolean isLastDecidedBySpeed() { return lastDecidedBySpeed; }
+    public double getLastSpeedGapSeconds() { return lastSpeedGapSeconds; }
+
     private boolean matchOver;
 
     private long matchStartTimeMillis;
@@ -161,13 +172,22 @@ public class CapitalQuizEngineBL implements java.io.Serializable {
     private void resolveRound(boolean humanCorrect) {
         lastHumanTimeSeconds = getRoundElapsedSeconds();
         lastHumanCorrect = humanCorrect;
-        humanScore += humanCorrect ? 1 : -1;
         if (humanCorrect) missedTargets.remove(currentTarget);
         else missedTargets.add(currentTarget);
 
         boolean aiCorrect = aiPlan.isCorrect();
         lastAiCorrect = aiCorrect;
-        aiScore += aiCorrect ? 1 : -1;
+        lastHumanPoints = humanCorrect ? 1 : -1;
+        lastAiPoints = aiCorrect ? 1 : -1;
+        lastDecidedBySpeed = false;
+        if (humanCorrect && aiCorrect && humanScore == aiScore && humanScore + 1 >= pointsToWin) {
+            double aiTime = aiPlan.getAnswerTimeSeconds();
+            lastDecidedBySpeed = true;
+            lastSpeedGapSeconds = Math.abs(aiTime - lastHumanTimeSeconds);
+            if (lastHumanTimeSeconds <= aiTime) lastAiPoints = 0; else lastHumanPoints = 0;
+        }
+        humanScore += lastHumanPoints;
+        aiScore += lastAiPoints;
 
         currentRoundOver = true;
         finishRound();
@@ -226,7 +246,8 @@ public class CapitalQuizEngineBL implements java.io.Serializable {
     public int getPointsToWin() { return pointsToWin; }
 
     /** True while both sides sit level at or above the target - the match is in its tie-break rounds. */
-    public boolean isTieBreak() { return !matchOver && humanScore == aiScore && humanScore >= pointsToWin; }
+    /** Level and one right answer from the target: if both are right, the faster one wins. */
+    public boolean isTieBreak() { return !matchOver && humanScore == aiScore && humanScore + 1 >= pointsToWin; }
     public boolean isMatchOver() { return matchOver; }
     public boolean isRoundOver() { return currentRoundOver; }
     public Boolean isLastHumanCorrect() { return lastHumanCorrect; }

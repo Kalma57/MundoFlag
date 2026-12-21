@@ -117,9 +117,11 @@ public class PvpCapitalQuizEngineBL implements java.io.Serializable {
         if (slot == 1) {
             if (picked1 != null) return;
             picked1 = optionIndex;
+            pickedAtMillis1 = getRoundElapsedMillis();
         } else {
             if (picked2 != null) return;
             picked2 = optionIndex;
+            pickedAtMillis2 = getRoundElapsedMillis();
         }
         if (picked1 != null && picked2 != null) resolveRound();
     }
@@ -129,8 +131,17 @@ public class PvpCapitalQuizEngineBL implements java.io.Serializable {
         boolean correct2 = picked2 != null && picked2 == currentOptions.getCorrectIndex();
         lastPlayer1Correct = correct1;
         lastPlayer2Correct = correct2;
-        score1 += correct1 ? 1 : -1;
-        score2 += correct2 ? 1 : -1;
+        lastPoints1 = correct1 ? 1 : -1;
+        lastPoints2 = correct2 ? 1 : -1;
+        lastDecidedBySpeed = false;
+        if (correct1 && correct2 && score1 == score2 && score1 + 1 >= pointsToWin) {
+            // level on the doorstep of the target and both right: only the faster answer scores
+            lastDecidedBySpeed = true;
+            lastSpeedGapSeconds = Math.abs(pickedAtMillis1 - pickedAtMillis2) / 1000.0;
+            if (pickedAtMillis1 <= pickedAtMillis2) lastPoints2 = 0; else lastPoints1 = 0;
+        }
+        score1 += lastPoints1;
+        score2 += lastPoints2;
 
         String prompt = (mode == CapitalQuizMode.FLAG_TO_CAPITAL) ? currentTarget.getName() : currentTarget.getCapital();
         String correctText = currentOptions.getOptionTexts().get(currentOptions.getCorrectIndex());
@@ -224,7 +235,16 @@ public class PvpCapitalQuizEngineBL implements java.io.Serializable {
     public int getPointsToWin() { return pointsToWin; }
 
     /** True while both sides sit level at or above the target - the match is in its tie-break rounds. */
-    public boolean isTieBreak() { return !matchOver && score1 == score2 && score1 >= pointsToWin; }
+    /** Level and one right answer from the target: if both are right, the faster one wins. */
+    public boolean isTieBreak() { return !matchOver && score1 == score2 && score1 + 1 >= pointsToWin; }
+
+    private long pickedAtMillis1, pickedAtMillis2;
+    private int lastPoints1, lastPoints2;
+    private boolean lastDecidedBySpeed;
+    private double lastSpeedGapSeconds;
+    public int getLastPoints(int slot) { return slot == 1 ? lastPoints1 : lastPoints2; }
+    public boolean isLastDecidedBySpeed() { return lastDecidedBySpeed; }
+    public double getLastSpeedGapSeconds() { return lastSpeedGapSeconds; }
     public boolean isMatchOver() { return matchOver; }
     public boolean isRoundOver() { return roundResolved; }
     public PvpRoundWinner getMatchWinner() {

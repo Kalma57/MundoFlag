@@ -208,6 +208,11 @@ public class CapitalController {
         data.put("roundNumber", engine.getRoundNumber());
         data.put("pointsToWin", engine.getPointsToWin());
         data.put("tieBreak", engine.isTieBreak());
+        // the last finished round: points each side got, and whether speed decided it
+        data.put("humanPoints", engine.getLastHumanPoints());
+        data.put("aiPoints", engine.getLastAiPoints());
+        data.put("decidedBySpeed", engine.isLastDecidedBySpeed());
+        data.put("speedGapSeconds", engine.getLastSpeedGapSeconds());
         data.put("matchElapsedSeconds", engine.getMatchElapsedSeconds());
         data.put("roundElapsedSeconds", engine.getRoundElapsedSeconds());
         data.put("paused", engine.isPaused());

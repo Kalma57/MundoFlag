@@ -475,10 +475,19 @@
         opponentProgressFill.style.width = fillPercent + '%';
 
         if (data.roundOver) {
-            opponentStatusText.textContent = data.aiCorrectThisRound ? '✅ Correct (+1)' : '❌ Wrong (-1)';
+            opponentStatusText.textContent = data.aiCorrectThisRound ? ('✅ Correct (' + pts(data.aiPoints) + ')') : '❌ Wrong (-1)';
         } else {
             opponentStatusText.textContent = data.aiAnswered ? '🔒 Locked in...' : '🤔 Thinking...';
         }
+    }
+
+    // "+1" / "-1" / "+0" - a right answer scores nothing when the other side was right faster in a decider
+    function pts(n) { return n > 0 ? '+' + n : (n < 0 ? String(n) : '+0'); }
+    function speedNote(data, opp) {
+        if (!data.decidedBySpeed) return '';
+        const gap = (data.speedGapSeconds || 0).toFixed(1) + 's';
+        return data.humanPoints > 0 ? ('⚡ Both right - you were ' + gap + ' faster')
+                                    : ('⚡ Both right - ' + opp + ' was ' + gap + ' faster');
     }
 
     function applyState(data) {
@@ -488,7 +497,7 @@
         aiScoreText.textContent = data.aiScore;
         humanScoreText.classList.toggle('negative', data.humanScore < 0);
         aiScoreText.classList.toggle('negative', data.aiScore < 0);
-        roundIndicator.textContent = data.tieBreak ? ('Round ' + data.roundNumber + ' - ⚡ TIE-BREAK: first to pull ahead wins') : ('Round ' + data.roundNumber + ' - race to ' + data.pointsToWin + ' correct');
+        roundIndicator.textContent = data.tieBreak ? ('Round ' + data.roundNumber + ' - ⚡ DECIDER: if you are both right, the faster answer wins') : ('Round ' + data.roundNumber + ' - race to ' + data.pointsToWin + ' correct');
         roundIndicator.classList.toggle('tie-break', !!data.tieBreak);
         matchClock.textContent = formatClock(data.matchElapsedSeconds);
         updateOpponentPanel(data);
@@ -530,7 +539,7 @@
 
         const humanCorrect = data.humanCorrectThisRound === true;
         feedbackBanner.textContent = humanCorrect
-            ? '✅ Correct! (+1)'
+            ? (data.humanPoints === 0 ? '✅ Correct, but slower (+0)' : '✅ Correct! (+1)')
             : ('❌ Wrong (-1): it was ' + (data.targetCountryName || '?'));
         feedbackBanner.classList.add('shown');
         feedbackBanner.classList.toggle('correct', humanCorrect);
@@ -587,7 +596,7 @@
         const won = data.matchWinner === 'HUMAN';
         matchOverlayPanel.classList.toggle('lost', !won);
         matchOverlayTitle.textContent = won ? '🏆 You Win the Match!' : '🤖 The AI Wins the Match';
-        matchOverlaySub.textContent = 'Final score: ' + data.humanScore + ' - ' + data.aiScore;
+        matchOverlaySub.textContent = 'Final score: ' + data.humanScore + ' - ' + data.aiScore + (data.decidedBySpeed ? ' · ' + speedNote(data, 'the computer') : '');
         renderMatchRecap(data.roundHistory);
         matchOverlay.classList.add('active');
         if (won) launchConfetti();

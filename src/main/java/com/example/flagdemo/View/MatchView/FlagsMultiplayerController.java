@@ -398,6 +398,7 @@ public class FlagsMultiplayerController {
 
         // PRECISION (fewest guesses wins): the shared opening guess and who has found the target so far
         data.put("rule", engine.getRule().name());
+        if (engine.getLastPrecisionRound() != null) data.put("precisionRound", engine.getLastPrecisionRound().toMap(mySlot == 1));
         if (engine.getRule() == com.example.flagdemo.BusinessLayer.MatchBL.MatchRule.PRECISION) {
             data.put("humanSolved", engine.isSolved(mySlot));
             data.put("humanSolveCount", engine.getSolveCount(mySlot));
@@ -415,6 +416,7 @@ public class FlagsMultiplayerController {
 
         if (engine.isMatchOver()) {
             List<Map<String, Object>> history = new ArrayList<>();
+            int roundIndex = 0;
             for (PvpRoundResult round : engine.getRoundHistory()) {
                 Map<String, Object> roundData = new HashMap<>();
                 roundData.put("roundNumber", round.getRoundNumber());
@@ -428,6 +430,9 @@ public class FlagsMultiplayerController {
                     roundData.put("targetFlagBase64", encodeToBase64(roundTarget.getFlagImage()));
                 }
 
+                if (roundIndex < engine.getPrecisionHistory().size())
+                    roundData.put("precision", engine.getPrecisionHistory().get(roundIndex).toMap(mySlot == 1));
+                roundIndex++;
                 history.add(roundData);
             }
             data.put("roundHistory", history);

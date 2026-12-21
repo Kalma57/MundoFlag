@@ -261,6 +261,7 @@ public class GlobeMatchController {
 
         // PRECISION (fewest guesses wins): the shared opening guess and who has found the target so far
         data.put("rule", engine.getRule().name());
+        if (engine.getLastPrecisionRound() != null) data.put("precisionRound", engine.getLastPrecisionRound().toMap(true));
         if (engine.getRule() == MatchRule.PRECISION) {
             data.put("humanSolved", engine.isHumanSolved());
             data.put("humanSolveCount", engine.getHumanSolveCount());
@@ -291,6 +292,7 @@ public class GlobeMatchController {
 
         if (engine.isMatchOver()) {
             List<Map<String, Object>> history = new ArrayList<>();
+            int roundIndex = 0;
             for (MatchRoundResult round : engine.getRoundHistory()) {
                 Map<String, Object> roundData = new HashMap<>();
                 roundData.put("roundNumber", round.getRoundNumber());
@@ -305,6 +307,9 @@ public class GlobeMatchController {
                     roundData.put("targetLon", roundTarget.getLongitude());
                 }
 
+                if (roundIndex < engine.getPrecisionHistory().size())
+                    roundData.put("precision", engine.getPrecisionHistory().get(roundIndex).toMap(true));
+                roundIndex++;
                 history.add(roundData);
             }
             data.put("roundHistory", history);

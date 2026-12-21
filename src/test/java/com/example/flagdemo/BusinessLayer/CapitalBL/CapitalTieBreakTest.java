@@ -28,28 +28,41 @@ class CapitalTieBreakTest {
     }
 
     @Test
-    void bothReachingTheTargetTogetherGoesToATieBreak() throws Exception {
+    void levelOnTheDoorstepTheFasterRightAnswerWins() throws Exception {
         PvpCapitalQuizEngineBL e = new PvpCapitalQuizEngineBL(new CountryController(new CountryRepository()),
                 CapitalQuizMode.FLAG_TO_CAPITAL, 3);
         e.startMatch();
 
-        for (int i = 0; i < 3; i++) {
-            if (i > 0) nextRound(e);
-            play(e, true, true);
-        }
-        assertEquals(3, e.getScore(1));
-        assertEquals(3, e.getScore(2));
-        assertFalse(e.isMatchOver());
-        assertTrue(e.isTieBreak());
-
+        play(e, true, true);
         nextRound(e);
-        play(e, true, true);           // still level - keep going
-        assertFalse(e.isMatchOver());
-
+        play(e, true, true);
+        assertEquals(2, e.getScore(1));
+        assertEquals(2, e.getScore(2));
         nextRound(e);
-        play(e, false, true);          // player 2 pulls ahead
+        assertTrue(e.isTieBreak(), "2-2 with 3 to win: the next round is a decider");
+
+        // both right again: player 1 answered first, so only player 1 scores
+        int right = e.getCurrentOptions().getCorrectIndex();
+        e.submitAnswer(1, right);
+        Thread.sleep(30);
+        e.submitAnswer(2, right);
         assertTrue(e.isMatchOver());
-        assertFalse(e.isTieBreak());
+        assertEquals(3, e.getScore(1));
+        assertEquals(2, e.getScore(2));
+        assertTrue(e.isLastDecidedBySpeed());
+        assertTrue(e.getLastSpeedGapSeconds() > 0);
+        assertEquals(PvpRoundWinner.PLAYER1, e.getMatchWinner());
+    }
+
+    @Test
+    void aMissInTheDeciderStillLosesIt() throws Exception {
+        PvpCapitalQuizEngineBL e = new PvpCapitalQuizEngineBL(new CountryController(new CountryRepository()),
+                CapitalQuizMode.CAPITAL_TO_COUNTRY, 1);
+        e.startMatch();
+        assertTrue(e.isTieBreak());
+        play(e, false, true);                 // player 2 is slower but right
+        assertTrue(e.isMatchOver());
+        assertFalse(e.isLastDecidedBySpeed());
         assertEquals(PvpRoundWinner.PLAYER2, e.getMatchWinner());
     }
 }

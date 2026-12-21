@@ -584,6 +584,7 @@
         <h2 id="roundOverlayTitle">Round Over!</h2>
         <div class="overlay-flag"><img id="roundOverlayFlag" src="" alt="Correct Flag"></div>
         <div class="overlay-sub" id="roundOverlaySub">It was ...</div>
+        <div class="overlay-sub" id="precisionResult" style="font-size:17px;color:#333;line-height:1.5;"></div>
         <div class="overlay-note" id="roundOverlayNote">Waiting for your opponent...</div>
         <div class="overlay-actions">
             <button class="overlay-btn primary" id="continueBtn">READY ▶</button>
@@ -754,6 +755,26 @@
         updatePauseButton(data);
     }
 
+    // PRECISION: both sides' guess counts for a round, and on equal counts who found it first
+    function precisionHtml(p, opp) {
+        if (!p) return '';
+        const g = n => n + (n === 1 ? ' guess' : ' guesses');
+        if (p.myCount == null && p.oppCount == null) return '🎯 Nobody found it in time';
+        let line = '🎯 You: <b>' + (p.myCount != null ? g(p.myCount) : "didn't find it") + '</b> · '
+                 + opp + ': <b>' + (p.oppCount != null ? g(p.oppCount) : "didn't find it") + '</b>';
+        if (p.myCount != null && p.myCount === p.oppCount) {
+            const gap = Math.abs(p.myAt - p.oppAt).toFixed(1) + 's';
+            line += '<br>Same count - ' + (p.myAt <= p.oppAt ? 'you found it ' + gap + ' earlier' : opp + ' found it ' + gap + ' earlier');
+        }
+        return line;
+    }
+    function precisionShort(p) {
+        if (!p) return '';
+        let t = ' (' + (p.myCount != null ? p.myCount : '✗') + ' vs ' + (p.oppCount != null ? p.oppCount : '✗');
+        if (p.myCount != null && p.myCount === p.oppCount) t += ', ' + Math.abs(p.myAt - p.oppAt).toFixed(1) + 's';
+        return t + ')';
+    }
+
     function applyState(data) {
         if (!data || data.humanScore === undefined) { window.MundoGameGone(data); return; }
 
@@ -805,6 +826,7 @@
         else roundOverlayTitle.textContent = wonRound ? '🎉 You won the round!' : '😬 Your opponent got it first!';
         precisionBanner.hidden = true;
         roundOverlaySub.textContent = 'It was ' + data.targetCountryName;
+        document.getElementById('precisionResult').innerHTML = data.rule === 'PRECISION' ? precisionHtml(data.precisionRound, 'Opponent') : '';
         roundOverlayFlag.src = 'data:image/png;base64,' + data.targetFlagBase64;
         continueBtn.disabled = false;
         continueBtn.textContent = 'READY ▶';
@@ -849,7 +871,7 @@
                 '<span class="recap-round-num">Round ' + r.roundNumber + '</span>' +
                 '<span class="recap-country-info">' + flagImg + '<span class="recap-country">' + r.targetCountryName + '</span></span>' +
                 '<span class="recap-result">' + (draw ? '🤝 Draw' : (won ? '🎉 You' : '👤 Opponent'))
-                    + (!draw && document.body.dataset.rule === 'PRECISION' ? ' (' + r.humanAttempts + ' vs ' + r.aiAttempts + ')' : '') + '</span>';
+                    + (document.body.dataset.rule === 'PRECISION' ? precisionShort(r.precision) : '') + '</span>';
             matchRecap.appendChild(row);
         });
     }

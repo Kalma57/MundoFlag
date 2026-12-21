@@ -80,6 +80,25 @@ class PvpPrecisionTest {
         assertEquals(PvpRoundWinner.PLAYER2, e.getCurrentRoundWinner());
         assertEquals(1, e.getScore(1));
         assertEquals(2, e.getScore(2));
+        // every round is on record for both screens: counts, and who found it first on a tie
+        assertEquals(3, e.getPrecisionHistory().size());
+        PrecisionRoundInfo r1 = e.getPrecisionHistory().get(0);
+        assertEquals(1, r1.countA());
+        assertNull(r1.countB(), "player 2 never found round 1");
+        PrecisionRoundInfo r3 = e.getPrecisionHistory().get(2);
+        assertEquals(2, r3.countA());
+        assertEquals(2, r3.countB());
+        assertTrue(r3.atB() <= r3.atA(), "player 2 found round 3 first");
+        assertEquals(2, r3.toMap(false).get("myCount"));
+    }
+
+    @Test
+    void aFindAfterTheGraceTimeIsNotShownAsFound() {
+        PrecisionRoundInfo p = PrecisionRoundInfo.of(1, 10.0, 4, 40.0, 2);
+        assertEquals(4, p.countA());
+        assertNull(p.countB());
+        PrecisionRoundInfo q = PrecisionRoundInfo.of(1, 10.0, 4, 20.0, 2);
+        assertEquals(2, q.countB());
     }
 
     @Test

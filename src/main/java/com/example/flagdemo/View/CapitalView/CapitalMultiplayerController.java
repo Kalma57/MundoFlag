@@ -324,6 +324,10 @@ public class CapitalMultiplayerController {
         data.put("roundNumber", engine.getRoundNumber());
         data.put("pointsToWin", engine.getPointsToWin());
         data.put("tieBreak", engine.isTieBreak());
+        data.put("humanPoints", engine.getLastPoints(mySlot));
+        data.put("aiPoints", engine.getLastPoints(opponentSlot));
+        data.put("decidedBySpeed", engine.isLastDecidedBySpeed());
+        data.put("speedGapSeconds", engine.getLastSpeedGapSeconds());
         data.put("matchElapsedSeconds", engine.getMatchElapsedSeconds());
         data.put("roundElapsedSeconds", engine.getRoundElapsedSeconds());
         data.put("answerTimeoutRemainingSeconds", (int) Math.ceil(engine.getAnswerTimeoutRemainingSeconds()));

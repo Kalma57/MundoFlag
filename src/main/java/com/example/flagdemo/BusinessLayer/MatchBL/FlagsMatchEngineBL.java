@@ -83,6 +83,9 @@ public class FlagsMatchEngineBL implements java.io.Serializable {
     /** Must be called before {@link #startMatch()}. */
     public void setRule(MatchRule rule) { this.rule = rule == null ? MatchRule.SPEED : rule; }
     public MatchRule getRule() { return rule; }
+    private final java.util.List<PrecisionRoundInfo> precisionHistory = new java.util.ArrayList<>();
+    public java.util.List<PrecisionRoundInfo> getPrecisionHistory() { return precisionHistory; }
+    public PrecisionRoundInfo getLastPrecisionRound() { return precisionHistory.isEmpty() ? null : precisionHistory.get(precisionHistory.size() - 1); }
     private boolean precision() { return rule == MatchRule.PRECISION; }
 
     // -------------------- Match / Round control --------------------
@@ -96,6 +99,7 @@ public class FlagsMatchEngineBL implements java.io.Serializable {
         this.roundNumber = 0;
         this.matchOver = false;
         this.roundHistory.clear();
+        this.precisionHistory.clear();
         this.matchStartTimeMillis = System.currentTimeMillis();
         startNextRound();
     }
@@ -254,6 +258,7 @@ public class FlagsMatchEngineBL implements java.io.Serializable {
     public GuessResultBL getOpeningResult() { return openingResult; }
 
     private void finishRound() {
+        if (precision()) precisionHistory.add(PrecisionRoundInfo.of(roundNumber, humanSolvedAt, humanSolveCount, (aiPlan.isSolved(getRoundElapsedSeconds()) ? aiPlan.getSolveTimeSeconds() : null), aiPlan.getTotalAttempts()));
         double elapsed = getRoundElapsedSeconds();
         int aiAttemptsAtEnd = aiPlan.getAttemptsSoFar(elapsed);
         roundHistory.add(new MatchRoundResult(roundNumber, currentRoundWinner, currentTarget.getName(), humanAttemptsThisRound, aiAttemptsAtEnd));
