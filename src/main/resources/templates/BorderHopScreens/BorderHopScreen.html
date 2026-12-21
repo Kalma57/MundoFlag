@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Border Hop - a new daily geography puzzle: get from one country to another through neighbouring countries, naming as few as you can.">
+  <meta name="description" content="Daily Route - a new daily geography puzzle: get from one country to another through neighbouring countries, naming as few as you can.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -14,11 +14,11 @@
   <meta name="theme-color" content="#E8F9F4">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="MundoFlag">
-  <meta property="og:title" content="Border Hop - MundoFlag daily route">
+  <meta property="og:title" content="Daily Route - MundoFlag">
   <meta property="og:description" content="Get from one country to another through neighbouring countries. A new route every day.">
   <meta property="og:image" th:if="${siteUrl}" th:content="${siteUrl} + '/img/og-image.png'">
   <meta name="twitter:card" content="summary_large_image">
-  <title>Border Hop - Daily Route</title>
+  <title>Daily Route - MundoFlag</title>
 
   <script type="importmap">
     { "imports": {
@@ -43,8 +43,8 @@
       --green-dark: #3f9142;
       --start: #1E88E5;
       --goal: #8E24AA;
-      --start-chain: #64B5F6;
-      --goal-chain: #BA68C8;
+      --start-chain: #1E88E5;
+      --goal-chain: #8E24AA;
       --loose: #B0BEC5;
       --route: #2E9E5B;
       --shadow-lg: 0 14px 34px rgba(0,0,0,0.14);
@@ -134,7 +134,7 @@
     .guess-chip.side-start { border-color: var(--start-chain); }
     .guess-chip.side-goal { border-color: var(--goal-chain); }
     .guess-chip.side-route { border-color: var(--route); }
-    .guess-chip.side-joined { border-color: #A5D6A7; }
+    .guess-chip.side-joined { border-color: var(--loose); border-style: dashed; opacity: 0.75; }
     .guess-chip.side-none { border-color: var(--loose); border-style: dashed; opacity: 0.75; }
     .guess-chip .tag { font-size: 14px; }
     .empty-guesses { color: #888; font-size: 17px; }
@@ -189,7 +189,7 @@
     }
   </style>
   <link rel="stylesheet" href="/css/fonts.css?v=1">
-  <link rel="stylesheet" href="/css/mobile.css?v=14">
+  <link rel="stylesheet" href="/css/mobile.css?v=15">
 </head>
 <body>
 
@@ -208,9 +208,9 @@
   <button class="bh-rules" type="button" onclick="openRules()">RULES</button>
 </div>
 
-<h1>🧭 Border Hop</h1>
+<h1>🧭 Daily Route</h1>
 <div class="sub">
-  <span>Daily route</span>
+  <span>Today's route</span>
   <span class="bh-level" th:classappend="${difficulty.cssClass}" th:text="${difficulty.label}">Hard</span>
   <span th:text="${date}">2026-01-01</span>
 </div>
@@ -244,12 +244,10 @@
 </div>
 
 <div class="legend" id="legend">
-  <span><i class="dot" style="background:var(--start)"></i> Start</span>
-  <span><i class="dot" style="background:var(--start-chain)"></i> Linked to the start</span>
-  <span><i class="dot" style="background:var(--goal-chain)"></i> Linked to the goal</span>
-  <span><i class="dot" style="background:var(--goal)"></i> Goal</span>
-  <span><i class="dot" style="background:var(--loose)"></i> Not linked yet</span>
-  <span><i class="dot" style="background:var(--route)"></i> The chains met - your route</span>
+  <span><i class="dot" style="background:var(--start)"></i> Route from the start</span>
+  <span><i class="dot" style="background:var(--goal)"></i> Route from the goal</span>
+  <span><i class="dot" style="background:var(--loose)"></i> Not on a route</span>
+  <span><i class="dot" style="background:var(--route)"></i> Routes joined!</span>
 </div>
 
 <!-- End card: shown when the day's attempt is over -->
@@ -278,11 +276,11 @@
 <div id="rulesPanel" class="rules-panel">
   <div class="rules-inner">
     <span class="close-rules" onclick="closeRules()">&times;</span>
-    <h2>Border Hop</h2>
+    <h2>Daily Route</h2>
     <p>Every day there are two countries: a <strong style="color:var(--start)">start</strong> and a <strong style="color:var(--goal)">goal</strong>.</p>
     <p>Name countries to build a chain of neighbours from one to the other. You may name any country, in any order - the route is complete as soon as your countries link the start to the goal without a gap.</p>
-    <p>Each end grows its own chain: countries linked to the start turn <span style="color:var(--start)">blue</span>, countries linked to the goal turn <span style="color:var(--goal)">purple</span>, and countries not linked to either yet stay <span style="color:#78909c">gray</span>.</p>
-    <p>When the two chains meet, the whole route turns <span style="color:var(--route)">● green</span>.</p>
+    <p>Each end grows its own route: countries joined to the start turn <span style="color:var(--start)">blue</span>, countries joined to the goal turn <span style="color:var(--goal)">purple</span>, and countries on neither route stay <span style="color:#78909c">gray</span>.</p>
+    <p>When the two routes meet, the whole route turns <span style="color:var(--route)">● green</span>.</p>
     <p>There is no limit - try to use as few countries as possible. At the end you'll see the day's best possible score.</p>
     <p>💡 One hint a day names the next country on a short way to finish. It counts as one of your countries.</p>
     <p>Neighbours are land borders, plus a few short crossings: Britain-France, Denmark-Sweden, Malaysia-Singapore, Malaysia-Philippines, Japan-South Korea, China-Taiwan, Turkey-Cyprus, Venezuela-Trinidad, Saudi Arabia-Bahrain, Australia-Papua New Guinea, Canada-Greenland and Russia-USA (Bering Strait).</p>
@@ -303,12 +301,12 @@
 
   const COLORS = {
     start: '#1E88E5', goal: '#8E24AA',
-    startChain: '#64B5F6', goalChain: '#BA68C8',
-    loose: '#B0BEC5', route: '#2E9E5B', joined: '#A5D6A7'
+    startChain: '#1E88E5', goalChain: '#8E24AA',
+    loose: '#B0BEC5', route: '#2E9E5B', joined: '#B0BEC5'
   };
   const SIDE_COLOR = { start: COLORS.startChain, goal: COLORS.goalChain, route: COLORS.route, joined: COLORS.joined, none: COLORS.loose };
   const SIDE_SQUARE = { start: '🟦', goal: '🟪', route: '🟩', joined: '⬜', none: '⬜' };
-  const SIDE_TITLE = { start: 'Linked to the start', goal: 'Linked to the goal', route: 'On your route', joined: 'Linked, but not needed', none: 'Not linked yet' };
+  const SIDE_TITLE = { start: 'On the route from the start', goal: 'On the route from the goal', route: 'On your route', joined: 'Not on your route', none: 'Not on a route yet' };
   const isPhone = () => window.matchMedia('(max-width: 700px)').matches;
   const RESULT_KEY = 'mundoflag.borderhop.result.' + BH_DATE;
   const STREAK_KEY = 'mundoflag.borderhop.streak';
@@ -405,7 +403,7 @@
   }
 
   // ---------- Rendering ----------
-  function render(s) {
+  function render(s, live) {
     state = s;
     const startFlag = document.getElementById('startFlag');
     const goalFlag = document.getElementById('goalFlag');
@@ -436,7 +434,7 @@
 
     document.getElementById('guessSection').hidden = !playing && s.status !== 'PLAYING';
     paintGlobe();
-    if (s.status !== 'PLAYING') finish(s);
+    if (s.status !== 'PLAYING') finish(s, !!live);
   }
 
   // ---------- Actions ----------
@@ -459,7 +457,7 @@
         input.value = '';
         const added = s.guesses[s.guesses.length - 1];
         showMessage('');
-        render(s);
+        render(s, true);
         if (globeReady && added && s.status === 'PLAYING') showPoint(added.lat, added.lng, 1.5);
       } else {
         showMessage(s.message || 'Try another country');
@@ -478,7 +476,7 @@
     try {
       const s = await post('/BorderHop/hint');
       if (s.hintCountry) showMessage('💡 Try ' + s.hintCountry + ' - it has been added for you', true);
-      render(s);
+      render(s, true);
       const added = s.guesses[s.guesses.length - 1];
       if (globeReady && added && s.status === 'PLAYING') showPoint(added.lat, added.lng, 1.5);
     } catch (e) { showMessage('Connection problem - please try again'); }
@@ -486,13 +484,13 @@
 
   document.getElementById('giveUpBtn').addEventListener('click', async () => {
     if (!confirm('Give up and see a shortest route?')) return;
-    try { render(await post('/BorderHop/giveup')); } catch (e) { showMessage('Connection problem - please try again'); }
+    try { render(await post('/BorderHop/giveup'), true); } catch (e) { showMessage('Connection problem - please try again'); }
   });
 
 
   // ---------- End of the day's attempt ----------
   function buildShareText(r) {
-    const lines = ['🧭 MundoFlag Border Hop · ' + r.date + ' (' + r.difficulty + ')', r.start + ' ➜ ' + r.goal, r.squares];
+    const lines = ['🧭 MundoFlag Daily Route · ' + r.date + ' (' + r.difficulty + ')', r.start + ' ➜ ' + r.goal, r.squares];
     lines.push(r.status === 'SOLVED'
       ? 'Route in ' + r.count + ' · best possible ' + r.minimum + (r.count === r.minimum ? ' 🏆' : '')
       : 'Gave up after ' + r.count);
@@ -525,21 +523,26 @@
     };
   }
 
-  function finish(s) {
+  // live = the attempt ended just now (not a finished day reopened)
+  function finish(s, live) {
     if (endShown) return;
     endShown = true;
     const r = resultFromState(s);
     if (!BH_DEV_DATE) { try { localStorage.setItem(RESULT_KEY, JSON.stringify(r)); } catch (e) { /* no storage */ } }
     r.streak = BH_DEV_DATE ? null : updateStreak(r);
     if (globeReady) frameRoute();
-    // let the green route show on the globe for a moment, then celebrate and scroll down to the result
+    // first the route turns green on the globe (the globe is brought into view for it),
+    // then the page scrolls down to the result and the confetti goes off
+    if (live) document.getElementById('globeContainer').scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(() => {
-      showEnd(r, true);
-      if (r.status === 'SOLVED' && typeof confetti === 'function') {
-        confetti({ particleCount: 140, spread: 90, origin: { y: 0.6 } });
-        setTimeout(() => confetti({ particleCount: 80, spread: 120, origin: { y: 0.4 } }), 350);
+      showEnd(r, live);
+      if (r.status === 'SOLVED' && live && typeof confetti === 'function') {
+        setTimeout(() => {
+          confetti({ particleCount: 140, spread: 90, origin: { y: 0.6 } });
+          setTimeout(() => confetti({ particleCount: 80, spread: 120, origin: { y: 0.4 } }), 350);
+        }, 500);
       }
-    }, 900);
+    }, live ? 2200 : 0);
   }
 
   // A row of flags: start ➜ ... ➜ goal. Old saved results only have names.
@@ -618,7 +621,7 @@
         let saved = null;
         try { saved = JSON.parse(localStorage.getItem(RESULT_KEY) || 'null'); } catch (e) { /* ignore */ }
         if (saved) { endShown = true; showEnd(saved, false); }
-        showMessage('You already played today\'s Border Hop - come back tomorrow for a new route!', true);
+        showMessage('You already played today\'s Daily Route - come back tomorrow for a new route!', true);
         return;
       }
       render(s);

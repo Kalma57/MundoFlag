@@ -22,7 +22,7 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Country of the Day</title>
+    <title>Daily Country</title>
 
     <script type="importmap">
         { "imports": {
@@ -256,7 +256,7 @@
         .stage4-card p { font-size: 25px; line-height: 1.8; color: #333; }
         .daily-quiz-done { margin-top: 28px; font-size: 27px; font-weight: 700; color: #888; text-align: center; }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=14">
+    <link rel="stylesheet" href="/css/mobile.css?v=15">
 </head>
 
 <body th:attr="data-gameid=${gameId}">
@@ -264,10 +264,10 @@
 <div id="appLoadingOverlay">
     <div id="appLoadingSpinnerWrap">
         <div class="app-loading-spinner"></div>
-        <div class="app-loading-text">Loading Country of the Day…</div>
+        <div class="app-loading-text">Loading Daily Country…</div>
     </div>
     <div id="appCountdownWrap" hidden>
-        <div class="app-countdown-label">COUNTRY OF THE DAY STARTS IN</div>
+        <div class="app-countdown-label">DAILY COUNTRY STARTS IN</div>
         <div class="app-countdown-number" id="appCountdownNumber">3</div>
     </div>
 </div>
@@ -287,7 +287,7 @@
     </div>
 </div>
 
-<h1>Country of the Day</h1>
+<h1>Daily Country</h1>
 
 <!-- ===================== STAGE 1 ===================== -->
 <section class="stage" id="stage1">
@@ -377,7 +377,7 @@
         <h2 id="stage4EventTitle"></h2>
         <p id="stage4InfoText"></p>
     </div>
-    <div class="daily-quiz-done">That's today's Country of the Day — come back tomorrow for a new country.</div>
+    <div class="daily-quiz-done">That's today's Daily Country — come back tomorrow for a new country.</div>
     <!-- Phones only (see mobile.css): the page is long by now and the Home button at the top is far away -->
     <a class="control-btn stage4-home" href="/">🏠 Back to home</a>
 </section>
@@ -782,7 +782,7 @@
         const total = document.getElementById('neighborTotal').textContent;
         const day = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
         const lines = [
-            'MundoFlag Country of the Day · ' + day + ' 🌍',
+            'MundoFlag Daily Country · ' + day + ' 🌍',
             '🏳️ Country: ' + (stage1Success ? '✅ ' + guesses + (guesses === 1 ? ' guess' : ' guesses') : '❌'),
             '🗺️ ' + (stage2UsedFallback ? 'Closest: ' : 'Neighbors: ') + (stage2Success ? '✅ ' : '❌ ') + found + '/' + total,
             '🏛️ Capital: ' + (data.stage3Success ? '✅' : '❌'),
