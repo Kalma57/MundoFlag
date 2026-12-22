@@ -198,9 +198,10 @@
         .start-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 28px rgba(0,0,0,0.35); }
     </style>
     <link rel="stylesheet" href="/css/mobile.css?v=17">
+    <link rel="stylesheet" href="/css/setup.css?v=1">
 </head>
 
-<body>
+<body class="setup">
 
 <div class="glow glow1"></div>
 <div class="glow glow2"></div>
@@ -213,42 +214,6 @@
 </div>
 
 <form class="lobby-form" action="/Flags/match/blitz/start" method="get">
-
-    <div class="section">
-        <div class="section-title">⏱️ Blitz Length</div>
-        <div class="options-grid skill-grid">
-            <div class="option-card medium">
-                <input type="radio" name="durationSeconds" id="dur-60" value="60" th:checked="${durationSeconds == 60}">
-                <label for="dur-60"><span class="option-icon">⏱️</span><span class="option-title">1 MINUTE</span><span class="option-desc">Quick and intense</span></label>
-            </div>
-            <div class="option-card hard">
-                <input type="radio" name="durationSeconds" id="dur-120" value="120" th:checked="${durationSeconds == 120}">
-                <label for="dur-120"><span class="option-icon">⏳</span><span class="option-title">2 MINUTES</span><span class="option-desc">More time, more points</span></label>
-            </div>
-        </div>
-    </div>
-
-    <div class="section">
-        <div class="section-title">🖼️ Flag Reveal Mode</div>
-        <div class="options-grid">
-            <div class="option-card easy">
-                <input type="radio" name="difficulty" id="diff-easy" value="EASY" checked>
-                <label for="diff-easy">
-                    <span class="option-icon">🟢</span>
-                    <span class="option-title">EASY</span>
-                    <span class="option-desc">Matches stay revealed in true color as you guess</span>
-                </label>
-            </div>
-            <div class="option-card hard">
-                <input type="radio" name="difficulty" id="diff-hard" value="HARD">
-                <label for="diff-hard">
-                    <span class="option-icon">🔴</span>
-                    <span class="option-title">HARD</span>
-                    <span class="option-desc">Only matches are marked green, nothing else revealed</span>
-                </label>
-            </div>
-        </div>
-    </div>
 
     <div class="section">
         <div class="section-title">🤖 Opponent Skill</div>
@@ -296,11 +261,48 @@
         </div>
     </div>
 
+    <div class="section">
+        <div class="section-title">🖼️ Flag Reveal Mode</div>
+        <div class="options-grid">
+            <div class="option-card easy">
+                <input type="radio" name="difficulty" id="diff-easy" value="EASY" checked>
+                <label for="diff-easy">
+                    <span class="option-icon">🟢</span>
+                    <span class="option-title">EASY</span>
+                    <span class="option-desc">Matches stay revealed in true color as you guess</span>
+                </label>
+            </div>
+            <div class="option-card hard">
+                <input type="radio" name="difficulty" id="diff-hard" value="HARD">
+                <label for="diff-hard">
+                    <span class="option-icon">🔴</span>
+                    <span class="option-title">HARD</span>
+                    <span class="option-desc">Only matches are marked green, nothing else revealed</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">⏱️ Blitz Length</div>
+        <div class="options-grid skill-grid">
+            <div class="option-card medium">
+                <input type="radio" name="durationSeconds" id="dur-60" value="60" th:checked="${durationSeconds == 60}">
+                <label for="dur-60"><span class="option-icon">⏱️</span><span class="option-title">1 MINUTE</span><span class="option-desc">Quick and intense</span></label>
+            </div>
+            <div class="option-card hard">
+                <input type="radio" name="durationSeconds" id="dur-120" value="120" th:checked="${durationSeconds == 120}">
+                <label for="dur-120"><span class="option-icon">⏳</span><span class="option-title">2 MINUTES</span><span class="option-desc">More time, more points</span></label>
+            </div>
+        </div>
+    </div>
+
     <button type="submit" class="start-btn">START BLITZ</button>
 
 </form>
 
 <script src="/js/bg-music.js?v=4"></script>
 <script src="/js/mobile.js?v=3"></script>
+<script src="/js/setup.js?v=1"></script>
 </body>
 </html>

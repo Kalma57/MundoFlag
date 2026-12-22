@@ -1,0 +1,120 @@
+/* Game setup pages (body class "setup"): every choice is one compact row of buttons with a single line
+   of explanation under it, so the whole page fits one screen. Loaded after mobile.css. See /js/setup.js. */
+
+.setup .lobby-header { margin-bottom: 0 !important; }
+.setup .lobby-form { gap: 22px !important; max-width: 900px !important; margin-top: 12px !important; }
+@media (min-width: 701px) { .setup:has(.lobby-form) { padding-top: 40px !important; padding-bottom: 24px !important; } }
+.setup .section { gap: 10px !important; }
+.setup .match-format-section { margin-top: 22px !important; }
+
+.setup .options-grid, .setup .modes-grid {
+    display: flex !important;
+    flex-flow: row wrap !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    max-width: 900px !important;
+    margin: 0 auto !important;
+}
+
+.setup .option-card, .setup .match-type-card {
+    position: relative;
+    flex: 0 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+}
+
+/* The real radio is invisible but still reachable with the keyboard */
+.setup .option-card input, .setup .match-type-card input {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.setup .option-card label, .setup .match-type-card label {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px !important;
+    width: 100%;
+    height: 100%;
+    min-height: 50px !important;
+    padding: 9px 15px !important;
+    border-radius: 999px !important;
+    border: 2px solid transparent;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+    white-space: nowrap;
+}
+.setup .option-card label:hover, .setup .match-type-card label:hover { transform: translateY(-2px); }
+
+.setup .option-card input:checked + label, .setup .match-type-card input:checked + label {
+    background: #fff !important;
+    border-color: var(--accent, #4CAF50) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #4CAF50) 25%, transparent), 0 6px 16px rgba(0, 0, 0, 0.14) !important;
+}
+.setup .option-card input:focus-visible + label, .setup .match-type-card input:focus-visible + label {
+    outline: 3px solid #2c2c2c;
+    outline-offset: 3px;
+}
+
+.setup .option-icon, .setup .match-type-icon { font-size: 22px !important; line-height: 1; }
+.setup .option-title, .setup .match-type-title { font-size: 18px !important; letter-spacing: 0 !important; }
+.setup .option-desc, .setup .match-type-desc { display: none !important; }
+
+/* The explanation of the picked option */
+.setup .option-note { min-height: 24px; margin: 0; font-size: 18px; line-height: 24px; color: #555; text-align: center; }
+.setup .rule-muted .option-note { display: none; }
+.setup .rule-blitz-note { text-align: center; }
+
+@media (max-width: 700px) {
+    .setup .lobby-form { gap: 20px !important; margin-top: 8px !important; }
+    .setup .section { gap: 8px !important; }
+    .setup .options-grid, .setup .modes-grid { gap: 8px !important; }
+    /* up to three in a row; a longer name takes the room it needs */
+    .setup .option-card, .setup .match-type-card { flex: 1 1 28% !important; min-width: max-content !important; }
+    /* two choices, or four: two in a row */
+    .setup .options-grid:not(:has(> :nth-child(3))) > *, .setup .modes-grid:not(:has(> :nth-child(3))) > *,
+    .setup .options-grid:has(> :nth-child(4):last-child) > * { flex-basis: calc((100% - 8px) / 2) !important; }
+    .setup .option-card label, .setup .match-type-card label { min-height: 46px !important; padding: 6px 7px !important; gap: 4px !important; }
+    .setup .option-icon, .setup .match-type-icon { font-size: 15px !important; }
+    .setup .option-title, .setup .match-type-title { font-size: 13.5px !important; }
+    .setup .option-note { font-size: 16px; }
+    /* exactly three choices stay in one row */
+    .setup .options-grid:has(> :nth-child(3):last-child) { gap: 6px !important; }
+    .setup .options-grid:has(> :nth-child(3):last-child) label { padding: 6px 3px !important; gap: 3px !important; }
+    .setup .options-grid:has(> :nth-child(3):last-child) .option-title { font-size: 13px !important; }
+
+    /* START stays in sight at the bottom, with the music button moved beside it */
+    .setup:has(.start-btn) #bg-music-toggle { position: fixed !important; z-index: 5 !important; left: 14px !important; bottom: calc(22px + env(safe-area-inset-bottom, 0px)) !important; margin: 0 !important; }
+    .setup:has(.start-btn) { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+    .setup .start-btn {
+        position: fixed !important;
+        z-index: 5;
+        left: 50% !important;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%) !important;
+        width: calc(100% - 150px) !important;
+        min-height: 54px;
+        margin: 0 !important;
+        padding: 12px 10px !important;
+    }
+}
+
+/* Low laptop screens: tighter spacing, so START is still in sight */
+@media (min-width: 701px) and (max-height: 790px) {
+    .setup:has(.lobby-form) { padding-top: 14px !important; padding-bottom: 14px !important; gap: 4px !important; }
+    .setup:has(.lobby-form) h1 { font-size: 42px !important; }
+    .setup:has(.lobby-form) .lobby-subtitle { font-size: 19px !important; margin-top: 2px !important; }
+    .setup .lobby-form { gap: 12px !important; margin-top: 4px !important; }
+    .setup .lobby-form .section { gap: 5px !important; }
+    .setup .lobby-form .section-title { font-size: 22px !important; }
+    .setup .option-card label { min-height: 44px !important; padding: 6px 15px !important; }
+}

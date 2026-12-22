@@ -198,9 +198,10 @@
         .start-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 28px rgba(0,0,0,0.35); }
     </style>
     <link rel="stylesheet" href="/css/mobile.css?v=17">
+    <link rel="stylesheet" href="/css/setup.css?v=1">
 </head>
 
-<body>
+<body class="setup">
 
 <div class="glow glow1"></div>
 <div class="glow glow2"></div>
@@ -219,24 +220,6 @@
 <form class="lobby-form" action="/Globe/match/start" method="get">
 
     <input type="hidden" name="rule" th:value="${rule}">
-
-    <div class="section">
-        <div class="section-title">📏 Match Length</div>
-        <div class="options-grid skill-grid">
-            <div class="option-card easy">
-                <input type="radio" name="bestOf" id="bo-3" value="3" th:checked="${bestOf == 3}">
-                <label for="bo-3"><span class="option-icon">🥉</span><span class="option-title">BEST OF 3</span><span class="option-desc">First to 2 rounds</span></label>
-            </div>
-            <div class="option-card medium">
-                <input type="radio" name="bestOf" id="bo-5" value="5" th:checked="${bestOf == 5}">
-                <label for="bo-5"><span class="option-icon">🥈</span><span class="option-title">BEST OF 5</span><span class="option-desc">First to 3 rounds</span></label>
-            </div>
-            <div class="option-card hard">
-                <input type="radio" name="bestOf" id="bo-7" value="7" th:checked="${bestOf == 7}">
-                <label for="bo-7"><span class="option-icon">🥇</span><span class="option-title">BEST OF 7</span><span class="option-desc">First to 4 rounds</span></label>
-            </div>
-        </div>
-    </div>
 
     <div class="section">
         <div class="section-title">🤖 Opponent Skill</div>
@@ -284,11 +267,30 @@
         </div>
     </div>
 
+    <div class="section">
+        <div class="section-title">📏 Match Length</div>
+        <div class="options-grid skill-grid">
+            <div class="option-card easy">
+                <input type="radio" name="bestOf" id="bo-3" value="3" th:checked="${bestOf == 3}">
+                <label for="bo-3"><span class="option-icon">🥉</span><span class="option-title">BEST OF 3</span><span class="option-desc">First to 2 rounds</span></label>
+            </div>
+            <div class="option-card medium">
+                <input type="radio" name="bestOf" id="bo-5" value="5" th:checked="${bestOf == 5}">
+                <label for="bo-5"><span class="option-icon">🥈</span><span class="option-title">BEST OF 5</span><span class="option-desc">First to 3 rounds</span></label>
+            </div>
+            <div class="option-card hard">
+                <input type="radio" name="bestOf" id="bo-7" value="7" th:checked="${bestOf == 7}">
+                <label for="bo-7"><span class="option-icon">🥇</span><span class="option-title">BEST OF 7</span><span class="option-desc">First to 4 rounds</span></label>
+            </div>
+        </div>
+    </div>
+
     <button type="submit" class="start-btn">START MATCH</button>
 
 </form>
 
 <script src="/js/bg-music.js?v=4"></script>
 <script src="/js/mobile.js?v=3"></script>
+<script src="/js/setup.js?v=1"></script>
 </body>
 </html>
