@@ -700,7 +700,7 @@
             color: #2196F3;
         }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=15">
+    <link rel="stylesheet" href="/css/mobile.css?v=17">
 </head>
 
 <body th:attr="data-room-code=${roomCode},data-player-token=${playerToken}">
@@ -977,7 +977,7 @@
             </div>
             <div class="guess-meta">
                 <span class="guess-distance">${Math.round(guess.distance).toLocaleString()} km</span>
-                <span class="guess-level">${(guess.proximityLevel || '').replace(/_/g, ' ')}</span>
+                <span class="guess-level">${PROXIMITY_LABELS[guess.proximityLevel] || guess.proximityLevel}</span>
             </div>
         `;
     }

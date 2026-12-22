@@ -678,7 +678,7 @@
             color: #2196F3;
         }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=15">
+    <link rel="stylesheet" href="/css/mobile.css?v=17">
 </head>
 
 <body th:attr="data-match-id=${matchId},data-rule=${rule}">
@@ -792,6 +792,7 @@
         <div class="overlay-sub" id="roundOverlayRecap" style="font-size:15px;color:#666;"></div>
         <div class="overlay-note">Next round starting soon...</div>
         <div class="overlay-actions">
+            <button class="overlay-btn secondary see-map-btn" id="seeMapBtn" type="button">🗺️ SEE ON MAP</button>
             <button class="overlay-btn primary" id="continueBtn">CONTINUE ▶</button>
         </div>
     </div>
@@ -804,6 +805,7 @@
         <div class="overlay-sub" id="matchOverlaySub">Final score: 2 - 1</div>
         <div class="match-recap" id="matchRecap"></div>
         <div class="overlay-actions">
+            <button class="overlay-btn secondary see-map-btn" id="seeMapMatchBtn" type="button">🗺️ SEE ON MAP</button>
             <a class="overlay-btn secondary" href="/">HOME</a>
             <a class="overlay-btn secondary" href="/Globe">GLOBE</a>
             <a class="overlay-btn primary" th:href="@{/Globe/match/start(aiLevel=${aiLevel}, bestOf=${bestOf}, rule=${rule})}">PLAY AGAIN</a>
@@ -837,6 +839,7 @@
 
 <script type="module" th:inline="none">
     import { initGlobe, colorCountry, focusOnCountry, resetGlobeColors, resetCamera, isCountryColored as isColored } from '/js/globe.js?v=2066';
+    import { showAnswerOnMap, clearAnswerFromMap } from '/js/answer-map.js?v=3';
 
     let MATCH_ID = document.body.getAttribute('data-match-id'); // replaced in place by Play Again
 
@@ -887,6 +890,7 @@
     let statusPollTimer = null;
     let autoAdvanceTimer = null;
     let guessesArray = [];
+    let globeReady = false;
 
     initGlobe().finally(() => {
         const overlay = document.getElementById('globeLoadingOverlay');
@@ -894,6 +898,7 @@
         // The match started paused on the server (see the controller's /start): the clock starts now
         postForm('/Globe/match/resume/ajax', 'matchId=' + encodeURIComponent(MATCH_ID)).catch(() => {});
         resetGlobeColors();
+        globeReady = true;
     });
 
     const PROXIMITY_LABELS = {
@@ -998,8 +1003,11 @@
                     openingShownRound = data.roundNumber;
                     addGuessCard('🎲 ' + o.guessedName + ' (free)', o.flagPath, o.colorHex, o.distance, o.proximityLevel, false);
                 }
-                // repainted on every update: the first one can arrive before the globe has loaded
-                if (!isColored(o.guessedName)) colorCountry(o.guessedName, o.colorHex);
+                // painted once the globe has loaded; the round opens looking at the free guess
+                if (globeReady && !isColored(o.guessedName)) {
+                    colorCountry(o.guessedName, o.colorHex);
+                    if (!data.roundOver) focusOnCountry(o.lat, o.lon);
+                }
             }
             const left = Math.ceil(data.graceLeft || 0);
             let text = '';
@@ -1028,7 +1036,7 @@
     function precisionHtml(p, opp) {
         if (!p) return '';
         const g = n => n + (n === 1 ? ' guess' : ' guesses');
-        if (p.myCount == null && p.oppCount == null) return '🎯 Nobody found it in time';
+        if (p.myCount == null && p.oppCount == null) return '🎯 Nobody found it this round';
         let line = '🎯 You: <b>' + (p.myCount != null ? g(p.myCount) : "didn't find it") + '</b> · '
                  + opp + ': <b>' + (p.oppCount != null ? g(p.oppCount) : "didn't find it") + '</b>';
         if (p.myCount != null && p.myCount === p.oppCount) {
@@ -1099,7 +1107,28 @@
         }
     }
 
+
+    // SEE ON MAP: the round's answer (or, once the match is over, any round picked from the recap)
+    let lastAnswer = null;
+    function rememberAnswer(data) {
+        lastAnswer = { name: data.targetCountryName, lat: data.targetLat, lon: data.targetLon };
+    }
+    document.getElementById('seeMapBtn').addEventListener('click', () => {
+        clearTimeout(autoAdvanceTimer); // look for as long as you like - CONTINUE starts the next round
+        document.querySelector('#roundOverlay .overlay-note').textContent = '';
+        showAnswerOnMap(roundOverlay, lastAnswer);
+    });
+    document.getElementById('seeMapMatchBtn').addEventListener('click', () => showAnswerOnMap(matchOverlay, lastAnswer));
+    function linkRowToMap(row, r) {
+        if (typeof r.targetLat !== 'number') return;
+        row.classList.add('on-map');
+        row.title = 'See ' + r.targetCountryName + ' on the map';
+        row.addEventListener('click', () => showAnswerOnMap(matchOverlay, { name: r.targetCountryName, lat: r.targetLat, lon: r.targetLon }));
+    }
+
     function showRoundOverlay(data) {
+        rememberAnswer(data);
+        document.querySelector('#roundOverlay .overlay-note').textContent = 'Next round starting soon...';
         setGuessingEnabled(false);
         clearInterval(statusPollTimer);
 
@@ -1119,7 +1148,7 @@
         focusOnCountry(data.targetLat, data.targetLon);
         roundOverlay.classList.add('active');
 
-        autoAdvanceTimer = setTimeout(nextRound, 3500);
+        autoAdvanceTimer = setTimeout(nextRound, data.rule === 'PRECISION' ? 6000 : 3500);
     }
 
     function renderMatchRecap(history) {
@@ -1134,11 +1163,14 @@
                 '<span class="recap-round-num">Round ' + r.roundNumber + '</span>' +
                 '<span class="recap-country">' + r.targetCountryName + '</span>' +
                 '<span class="recap-result">' + (draw ? '🤝 Draw' : (won ? '🎉 You' : '🤖 AI')) + (document.body.dataset.rule === 'PRECISION' ? precisionShort(r.precision) : '') + '</span>';
+            linkRowToMap(row, r);
             matchRecap.appendChild(row);
         });
     }
 
     function showMatchOverlay(data) {
+        rememberAnswer(data);
+        document.getElementById('seeMapMatchBtn').hidden = !lastAnswer.name;
         setGuessingEnabled(false);
         clearInterval(statusPollTimer);
         clearTimeout(autoAdvanceTimer);
@@ -1166,6 +1198,7 @@
         try {
             const data = await postForm('/Globe/match/nextRound/ajax', 'matchId=' + encodeURIComponent(MATCH_ID));
             roundOverlay.classList.remove('active');
+            clearAnswerFromMap(roundOverlay);
             guessesArray = [];
             guessesList.innerHTML = '';
             roundOverHandled = false;
@@ -1367,6 +1400,7 @@
         guessesArray = [];
         guessesList.innerHTML = '';
         matchRecap.innerHTML = '';
+        clearAnswerFromMap(roundOverlay, matchOverlay);
         roundOverlay.classList.remove('active');
         pauseOverlay.classList.remove('active');
         hintReveal.textContent = '';

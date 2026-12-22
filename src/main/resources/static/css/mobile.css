@@ -830,3 +830,81 @@
         position: absolute !important;
     }
 }
+
+/* ================= "SEE ON MAP" (Globe matches, /js/answer-map.js) ================= */
+.peek-title, .peek-back { display: none !important; }
+.overlay-backdrop.map-peek {
+    background: none !important;
+    align-items: flex-end !important;
+    pointer-events: none;                       /* the globe behind can be turned freely */
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+}
+.map-peek .overlay-panel {
+    pointer-events: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 20px;
+    width: auto !important;
+    max-width: calc(100vw - 24px) !important;
+    padding: 14px 22px !important;
+}
+.map-peek .overlay-panel > :not(.peek-title):not(.overlay-actions) { display: none !important; }
+.map-peek .peek-title { display: block !important; font-size: 21px; font-weight: 800; color: #2c2c2c; }
+.map-peek .peek-back { display: inline-block !important; }
+.map-peek .see-map-btn { display: none !important; }
+.map-peek .overlay-actions { margin: 0 !important; flex-direction: row !important; }
+.map-peek .overlay-btn { width: auto !important; }
+.recap-row.on-map { cursor: pointer; }
+.globe-marker.answer {
+    background: rgba(255, 255, 255, 0.95);
+    color: #1b6e3f;
+    border: 2px solid #25C267;
+    border-radius: 10px;
+    padding: 3px 10px;
+    font-weight: 800;
+    font-size: 15px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* A closed rules drawer waits just off the right edge: its shadow must not show on the page */
+.rules-panel:not(.open):not(.show) { box-shadow: none !important; }
+
+.globe-marker.answer { margin-top: -8px; }
+.globe-marker.answer-pin {
+    width: 16px; height: 16px; padding: 0;
+    border-radius: 50%;
+    background: #25C267;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px #1b6e3f, 0 2px 8px rgba(0, 0, 0, 0.4);
+    box-sizing: border-box;
+    transform: translate(-50%, -50%) !important;
+}
+
+/* ================= Narrow windows and tablets: the corner badges and buttons get their own rows =================
+   Pinned to the corners they covered the title, the score and the clock at these widths. */
+@media (min-width: 701px) and (max-width: 1250px) {
+    body:has(> .badge-stack) { padding-top: 18px !important; }
+    .badge-stack, body:has(> .badge-stack) > .top-right-actions {
+        position: static !important;
+        display: flex !important;
+        flex-flow: row wrap !important;
+        justify-content: center;
+        gap: 10px !important;
+        margin: 0 auto 10px !important;
+    }
+    body:has(> .badge-stack) .badge { font-size: 16px !important; padding: 7px 16px !important; }
+    body:has(> .badge-stack) > .top-right-actions > * { font-size: 16px !important; padding: 8px 22px !important; }
+}
+@media (min-width: 701px) and (max-width: 950px) {
+    body:has(> .back-link) { padding-top: 92px !important; }
+}
+@media (min-width: 701px) and (max-width: 1150px) {
+    body:has(#stage1) { padding-top: 92px !important; }
+}
+
+/* Result windows: link buttons look like the other buttons; the music button steps aside for the answer bar */
+.overlay-btn { text-decoration: none !important; }
+body:has(.map-peek.active) #bg-music-toggle { display: none !important; }

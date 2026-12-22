@@ -497,7 +497,7 @@
             color: #4CAF50;
         }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=15">
+    <link rel="stylesheet" href="/css/mobile.css?v=17">
 </head>
 
 <body th:attr="data-match-id=${matchId},data-rule=${rule}">
@@ -735,7 +735,7 @@
     function precisionHtml(p, opp) {
         if (!p) return '';
         const g = n => n + (n === 1 ? ' guess' : ' guesses');
-        if (p.myCount == null && p.oppCount == null) return '🎯 Nobody found it in time';
+        if (p.myCount == null && p.oppCount == null) return '🎯 Nobody found it this round';
         let line = '🎯 You: <b>' + (p.myCount != null ? g(p.myCount) : "didn't find it") + '</b> · '
                  + opp + ': <b>' + (p.oppCount != null ? g(p.oppCount) : "didn't find it") + '</b>';
         if (p.myCount != null && p.myCount === p.oppCount) {

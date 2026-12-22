@@ -492,7 +492,7 @@
 
         .guess-distance { font-weight: 700; color: #1565c0; font-variant-numeric: tabular-nums; }
 
-        .guess-level { font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #888; font-size: 14px; }
+        .guess-level { font-weight: 700; color: #888; font-size: 14px; }
 
         /* -------------------- Opponent panel -------------------- */
 
@@ -667,7 +667,7 @@
             color: #2196F3;
         }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=15">
+    <link rel="stylesheet" href="/css/mobile.css?v=17">
 </head>
 
 <body th:attr="data-room-code=${roomCode},data-player-token=${playerToken},data-rule=${rule}">
@@ -783,6 +783,7 @@
         <div class="overlay-sub" id="roundOverlayRecap" style="font-size:15px;color:#666;"></div>
         <div class="overlay-note" id="roundOverlayNote">Waiting for your opponent...</div>
         <div class="overlay-actions">
+            <button class="overlay-btn secondary see-map-btn" id="seeMapBtn" type="button">🗺️ SEE ON MAP</button>
             <button class="overlay-btn primary" id="continueBtn">READY ▶</button>
         </div>
     </div>
@@ -795,6 +796,7 @@
         <div class="overlay-sub" id="matchOverlaySub">Final score: 2 - 1</div>
         <div class="match-recap" id="matchRecap"></div>
         <div class="overlay-actions">
+            <button class="overlay-btn secondary see-map-btn" id="seeMapMatchBtn" type="button">🗺️ SEE ON MAP</button>
             <a class="overlay-btn secondary" href="/">HOME</a>
             <a class="overlay-btn secondary" href="/Globe">GLOBE</a>
             <a class="overlay-btn primary" href="/Globe/match/pvp/lobby">NEW GAME</a>
@@ -829,6 +831,7 @@
 
 <script type="module" th:inline="none">
     import { initGlobe, colorCountry, focusOnCountry, resetGlobeColors, isCountryColored } from '/js/globe.js?v=2066';
+    import { showAnswerOnMap, clearAnswerFromMap } from '/js/answer-map.js?v=3';
 
     const ROOM_CODE    = document.body.getAttribute('data-room-code');
     const PLAYER_TOKEN = document.body.getAttribute('data-player-token');
@@ -943,7 +946,7 @@
             </div>
             <div class="guess-meta">
                 <span class="guess-distance">${Math.round(guess.distance).toLocaleString()} km</span>
-                <span class="guess-level">${(guess.proximityLevel || '').replace(/_/g, ' ')}</span>
+                <span class="guess-level">${PROXIMITY_LABELS[guess.proximityLevel] || guess.proximityLevel}</span>
             </div>
         `;
     }
@@ -1011,6 +1014,7 @@
     // much time I have left to catch up. This state always resolves straight into a real
     // round-over, never back to normal play.
     let openingShownRound = 0;
+    let globeReady = false;
     function updatePrecision(data) {
         if (data.rule !== 'PRECISION') return;
         if (data.opening && !data.roundOver) {
@@ -1019,8 +1023,11 @@
                 openingShownRound = data.roundNumber;
                 addGuessCard('🎲 ' + o.guessedName + ' (free)', o.flagPath, o.colorHex, o.distance, o.proximityLevel, false);
             }
-            // repainted on every update: the first one can arrive before the globe has loaded
-            if (!isCountryColored(o.guessedName)) colorCountry(o.guessedName, o.colorHex);
+            // painted once the globe has loaded; the round opens looking at the free guess
+            if (globeReady && !isCountryColored(o.guessedName)) {
+                colorCountry(o.guessedName, o.colorHex);
+                focusOnCountry(o.lat, o.lon);
+            }
         }
         const left = Math.ceil(data.graceLeft || 0);
         let text = '', chasing = false;
@@ -1060,7 +1067,7 @@
     function precisionHtml(p, opp) {
         if (!p) return '';
         const g = n => n + (n === 1 ? ' guess' : ' guesses');
-        if (p.myCount == null && p.oppCount == null) return '🎯 Nobody found it in time';
+        if (p.myCount == null && p.oppCount == null) return '🎯 Nobody found it this round';
         let line = '🎯 You: <b>' + (p.myCount != null ? g(p.myCount) : "didn't find it") + '</b> · '
                  + opp + ': <b>' + (p.oppCount != null ? g(p.oppCount) : "didn't find it") + '</b>';
         if (p.myCount != null && p.myCount === p.oppCount) {
@@ -1135,7 +1142,25 @@
         updatePrecision(data);
     }
 
+
+    // SEE ON MAP: the round's answer (or, once the match is over, any round picked from the recap)
+    let lastAnswer = null;
+    function rememberAnswer(data) {
+        lastAnswer = { name: data.targetCountryName, lat: data.targetLat, lon: data.targetLon };
+    }
+    document.getElementById('seeMapBtn').addEventListener('click', () => {
+        showAnswerOnMap(roundOverlay, lastAnswer);
+    });
+    document.getElementById('seeMapMatchBtn').addEventListener('click', () => showAnswerOnMap(matchOverlay, lastAnswer));
+    function linkRowToMap(row, r) {
+        if (typeof r.targetLat !== 'number') return;
+        row.classList.add('on-map');
+        row.title = 'See ' + r.targetCountryName + ' on the map';
+        row.addEventListener('click', () => showAnswerOnMap(matchOverlay, { name: r.targetCountryName, lat: r.targetLat, lon: r.targetLon }));
+    }
+
     function showRoundOverlay(data) {
+        rememberAnswer(data);
         setGuessingEnabled(false);
 
         const wonRound = data.roundWinner === 'HUMAN';
@@ -1153,6 +1178,7 @@
         continueBtn.textContent = 'READY ▶';
         roundOverlay.classList.add('active');
 
+        colorCountry(data.targetCountryName, '#25C267');
         focusOnCountry(data.targetLat, data.targetLon);
     }
 
@@ -1172,6 +1198,7 @@
     }
 
     function hideRoundOverlayAndReset() {
+        clearAnswerFromMap(roundOverlay);
         roundOverlay.classList.remove('active');
         guessesArray = [];
         guessesList.innerHTML = '';
@@ -1199,11 +1226,15 @@
                 '<span class="recap-country-info"><span class="recap-country">' + r.targetCountryName + '</span></span>' +
                 '<span class="recap-result">' + (draw ? '🤝 Draw' : (won ? '🎉 You' : '👤 Opponent'))
                     + (document.body.dataset.rule === 'PRECISION' ? precisionShort(r.precision) : '') + '</span>';
+            linkRowToMap(row, r);
             matchRecap.appendChild(row);
         });
     }
 
     function showMatchOverlay(data) {
+        rememberAnswer(data);
+        document.getElementById('seeMapMatchBtn').hidden = !lastAnswer.name;
+        clearAnswerFromMap(roundOverlay);
         setGuessingEnabled(false);
         clearInterval(statusPollTimer);
         roundOverlay.classList.remove('active');
@@ -1370,6 +1401,7 @@
     initGlobe().finally(() => {
         const overlay = document.getElementById('globeLoadingOverlay');
         if (overlay) overlay.classList.add('hidden');
+        globeReady = true;
     });
 
     // Kick off the first poll immediately, then every second after that

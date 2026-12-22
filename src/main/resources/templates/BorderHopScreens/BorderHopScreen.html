@@ -68,10 +68,12 @@
     .glow2 { width: 340px; height: 340px; background: #CE93D8; bottom: -120px; right: -100px; }
 
     .top-bar { position: relative; z-index: 1; width: 100%; max-width: 800px; display: flex; justify-content: space-between; align-items: center; }
-    .bh-back { color: #2c2c2c; text-decoration: none; font-weight: 800; font-size: 20px; }
-    .bh-rules { border: none; background: rgba(255,255,255,0.85); border-radius: 999px; padding: 8px 18px; font-weight: 800; font-size: 17px; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
+    .bh-back { display: flex; align-items: center; gap: 8px; padding: 10px 18px; font-size: 21px; font-weight: bold; color: var(--green); text-decoration: none; background: rgba(255,255,255,0.85); border-radius: 999px; box-shadow: 0 6px 16px rgba(0,0,0,0.12); transition: 0.3s; }
+    .bh-back:hover { transform: translateX(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+    .bh-rules { padding: 12px 28px; font-size: 18px; font-family: inherit; font-weight: 600; color: var(--green); background: #fff; border: 2px solid var(--green); border-radius: 12px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: 0.3s; }
+    .bh-rules:hover { background: #e8f7ee; transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,0.12); }
 
-    h1 { position: relative; z-index: 1; margin: 6px 0 2px; font-size: 44px; }
+    h1 { position: relative; z-index: 1; margin: 6px 0 2px; font-size: 48px; color: var(--green); text-shadow: 0 8px 20px rgba(76,175,80,0.35); }
     .sub { position: relative; z-index: 1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 18px; color: #555; }
     .bh-level { padding: 3px 14px; border-radius: 999px; font-weight: 800; font-size: 16px; color: #fff; }
     .bh-level.easy { background: #42a5f5; }
@@ -96,10 +98,12 @@
     .guess-controls { display: flex; gap: 10px; flex: 1 1 420px; }
     #countryInput { flex: 1; min-width: 0; font-size: 20px; padding: 12px 16px; border-radius: 14px; border: 2px solid rgba(76,175,80,0.4); outline: none; font-family: inherit; }
     #countryInput:focus { border-color: var(--green); }
-    .btn { border: none; border-radius: 14px; padding: 12px 20px; font-size: 18px; font-weight: 800; cursor: pointer; font-family: inherit; transition: 0.2s; }
+    .btn { border: none; border-radius: 12px; padding: 12px 24px; font-size: 18px; font-weight: 600; cursor: pointer; font-family: inherit; transition: 0.3s; }
     .btn:disabled { opacity: 0.5; cursor: default; }
-    .btn-primary { background: linear-gradient(135deg, var(--green), var(--green-dark)); color: #fff; box-shadow: 0 8px 18px rgba(0,0,0,0.18); }
-    .btn-secondary { background: rgba(255,255,255,0.9); color: #2c2c2c; box-shadow: 0 6px 14px rgba(0,0,0,0.1); }
+    .btn-primary { background: linear-gradient(135deg, var(--green), var(--green-dark)); color: #fff; box-shadow: 0 8px 18px rgba(0,0,0,0.25); }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-3px) scale(1.05); box-shadow: 0 12px 22px rgba(0,0,0,0.35); }
+    .btn-secondary { background: #fff; color: var(--green); border: 2px solid var(--green); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .btn-secondary:hover:not(:disabled) { background: #e8f7ee; transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,0.12); }
     .side-buttons { display: flex; gap: 10px; }
 
     #message { position: relative; z-index: 1; min-height: 26px; font-size: 18px; font-weight: 700; color: #c62828; text-align: center; margin: 2px 0 8px; }
@@ -127,7 +131,7 @@
     .legend span { display: inline-flex; align-items: center; gap: 6px; }
     .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
 
-    .guesses-title { position: relative; z-index: 1; margin: 14px 0 8px; font-size: 26px; }
+    .guesses-title { position: relative; z-index: 1; color: var(--green); margin: 14px 0 8px; font-size: 26px; }
     #guessesList { position: relative; z-index: 1; width: 100%; max-width: 800px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
     .guess-chip { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.92); border-radius: 999px; padding: 6px 14px 6px 8px; font-size: 17px; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 3px solid transparent; }
     .guess-chip img { height: 20px; border-radius: 3px; }
@@ -184,12 +188,12 @@
       .stat .num { font-size: 36px; }
       .hop { font-size: 14px; padding: 3px 9px 3px 4px; }
       .hop img { height: 18px; width: 27px; }
-      .bh-back { font-size: 17px; }
-      .bh-rules { font-size: 14px; padding: 6px 14px; }
+      .bh-back { font-size: 15px; padding: 8px 14px; }
+      .bh-rules { font-size: 14px; padding: 8px 16px; }
     }
   </style>
   <link rel="stylesheet" href="/css/fonts.css?v=1">
-  <link rel="stylesheet" href="/css/mobile.css?v=15">
+  <link rel="stylesheet" href="/css/mobile.css?v=17">
 </head>
 <body>
 
