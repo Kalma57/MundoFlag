@@ -172,6 +172,7 @@
         .mode-card.blitz2 { --accent: #8e24aa; --accent-dark: #6a1b7a; }
     </style>
     <link rel="stylesheet" href="/css/mobile.css?v=17">
+    <link rel="stylesheet" href="/css/phone-cards.css?v=1">
 </head>
 
 <body>
@@ -183,7 +184,7 @@
 
 <div class="lobby-header">
     <h1><span>🤖</span> <span th:text="${modeLabel}">Flag → Capital</span></h1>
-    <p class="lobby-subtitle">Choose a format</p>
+    <p class="lobby-subtitle">Choose a format<span class="phone-only"> - wrong answers cost a point</span></p>
 </div>
 
 <div class="modes-grid">
@@ -191,42 +192,42 @@
     <a class="mode-card best3" th:href="@{'/Capital/' + ${mode} + '/lobby'(target=3)}">
         <div class="mode-icon">🥉</div>
         <h2 class="mode-title">FIRST TO 3</h2>
-        <p class="mode-desc">First to reach 3 net correct wins (wrong answers set you back a point)</p>
+        <p class="mode-desc">First to reach 3 net correct wins<span class="wide-only"> (wrong answers set you back a point)</span></p>
         <span class="mode-cta">CHOOSE ▶</span>
     </a>
 
     <a class="mode-card best5" th:href="@{'/Capital/' + ${mode} + '/lobby'(target=5)}">
         <div class="mode-icon">🥈</div>
         <h2 class="mode-title">FIRST TO 5</h2>
-        <p class="mode-desc">First to reach 5 net correct wins (wrong answers set you back a point)</p>
+        <p class="mode-desc">First to reach 5 net correct wins<span class="wide-only"> (wrong answers set you back a point)</span></p>
         <span class="mode-cta">CHOOSE ▶</span>
     </a>
 
     <a class="mode-card best9" th:href="@{'/Capital/' + ${mode} + '/lobby'(target=9)}">
         <div class="mode-icon">🥇</div>
         <h2 class="mode-title">FIRST TO 9</h2>
-        <p class="mode-desc">First to reach 9 net correct wins (wrong answers set you back a point)</p>
+        <p class="mode-desc">First to reach 9 net correct wins<span class="wide-only"> (wrong answers set you back a point)</span></p>
         <span class="mode-cta">CHOOSE ▶</span>
     </a>
 
     <a class="mode-card best13" th:href="@{'/Capital/' + ${mode} + '/lobby'(target=13)}">
         <div class="mode-icon">🏆</div>
         <h2 class="mode-title">FIRST TO 13</h2>
-        <p class="mode-desc">First to reach 13 net correct wins (wrong answers set you back a point)</p>
+        <p class="mode-desc">First to reach 13 net correct wins<span class="wide-only"> (wrong answers set you back a point)</span></p>
         <span class="mode-cta">CHOOSE ▶</span>
     </a>
 
     <a class="mode-card blitz1" th:href="@{'/Capital/' + ${mode} + '/blitz/lobby'(durationSeconds=60)}">
         <div class="mode-icon">⏱️</div>
         <h2 class="mode-title">1 MINUTE BLITZ</h2>
-        <p class="mode-desc">Same questions, one shared minute. Highest net score when time's up wins</p>
+        <p class="mode-desc"><span class="wide-only">Same questions, one shared minute. </span>Highest net score when time's up wins</p>
         <span class="mode-cta">CHOOSE ▶</span>
     </a>
 
     <a class="mode-card blitz2" th:href="@{'/Capital/' + ${mode} + '/blitz/lobby'(durationSeconds=120)}">
         <div class="mode-icon">⏳</div>
         <h2 class="mode-title">2 MINUTE BLITZ</h2>
-        <p class="mode-desc">Same questions, two shared minutes. Highest net score when time's up wins</p>
+        <p class="mode-desc"><span class="wide-only">Same questions, two shared minutes. </span>Highest net score when time's up wins</p>
         <span class="mode-cta">CHOOSE ▶</span>
     </a>
 
