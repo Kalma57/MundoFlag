@@ -55,10 +55,14 @@ public class GlobeMultiplayerController {
         this.registry = registry;
     }
 
-    /** Create-a-game / join-a-game landing screen. */
+    /** Page 1: SPEED or PRECISION for a new room, or joining one by its code. Page 2 (with a rule): the room's settings. */
     @GetMapping("/lobby")
-    public String lobby() {
-        return "GlobeScreens/GlobeMultiplayerLobbyScreen";
+    public String lobby(@RequestParam(name = "rule", required = false) String rule, Model model) {
+        model.addAttribute("friend", true);
+        if (rule == null) return "GlobeScreens/GlobeMatchRuleScreen";
+        model.addAttribute("rule", com.example.flagdemo.BusinessLayer.MatchBL.MatchRule.parse(rule).name());
+        model.addAttribute("matchType", "BEST_3");
+        return "GlobeScreens/GlobeMatchLobbyScreen";
     }
 
     /** Player 1 creates a new "Best of N" room and lands on the "waiting for opponent" screen. */
@@ -66,9 +70,16 @@ public class GlobeMultiplayerController {
     public String create(
             @RequestParam(name = "bestOf", defaultValue = "3") int bestOf,
             @RequestParam(name = "rule", defaultValue = "SPEED") String rule,
+            @RequestParam(name = "matchType", required = false) String matchType,
             Model model,
             HttpSession session) {
 
+        // The setup page sends one length: rounds (BEST_3...) or a Blitz (BLITZ_60...)
+        if (matchType != null && matchType.matches("(BEST|BLITZ)_\\d{1,3}")) {
+            int length = Integer.parseInt(matchType.substring(matchType.indexOf('_') + 1));
+            if (matchType.startsWith("BLITZ_")) return createBlitz(length, rule, model, session);
+            bestOf = length;
+        }
         bestOf = normalizeBestOf(bestOf);
 
         String token = UUID.randomUUID().toString();
@@ -149,14 +160,16 @@ public class GlobeMultiplayerController {
         GlobePvpMatchRoom room = registry.getRoom(roomCode);
         if (room == null) {
             model.addAttribute("joinError", "That room no longer exists - it may have expired.");
-            return "GlobeScreens/GlobeMultiplayerLobbyScreen";
+            model.addAttribute("friend", true);
+            return "GlobeScreens/GlobeMatchRuleScreen";
         }
 
         String token = (String) session.getAttribute("pvpGlobeToken_" + room.getRoomCode());
         int slot = room.slotForToken(token);
         if (slot == 0) {
             model.addAttribute("joinError", "You're not part of that room from this browser.");
-            return "GlobeScreens/GlobeMultiplayerLobbyScreen";
+            model.addAttribute("friend", true);
+            return "GlobeScreens/GlobeMatchRuleScreen";
         }
 
         if (room.getStatus() == PvpRoomStatus.WAITING_FOR_OPPONENT) {

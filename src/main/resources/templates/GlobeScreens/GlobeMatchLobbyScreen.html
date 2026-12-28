@@ -22,7 +22,7 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Globe - 1v1 vs Computer</title>
+    <title th:text="${friend} ? 'Globe - 1v1 vs Friend' : 'Globe - 1v1 vs Computer'">Globe - 1v1</title>
 
     <link rel="stylesheet" href="/css/fonts.css?v=1">
 
@@ -206,16 +206,18 @@
 <div class="glow glow1"></div>
 <div class="glow glow2"></div>
 
-<a class="back-link" href="/Globe">← Globe</a>
+<a class="back-link" th:href="${friend} ? '/Globe/match/pvp/lobby' : '/Globe/match'">← Back</a>
 
 <div class="lobby-header">
-    <h1><span>🌍⚔️</span> 1v1 vs Computer</h1>
-    <p class="lobby-subtitle">Set up your match against the computer</p>
+    <h1><span th:text="${friend} ? '🌍👥' : '🌍⚔️'">🌍⚔️</span> <th:block th:text="${friend} ? '1v1 vs Friend' : '1v1 vs Computer'">1v1 vs Computer</th:block></h1>
+    <p class="lobby-subtitle" th:text="${rule} == 'PRECISION' ? '🎯 PRECISION - fewest guesses wins' : '⚡ SPEED - first to guess right wins'">⚡ SPEED - first to guess right wins</p>
 </div>
 
-<form class="lobby-form" action="/Globe/match/start" method="get">
+<form class="lobby-form" th:attr="action=${friend} ? '/Globe/match/pvp/create' : '/Globe/match/start', method=${friend} ? 'post' : 'get'">
 
-    <div class="section">
+    <input type="hidden" name="rule" th:value="${rule}">
+
+    <div class="section" th:unless="${friend}">
         <div class="section-title">🤖 Opponent Skill</div>
         <div class="options-grid skill-grid">
             <div class="option-card easy">
@@ -262,28 +264,6 @@
     </div>
 
     <div class="section">
-        <div class="section-title">🏁 How to Win</div>
-        <div class="options-grid skill-grid">
-            <div class="option-card medium">
-                <input type="radio" name="rule" id="rule-speed" value="SPEED" th:checked="${rule == 'SPEED'}">
-                <label for="rule-speed">
-                    <span class="option-icon">⚡</span>
-                    <span class="option-title">SPEED</span>
-                    <span class="option-desc" data-blitz="Most countries guessed before time runs out">First to guess the country right wins the round</span>
-                </label>
-            </div>
-            <div class="option-card hard">
-                <input type="radio" name="rule" id="rule-precision" value="PRECISION" th:checked="${rule == 'PRECISION'}">
-                <label for="rule-precision">
-                    <span class="option-icon">🎯</span>
-                    <span class="option-title">PRECISION</span>
-                    <span class="option-desc" data-blitz="Most points: 5 for a first guess, 1 less for each extra one">Fewest guesses wins the round, with one free guess</span>
-                </label>
-            </div>
-        </div>
-    </div>
-
-    <div class="section">
         <div class="section-title">📏 Match Length - Rounds or Blitz</div>
         <div class="options-grid skill-grid">
             <div class="option-card easy">
@@ -315,7 +295,7 @@
                 <label for="mt-blitz60">
                     <span class="option-icon">⏱️</span>
                     <span class="option-title">1 MIN BLITZ</span>
-                    <span class="option-desc" data-precision="No rounds: most points in one minute">No rounds: most countries in one minute</span>
+                    <span class="option-desc" th:text="${rule} == 'PRECISION' ? 'Most points in one minute: 5 for a first guess, 1 less for each extra one' : 'No rounds: most countries in one minute'">No rounds: most countries in one minute</span>
                 </label>
             </div>
             <div class="option-card expert">
@@ -323,18 +303,18 @@
                 <label for="mt-blitz120">
                     <span class="option-icon">⏳</span>
                     <span class="option-title">2 MIN BLITZ</span>
-                    <span class="option-desc" data-precision="No rounds: most points in two minutes">No rounds: most countries in two minutes</span>
+                    <span class="option-desc" th:text="${rule} == 'PRECISION' ? 'Most points in two minutes: 5 for a first guess, 1 less for each extra one' : 'No rounds: most countries in two minutes'">No rounds: most countries in two minutes</span>
                 </label>
             </div>
         </div>
     </div>
 
-    <button type="submit" class="start-btn">START MATCH</button>
+    <button type="submit" class="start-btn" th:text="${friend} ? 'CREATE ROOM' : 'START MATCH'">START MATCH</button>
 
 </form>
 
 <script src="/js/bg-music.js?v=4"></script>
 <script src="/js/mobile.js?v=3"></script>
-<script src="/js/setup.js?v=3"></script>
+<script src="/js/setup.js?v=4"></script>
 </body>
 </html>

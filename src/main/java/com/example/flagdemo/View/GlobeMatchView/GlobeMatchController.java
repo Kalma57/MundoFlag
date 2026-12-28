@@ -43,19 +43,17 @@ public class GlobeMatchController {
 
     private static final Set<String> VALID_MATCH_TYPES = Set.of("BEST_3", "BEST_5", "BEST_7", "BLITZ_60", "BLITZ_120");
 
-    /** The one setup page: every choice, including SPEED / PRECISION and a match length of rounds or a Blitz. */
+    /** Page 1: SPEED or PRECISION. Page 2, once the link carries the rule: all the other settings. */
     @GetMapping("")
-    public String setup(
-            @RequestParam(name = "matchType", defaultValue = "BEST_3") String matchType,
-            @RequestParam(name = "rule", defaultValue = "SPEED") String rule,
-            Model model) {
-
+    public String setup(@RequestParam(name = "rule", required = false) String rule, Model model) {
+        model.addAttribute("friend", false);
+        if (rule == null) return "GlobeScreens/GlobeMatchRuleScreen";
         model.addAttribute("rule", MatchRule.parse(rule).name());
-        model.addAttribute("matchType", VALID_MATCH_TYPES.contains(matchType) ? matchType : "BEST_3");
+        model.addAttribute("matchType", "BEST_3");
         return "GlobeScreens/GlobeMatchLobbyScreen";
     }
 
-    /** Old addresses of the separate setup steps. */
+    /** Old addresses of the setup steps. */
     @GetMapping({"/format", "/lobby"})
     public String oldSetup(@RequestParam(name = "rule", required = false) String rule) {
         return "redirect:/Globe/match" + (rule == null ? "" : "?rule=" + MatchRule.parse(rule).name());

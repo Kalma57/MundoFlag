@@ -1,8 +1,42 @@
-/* Phones only: the home page and every "choose a mode / format" page show all their cards in one screen.
+/* On a computer all the cards of a page stand in one row, whatever their number (right below).
+   Phones: the home page and every "choose a mode / format" page show all their cards in one screen.
    The cards keep their look (icon, title, explanation, button, colors), just smaller:
    up to three cards one under the other, four or more in two columns. Loaded after mobile.css. */
 
 .phone-only { display: none; }
+
+@media (min-width: 901px) {
+    .modes-grid {
+        display: grid !important;
+        grid-template-columns: none !important;
+        grid-auto-flow: column !important;
+        grid-auto-columns: minmax(0, 320px) !important;
+        justify-content: center !important;
+        gap: clamp(12px, 1.6vw, 26px) !important;
+        width: 100% !important;
+        max-width: 1600px !important;
+    }
+    .modes-grid > * { width: auto !important; min-width: 0 !important; max-width: none !important; }
+    .modes-grid .mode-cta { margin-top: auto !important; }      /* buttons level with each other */
+    .modes-grid .mode-title { font-size: clamp(20px, 1.8vw, 26px) !important; }
+    .modes-grid .mode-desc { font-size: clamp(17px, 1.5vw, 23px) !important; }
+
+    /* five or six cards: smaller texts, so they stay easy to read side by side */
+    .modes-grid:has(> :nth-child(5)) .mode-card { padding: 24px clamp(8px, 1vw, 22px) 22px !important; }
+    .modes-grid:has(> :nth-child(5)) .mode-title { font-size: clamp(16px, 1.45vw, 24px) !important; letter-spacing: 0 !important; }
+    .modes-grid:has(> :nth-child(5)) .mode-desc { font-size: clamp(15px, 1.25vw, 21px) !important; }
+    .modes-grid:has(> :nth-child(5)) .mode-cta { padding: 8px clamp(10px, 1.2vw, 24px) !important; font-size: clamp(14px, 1.2vw, 19px) !important; white-space: nowrap; }
+}
+
+/* Low laptop screens: less empty space around the cards, so the page needs no scrolling */
+@media (min-width: 901px) and (max-height: 800px) {
+    body:has(> .modes-grid) { padding-top: 24px !important; padding-bottom: 20px !important; gap: 4px !important; }
+    body:has(> .modes-grid) h1 { font-size: 46px !important; }
+    body:has(> .modes-grid) .lobby-subtitle { font-size: 20px !important; margin-top: 2px !important; }
+    body:has(> .modes-grid) .modes-grid { margin-top: 12px !important; }
+    body:has(> .modes-grid) .mode-card { padding-top: 20px !important; padding-bottom: 18px !important; gap: 8px !important; }
+    .join-box { margin-top: 18px !important; padding: 10px 22px !important; }
+}
 
 @media (max-width: 700px) {
     .phone-only { display: inline; }

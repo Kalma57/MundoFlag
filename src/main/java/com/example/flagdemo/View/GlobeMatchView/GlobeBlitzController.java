@@ -39,10 +39,10 @@ public class GlobeBlitzController {
         this.countryController = countryController;
     }
 
-    /** Old address of the separate Blitz setup page; a Blitz is now a length on the one setup page. */
+    /** Old address of the separate Blitz setup page; a Blitz is now a match length in the usual setup. */
     @GetMapping("/lobby")
-    public String lobby(@RequestParam(name = "durationSeconds", defaultValue = "60") int durationSeconds) {
-        return "redirect:/Globe/match?matchType=BLITZ_" + normalizeDuration(durationSeconds);
+    public String lobby() {
+        return "redirect:/Globe/match";
     }
 
     @GetMapping("/start")
