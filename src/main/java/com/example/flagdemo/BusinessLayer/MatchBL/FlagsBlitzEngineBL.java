@@ -42,6 +42,11 @@ public class FlagsBlitzEngineBL implements java.io.Serializable {
     /** The shared sequence of flags both sides race through, fixed for the whole match. */
     private List<CountryBL> queue;
 
+    /** SPEED: most right answers wins. PRECISION: most points wins, see {@link BlitzScoring}. */
+    private MatchRule rule = MatchRule.SPEED;
+    /** PRECISION only: the free opening guess of each target, by its position in the queue. */
+    private List<CountryBL> openings;
+
     private long matchStartTimeMillis;
     private boolean matchOver;
 
@@ -55,6 +60,7 @@ public class FlagsBlitzEngineBL implements java.io.Serializable {
     private int humanAttemptsThisFlag;
     private double humanCurrentFlagStartElapsed; // elapsed seconds when the human started their current flag
     private BufferedImage humanRevealedFlag; // EASY mode only
+    private GuessResultBL humanOpening; // PRECISION only: the free guess on the current flag
     private int humanCorrectCount;
     private final List<BlitzFlagResult> humanHistory = new ArrayList<>();
 
@@ -83,6 +89,7 @@ public class FlagsBlitzEngineBL implements java.io.Serializable {
     public synchronized void startMatch() {
         queue = new ArrayList<>(cc.getFlagGameCountries());
         Collections.shuffle(queue);
+        openings = rule == MatchRule.PRECISION ? BlitzScoring.openingsFor(queue) : null;
 
         matchStartTimeMillis = System.currentTimeMillis();
         matchOver = false;
@@ -92,7 +99,7 @@ public class FlagsBlitzEngineBL implements java.io.Serializable {
         humanQueueIndex = 0;
         humanAttemptsThisFlag = 0;
         humanCurrentFlagStartElapsed = 0;
-        humanRevealedFlag = null;
+        openHumanFlag();
         humanCorrectCount = 0;
         humanHistory.clear();
 
@@ -116,9 +123,10 @@ public class FlagsBlitzEngineBL implements java.io.Serializable {
         refreshAiProgress();
         if (matchOver) return null;
 
-        humanAttemptsThisFlag++;
         CountryBL target = queue.get(humanQueueIndex);
         CountryBL guessedCountry = cc.getFlagGameCountryByName(countryName);
+        if (guessedCountry == null) return null; // a typo costs no guess
+        humanAttemptsThisFlag++;
 
         GuessResultBL result;
         if (difficulty == DifficultyLevel.EASY) {
@@ -160,8 +168,22 @@ public class FlagsBlitzEngineBL implements java.io.Serializable {
         humanQueueIndex++;
         if (humanQueueIndex >= queue.size()) humanQueueIndex = 0; // wrap-around safety net
         humanAttemptsThisFlag = 0;
-        humanRevealedFlag = null;
+        openHumanFlag();
         humanCurrentFlagStartElapsed = getElapsedSeconds();
+    }
+
+    /** A fresh flag: nothing revealed yet, except what PRECISION's free opening guess shows. */
+    private void openHumanFlag() {
+        humanRevealedFlag = null;
+        humanOpening = null;
+        if (openings == null) return;
+        CountryBL opening = openings.get(humanQueueIndex), target = queue.get(humanQueueIndex);
+        if (difficulty == DifficultyLevel.EASY) {
+            humanOpening = new GuessResultBL(opening, target, DifficultyLevel.EASY, null);
+            humanRevealedFlag = humanOpening.getFlagDifferences();
+        } else {
+            humanOpening = new GuessResultBL(opening, target, DifficultyLevel.HARD);
+        }
     }
 
     // -------------------- AI progress / clock --------------------
@@ -232,6 +254,16 @@ public class FlagsBlitzEngineBL implements java.io.Serializable {
 
     public boolean isMatchOver() { return matchOver; }
 
+    /** Right answers, or points in PRECISION - whoever has more when time runs out wins. */
+    public int getHumanScore() { return BlitzScoring.score(rule, humanHistory); }
+    public int getAiScore() { return BlitzScoring.score(rule, aiHistory); }
+
+    /** The free guess on the flag the human is on now; null in SPEED. */
+    public GuessResultBL getHumanOpening() { return humanOpening; }
+
+    public void setRule(MatchRule rule) { this.rule = rule == null ? MatchRule.SPEED : rule; }
+    public MatchRule getRule() { return rule; }
+
     public int getHumanCorrectCount() { return humanCorrectCount; }
     public int getAiCorrectCount() { return aiCorrectCount; }
 
@@ -251,8 +283,9 @@ public class FlagsBlitzEngineBL implements java.io.Serializable {
 
     public RoundWinner getMatchWinner() {
         if (!matchOver) return RoundWinner.NONE;
-        if (humanCorrectCount > aiCorrectCount) return RoundWinner.HUMAN;
-        if (humanCorrectCount < aiCorrectCount) return RoundWinner.AI;
+        int human = getHumanScore(), ai = getAiScore();
+        if (human > ai) return RoundWinner.HUMAN;
+        if (human < ai) return RoundWinner.AI;
         return RoundWinner.DRAW;
     }
 

@@ -47,6 +47,12 @@ public class PvpBlitzEngineBL implements java.io.Serializable {
     /** The shared sequence of flags both players race through, fixed for the whole match. */
     private List<CountryBL> queue;
 
+    /** SPEED: most right answers wins. PRECISION: most points wins, see {@link BlitzScoring}. */
+    private MatchRule rule = MatchRule.SPEED;
+    /** PRECISION only: the free opening guess of each target, by its position in the queue. */
+    private List<CountryBL> openings;
+    private GuessResultBL opening1, opening2; // PRECISION only: the free guess on each player's current flag
+
     private long matchStartTimeMillis;
     private boolean matchOver;
 
@@ -98,6 +104,7 @@ public class PvpBlitzEngineBL implements java.io.Serializable {
     public synchronized void startMatch() {
         queue = new ArrayList<>(cc.getFlagGameCountries());
         Collections.shuffle(queue);
+        openings = rule == MatchRule.PRECISION ? BlitzScoring.openingsFor(queue) : null;
 
         matchStartTimeMillis = System.currentTimeMillis();
         matchOver = false;
@@ -124,6 +131,9 @@ public class PvpBlitzEngineBL implements java.io.Serializable {
         progressPercent2 = 0;
         correctCount2 = 0;
         history2.clear();
+
+        openFlag(1);
+        openFlag(2);
     }
 
     // -------------------- Guessing --------------------
@@ -141,6 +151,7 @@ public class PvpBlitzEngineBL implements java.io.Serializable {
 
         CountryBL target = queue.get(slot == 1 ? queueIndex1 : queueIndex2);
         CountryBL guessedCountry = cc.getFlagGameCountryByName(countryName);
+        if (guessedCountry == null) return null; // a typo costs no guess
         GuessResultBL result;
 
         if (slot == 1) {
@@ -220,6 +231,22 @@ public class PvpBlitzEngineBL implements java.io.Serializable {
             progressPercent2 = 0;
             currentFlagStartElapsed2 = getElapsedSeconds();
         }
+        openFlag(slot);
+    }
+
+    /** PRECISION: plays the free opening guess on the flag this player has just reached. */
+    private void openFlag(int slot) {
+        GuessResultBL opening = null;
+        if (openings != null) {
+            int index = slot == 1 ? queueIndex1 : queueIndex2;
+            if (difficulty == DifficultyLevel.EASY) {
+                opening = new GuessResultBL(openings.get(index), queue.get(index), DifficultyLevel.EASY, null);
+                if (slot == 1) revealedFlag1 = opening.getFlagDifferences(); else revealedFlag2 = opening.getFlagDifferences();
+            } else {
+                opening = new GuessResultBL(openings.get(index), queue.get(index), DifficultyLevel.HARD);
+            }
+        }
+        if (slot == 1) opening1 = opening; else opening2 = opening;
     }
 
     // -------------------- Clock --------------------
@@ -308,6 +335,15 @@ public class PvpBlitzEngineBL implements java.io.Serializable {
 
     public boolean isMatchOver() { return matchOver; }
 
+    /** Right answers, or points in PRECISION - whoever has more when time runs out wins. */
+    public int getScore(int slot) { return BlitzScoring.score(rule, getHistory(slot)); }
+
+    /** The free guess on the flag this player is on now; null in SPEED. */
+    public GuessResultBL getOpening(int slot) { return slot == 1 ? opening1 : opening2; }
+
+    public void setRule(MatchRule rule) { this.rule = rule == null ? MatchRule.SPEED : rule; }
+    public MatchRule getRule() { return rule; }
+
     public int getCorrectCount(int slot) { return slot == 1 ? correctCount1 : correctCount2; }
     public int getAttemptsThisFlag(int slot) { return slot == 1 ? attemptsThisFlag1 : attemptsThisFlag2; }
     public int getProgressPercent(int slot) { return slot == 1 ? progressPercent1 : progressPercent2; }
@@ -322,8 +358,9 @@ public class PvpBlitzEngineBL implements java.io.Serializable {
 
     public PvpRoundWinner getMatchWinner() {
         if (!matchOver) return PvpRoundWinner.NONE;
-        if (correctCount1 > correctCount2) return PvpRoundWinner.PLAYER1;
-        if (correctCount2 > correctCount1) return PvpRoundWinner.PLAYER2;
+        int score1 = getScore(1), score2 = getScore(2);
+        if (score1 > score2) return PvpRoundWinner.PLAYER1;
+        if (score2 > score1) return PvpRoundWinner.PLAYER2;
         return PvpRoundWinner.DRAW;
     }
 

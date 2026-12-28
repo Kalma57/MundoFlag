@@ -71,8 +71,6 @@
 
 /* The explanation of the picked option */
 .setup .option-note { min-height: 24px; margin: 0; font-size: 18px; line-height: 24px; color: #555; text-align: center; }
-.setup .rule-muted .option-note { display: none; }
-.setup .rule-blitz-note { text-align: center; }
 
 /* ================= Phones: every setting is one row that opens a list =================
    The row shows the setting, what is picked and its explanation; the list opens over the page,
@@ -94,7 +92,7 @@
 
     .setup .section, .setup .difficulty-block { position: relative; margin: 0 !important; max-width: 440px !important; gap: 0 !important; }
     .setup .section.open, .setup .difficulty-block.open { z-index: 30 !important; }
-    .setup .section-title, .setup .option-note, .setup .rule-blitz-note { display: none !important; }
+    .setup .section-title, .setup .option-note { display: none !important; }
 
     .setup .pick-btn {
         display: grid;
@@ -121,8 +119,6 @@
         transform: rotate(45deg); transition: transform 0.2s;
     }
     .setup .open .pick-arrow { transform: translateY(6px) rotate(225deg); }
-    .setup .pick-btn:disabled { opacity: 0.55; border-color: #bbb; }
-    .setup .pick-btn:disabled .pick-arrow { visibility: hidden; }
 
     /* the list */
     .setup .options-grid, .setup .modes-grid { display: none !important; }
@@ -227,8 +223,8 @@
     html body.setup { gap: 6px !important; }
 }
 
-/* Low laptop screens: tighter spacing, so START is still in sight */
-@media (min-width: 701px) and (max-height: 790px) {
+/* Low laptop screens and upright tablets: tighter spacing, so START is still in sight */
+@media (min-width: 701px) and (max-height: 790px), (min-width: 701px) and (max-width: 900px) {
     .setup:has(.lobby-form) { padding-top: 14px !important; padding-bottom: 14px !important; gap: 4px !important; }
     .setup:has(.lobby-form) h1 { font-size: 42px !important; }
     .setup:has(.lobby-form) .lobby-subtitle { font-size: 19px !important; margin-top: 2px !important; }
@@ -236,4 +232,13 @@
     .setup .lobby-form .section { gap: 5px !important; }
     .setup .lobby-form .section-title { font-size: 22px !important; }
     .setup .option-card label { min-height: 44px !important; padding: 6px 15px !important; }
+}
+
+/* Very low laptop screens (a small laptop with the browser's bars): four rows still fit */
+@media (min-width: 701px) and (max-height: 700px) {
+    .setup .lobby-form { gap: 8px !important; }
+    .setup .lobby-form .section { gap: 2px !important; }
+    .setup .lobby-form .section-title { font-size: 18px !important; line-height: 1.3; }
+    .setup .lobby-form .option-note { min-height: 20px; font-size: 16px; line-height: 20px; }
+    .setup .lobby-form .start-btn { padding: 11px 44px !important; font-size: 21px !important; }
 }

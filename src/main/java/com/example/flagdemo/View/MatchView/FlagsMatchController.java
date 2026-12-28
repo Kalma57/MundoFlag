@@ -48,31 +48,24 @@ public class FlagsMatchController {
         this.countryController = countryController;
     }
 
-    /** Step 1: choose the game mode — "Best of N" or the 1-minute Blitz time-attack. */
+    private static final Set<String> VALID_MATCH_TYPES = Set.of("BEST_3", "BEST_5", "BEST_7", "BLITZ_60", "BLITZ_120");
+
+    /** The one setup page: every choice, including SPEED / PRECISION and a match length of rounds or a Blitz. */
     @GetMapping("")
-    public String modeSelect() {
-        return "FlagsScreens/FlagsMatchModeScreen";
-    }
-
-    /** Step 2 (Best of N path): choose the match format (Best of 3 / 5 / 7). */
-    @GetMapping("/format")
-    public String format() {
-        return "FlagsScreens/FlagsMatchFormatScreen";
-    }
-
-    /** Step 3 (Best of N path): choose flag-reveal difficulty + AI opponent skill, now that the format is picked. */
-    @GetMapping("/lobby")
-    public String lobby(
-            @RequestParam(name = "bestOf", defaultValue = "3") int bestOf,
+    public String setup(
+            @RequestParam(name = "matchType", defaultValue = "BEST_3") String matchType,
             @RequestParam(name = "rule", defaultValue = "SPEED") String rule,
             Model model) {
 
-        bestOf = normalizeBestOf(bestOf);
         model.addAttribute("rule", MatchRule.parse(rule).name());
-        model.addAttribute("bestOf", bestOf);
-        model.addAttribute("pointsToWin", (bestOf + 1) / 2);
-
+        model.addAttribute("matchType", VALID_MATCH_TYPES.contains(matchType) ? matchType : "BEST_3");
         return "FlagsScreens/FlagsMatchLobbyScreen";
+    }
+
+    /** Old addresses of the separate setup steps. */
+    @GetMapping({"/format", "/lobby"})
+    public String oldSetup(@RequestParam(name = "rule", required = false) String rule) {
+        return "redirect:/Flags/match" + (rule == null ? "" : "?rule=" + MatchRule.parse(rule).name());
     }
 
     @GetMapping("/start")
@@ -81,9 +74,19 @@ public class FlagsMatchController {
             @RequestParam(name = "aiLevel", defaultValue = "MEDIUM") AiSkillLevel aiLevel,
             @RequestParam(name = "bestOf", defaultValue = "3") int bestOf,
             @RequestParam(name = "rule", defaultValue = "SPEED") String ruleParam,
+            @RequestParam(name = "matchType", required = false) String matchType,
             Model model,
             HttpSession session) throws SQLException {
 
+        // The setup page sends one length: rounds (played here) or a Blitz (which has its own game page)
+        if (matchType != null && VALID_MATCH_TYPES.contains(matchType)) {
+            int length = Integer.parseInt(matchType.substring(matchType.indexOf('_') + 1));
+            if (matchType.startsWith("BLITZ_")) {
+                return "redirect:/Flags/match/blitz/start?durationSeconds=" + length
+                        + "&aiLevel=" + aiLevel.name() + "&difficulty=" + difficulty.name() + "&rule=" + MatchRule.parse(ruleParam).name();
+            }
+            bestOf = length;
+        }
         bestOf = normalizeBestOf(bestOf);
         int pointsToWin = (bestOf + 1) / 2;
 
