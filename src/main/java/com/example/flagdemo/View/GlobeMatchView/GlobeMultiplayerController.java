@@ -85,6 +85,7 @@ public class GlobeMultiplayerController {
     @PostMapping("/blitz/create")
     public String createBlitz(
             @RequestParam(name = "durationSeconds", defaultValue = "60") int durationSeconds,
+            @RequestParam(name = "rule", defaultValue = "SPEED") String rule,
             Model model,
             HttpSession session) {
 
@@ -92,6 +93,7 @@ public class GlobeMultiplayerController {
 
         String token = UUID.randomUUID().toString();
         GlobePvpMatchRoom room = registry.createBlitzRoom(durationSeconds, token);
+        room.setRule(com.example.flagdemo.BusinessLayer.MatchBL.MatchRule.parse(rule));
         session.setAttribute("pvpGlobeToken_" + room.getRoomCode(), token);
 
         // Redirect to the GET room page so a refresh, Back, or Safari reopening the tab
@@ -173,6 +175,7 @@ public class GlobeMultiplayerController {
         model.addAttribute("mySlot", slot);
         model.addAttribute("allCountries", countryController.getAllCountries());
 
+        model.addAttribute("rule", room.getRule().name());
         if (room.getGameMode() == PvpGameMode.BLITZ) {
             model.addAttribute("durationSeconds", room.getDurationSeconds());
             model.addAttribute("durationMinutes", room.getDurationSeconds() / 60);
@@ -180,7 +183,6 @@ public class GlobeMultiplayerController {
         }
 
         model.addAttribute("bestOf", room.getBestOf());
-        model.addAttribute("rule", room.getRule().name());
         model.addAttribute("pointsToWin", room.getPointsToWin());
         return "GlobeScreens/GlobePvpMatchScreen";
     }
@@ -614,8 +616,11 @@ public class GlobeMultiplayerController {
         data.put("roomStatus", viewModel.getRoom().getStatus().name());
         data.put("roomCode", viewModel.getRoom().getRoomCode());
 
-        data.put("humanScore", engine.getCorrectCount(mySlot));
-        data.put("aiScore", engine.getCorrectCount(opponentSlot));
+        data.put("rule", engine.getRule().name());
+        data.put("humanScore", engine.getScore(mySlot));
+        data.put("aiScore", engine.getScore(opponentSlot));
+        data.put("humanSolvedCount", engine.getCorrectCount(mySlot));
+        data.put("aiSolvedCount", engine.getCorrectCount(opponentSlot));
         data.put("humanAttempts", engine.getAttemptsThisFlag(mySlot));
         data.put("durationSeconds", engine.getDurationSeconds());
         data.put("elapsedSeconds", engine.getElapsedSeconds());
@@ -633,6 +638,23 @@ public class GlobeMultiplayerController {
         ProximityLevel aiProgressLevel = engine.getProgressLevel(opponentSlot);
         data.put("aiProgressLevel", aiProgressLevel != null ? aiProgressLevel.name() : null);
         data.put("aiProgressColorHex", aiProgressLevel != null ? aiProgressLevel.getColorHex() : null);
+
+        // PRECISION: the free opening guess on the country this player is on now (openingNumber tells
+        // the page when it is a new one)
+        GuessResultGlobeBL opening = engine.getOpening(mySlot);
+        if (opening != null && !engine.isMatchOver()) {
+            data.put("openingNumber", engine.getHistory(mySlot).size() + 1);
+            CountryBL country = opening.getGuessedCountry();
+            Map<String, Object> o = new HashMap<>();
+            o.put("guessedName", country.getName());
+            o.put("colorHex", opening.getColorHex());
+            o.put("distance", opening.getDistance());
+            o.put("proximityLevel", opening.getProximityLevel().name());
+            o.put("lat", country.getLatitude());
+            o.put("lon", country.getLongitude());
+            o.put("flagPath", country.getFlagPath());
+            data.put("opening", o);
+        }
 
         boolean matchOver = engine.isMatchOver();
         data.put("matchOver", matchOver);
@@ -672,6 +694,7 @@ public class GlobeMultiplayerController {
                 flagData.put("humanSolved", humanSolved);
                 if (humanSolved) {
                     flagData.put("humanAttempts", myFlag.getAttempts());
+                    flagData.put("humanPoints", com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring.pointsFor(myFlag.getAttempts()));
                     flagData.put("humanTimeSeconds", myFlag.getTimeTakenSeconds());
                 }
 
@@ -679,6 +702,7 @@ public class GlobeMultiplayerController {
                 flagData.put("aiSolved", aiSolved);
                 if (aiSolved) {
                     flagData.put("aiAttempts", oppFlag.getAttempts());
+                    flagData.put("aiPoints", com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring.pointsFor(oppFlag.getAttempts()));
                     flagData.put("aiTimeSeconds", oppFlag.getTimeTakenSeconds());
                 }
 

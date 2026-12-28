@@ -707,14 +707,14 @@
     <link rel="stylesheet" href="/css/mobile.css?v=17">
 </head>
 
-<body th:attr="data-match-id=${matchId}">
+<body th:attr="data-match-id=${matchId},data-rule=${rule}">
 
 <div class="badge-stack">
     <div class="badge" th:classappend="${aiLevel.cssClass}">
         <span th:text="'🤖 AI: ' + ${aiLevel.label}">AI: MEDIUM</span>
     </div>
     <div class="badge blitz">
-        <span th:text="'⏱️ ' + ${durationMinutes} + ' MINUTE' + (${durationMinutes} > 1 ? 'S' : '') + ' BLITZ'">⏱️ 1 MINUTE BLITZ</span>
+        <span th:text="'⏱️ ' + ${durationMinutes} + ' MINUTE' + (${durationMinutes} > 1 ? 'S' : '') + ' BLITZ' + (${rule} == 'PRECISION' ? ' - 🎯 PRECISION' : '')">⏱️ 1 MINUTE BLITZ</span>
     </div>
 </div>
 
@@ -731,7 +731,7 @@
     <div class="blitz-clock" id="blitzClock" th:text="${durationSeconds == 120} ? '02:00' : '01:00'">01:00</div>
     <div class="score-line">
         <span class="score-you" id="humanScoreText">0</span>
-        <span class="score-sep">COUNTRIES - YOU vs AI</span>
+        <span class="score-sep" th:text="(${rule} == 'PRECISION' ? 'POINTS' : 'COUNTRIES') + ' - YOU vs AI'">COUNTRIES - YOU vs AI</span>
         <span class="score-ai" id="aiScoreText">0</span>
     </div>
 </div>
@@ -813,11 +813,13 @@
         <div class="overlay-stats" id="overlayStats">
             <div class="stat-card you">
                 <div class="stat-title">🙋 You</div>
+                <div class="stat-line" th:if="${rule == 'PRECISION'}">⭐ Points: <span id="statHumanPoints">0</span></div>
                 <div class="stat-line">✅ Countries solved: <span id="statHumanSolved">0</span></div>
                 <div class="stat-line">🎯 Total guesses: <span id="statHumanGuesses">0</span></div>
             </div>
             <div class="stat-card ai">
                 <div class="stat-title">🤖 AI</div>
+                <div class="stat-line" th:if="${rule == 'PRECISION'}">⭐ Points: <span id="statAiPoints">0</span></div>
                 <div class="stat-line">✅ Countries solved: <span id="statAiSolved">0</span></div>
                 <div class="stat-line">🎯 Total guesses: <span id="statAiGuesses">0</span></div>
             </div>
@@ -833,7 +835,7 @@
         <div class="overlay-actions">
             <a class="overlay-btn secondary" href="/">HOME</a>
             <a class="overlay-btn secondary" href="/Globe">GLOBE</a>
-            <a class="overlay-btn primary" th:href="@{/Globe/match/blitz/start(aiLevel=${aiLevel}, durationSeconds=${durationSeconds})}">PLAY AGAIN</a>
+            <a class="overlay-btn primary" th:href="@{/Globe/match/blitz/start(aiLevel=${aiLevel}, durationSeconds=${durationSeconds}, rule=${rule})}">PLAY AGAIN</a>
         </div>
     </div>
 </div>
@@ -845,7 +847,9 @@
     <h2 th:text="${durationMinutes} + ' Minute' + (${durationMinutes} > 1 ? 's' : '') + ' Blitz Rules'">1 Minute Blitz Rules</h2>
     <p>You and the AI opponent both race through the exact <strong>same shuffled sequence of countries</strong> - but each at your own pace. There are no rounds: as soon as you guess a country correctly (or skip it), you're straight on to the next one.</p>
     <p>You can't see the opponent's actual guesses - only a live <strong>proximity badge</strong> on whatever country it's currently working on, plus how many countries it has completed so far.</p>
-    <p><strong th:text="${durationSeconds} + ' seconds on the clock.'">60 seconds on the clock.</strong> Whoever has correctly guessed the most countries when time runs out wins the Blitz - a tie is a draw.</p>
+    <p th:if="${rule == 'PRECISION'}"><strong>🎯 PRECISION:</strong> fewer guesses are worth more. A country you get right on your first guess gives <strong>5 points</strong>, and every extra guess takes 1 point off, down to 1. Each country opens with the same free guess for both sides (🎲), which isn't counted.</p>
+    <p th:if="${rule == 'PRECISION'}"><strong th:text="${durationSeconds} + ' seconds on the clock.'">60 seconds on the clock.</strong> Whoever has the most points when time runs out wins the Blitz - a tie is a draw.</p>
+    <p th:unless="${rule == 'PRECISION'}"><strong th:text="${durationSeconds} + ' seconds on the clock.'">60 seconds on the clock.</strong> Whoever has correctly guessed the most countries when time runs out wins the Blitz - a tie is a draw.</p>
     <p>You can press <strong>SKIP COUNTRY</strong> to give up on a country you're stuck on and move straight to the next one - nobody gets credit for a skipped country.</p>
 </div>
 
@@ -853,9 +857,11 @@
 <script src="/js/topojson-client.min.js?v=2"></script>
 
 <script type="module" th:inline="none">
-    import { initGlobe, colorCountry, focusOnCountry, resetGlobeColors, resetCamera } from '/js/globe.js?v=2066';
+    import { initGlobe, colorCountry, focusOnCountry, isCountryColored, resetGlobeColors, resetCamera } from '/js/globe.js?v=2066';
 
     let MATCH_ID = document.body.getAttribute('data-match-id'); // replaced in place by Play Again
+
+    const PRECISION = document.body.getAttribute('data-rule') === 'PRECISION';   // points for few guesses
 
     const guessForm       = document.getElementById('guessForm');
     const countryInput    = document.getElementById('countryInput');
@@ -905,6 +911,8 @@
         // The match started paused on the server (see the controller's /start): the clock starts now
         postForm('/Globe/match/blitz/resume/ajax', 'matchId=' + encodeURIComponent(MATCH_ID)).catch(() => {});
         resetGlobeColors();
+        globeReady = true;
+        showOpening();
     });
 
     const PROXIMITY_LABELS = {
@@ -925,7 +933,8 @@
         return mm + ':' + ss;
     }
 
-    function flashSuccess() {
+    function flashSuccess(points) {
+        successFlash.textContent = PRECISION && points > 0 ? '✅ +' + points + (points === 1 ? ' point' : ' points') : '✅ Correct!';
         successFlash.classList.remove('show');
         void successFlash.offsetWidth; // force reflow so the animation restarts
         successFlash.classList.add('show');
@@ -949,7 +958,7 @@
             <div class="guess-name-block">
                 ${flagImgHTML(guess.flagPath, guess.name)}
                 <div class="guess-dot" style="background:${guess.colorHex || '#ccc'}"></div>
-                <div class="guess-name">${guess.correct ? '✅ ' : '❌ '}${guess.name}</div>
+                <div class="guess-name">${guess.opening ? '🎲 ' : guess.correct ? '✅ ' : '❌ '}${guess.name}${guess.opening ? ' (free)' : ''}</div>
             </div>
             <div class="guess-meta">
                 <span class="guess-distance">${Math.round(guess.distance).toLocaleString()} km</span>
@@ -1026,9 +1035,41 @@
         pauseBtn.disabled = !enabled;
     }
 
+    // The country just finished stays on the page for a moment, then makes room for the next one
+    let boardTimer = null;
+    function clearBoard() {
+        clearTimeout(boardTimer);
+        boardTimer = null;
+        resetGlobeColors();
+        resetProximityBanner();
+        clearGuesses();
+        showOpening();
+    }
+    function clearBoardSoon() {
+        clearTimeout(boardTimer);
+        boardTimer = setTimeout(clearBoard, 900);
+    }
+
+    // PRECISION: every country opens with a free guess, shown once the previous country is cleared
+    let opening = null, openingNumber = 0, openingShown = 0, globeReady = false;
+    function showOpening() {
+        if (!opening || !globeReady || boardTimer !== null) return;
+        if (openingShown !== openingNumber) {
+            openingShown = openingNumber;
+            guessesArray.push(Object.assign({ name: opening.guessedName, opening: true }, opening));
+            renderGuesses();
+            updateProximityBanner(opening.proximityLevel, opening.colorHex, opening.distance, false);
+        }
+        if (!isCountryColored(opening.guessedName)) {
+            colorCountry(opening.guessedName, opening.colorHex);
+            focusOnCountry(opening.lat, opening.lon);
+        }
+    }
+
     function applyState(data) {
         if (!data || data.humanScore === undefined) { window.MundoGameGone(data); return; }
 
+        const earned = data.humanScore - Number(humanScoreText.textContent);
         humanScoreText.textContent = data.humanScore;
         aiScoreText.textContent = data.aiScore;
         humanAttemptsText.textContent = data.humanAttempts;
@@ -1047,7 +1088,10 @@
             aiStatusText.textContent = '🤔 Thinking...';
         }
         aiAttemptsText.textContent = data.aiAttempts;
-        aiCompletedText.textContent = data.aiScore;
+        aiCompletedText.textContent = data.aiSolvedCount;
+
+        // answered before the finished country was cleared off the page: clear it now
+        if (boardTimer !== null && (data.guessedName || data.givenUpName)) clearBoard();
 
         if (data.guessedName) {
             addGuessCard(data.guessedName, data.flagPath, data.colorHex, data.distance, data.proximityLevel, data.correct);
@@ -1064,8 +1108,8 @@
                 }
             }
             if (data.correct) {
-                flashSuccess();
-                setTimeout(function () { resetGlobeColors(); resetProximityBanner(); clearGuesses(); }, 900);
+                flashSuccess(earned);
+                clearBoardSoon();
             }
         }
 
@@ -1074,8 +1118,13 @@
             colorCountry(data.givenUpName, '#25C267');
             focusOnCountry(data.givenUpLat, data.givenUpLon);
             resetProximityBanner();
-            setTimeout(function () { resetGlobeColors(); clearGuesses(); }, 900);
+            clearBoardSoon();
         }
+
+        // (a late reply can still carry the previous country's free guess)
+        if (!data.opening) opening = null;
+        else if (data.openingNumber >= openingNumber) { opening = data.opening; openingNumber = data.openingNumber; }
+        showOpening();
 
         if (data.matchOver && !matchIsOver) {
             matchIsOver = true;
@@ -1092,13 +1141,15 @@
 
             // Whichever side solved the country faster (both solved it) gets a "faster" highlight
             const bothSolved = r.humanSolved && r.aiSolved;
-            const humanFaster = bothSolved && r.humanTimeSeconds <= r.aiTimeSeconds;
-            const aiFaster = bothSolved && r.aiTimeSeconds < r.humanTimeSeconds;
+            // (in PRECISION: whichever earned more points)
+            const humanFaster = bothSolved && (PRECISION ? r.humanPoints > r.aiPoints : r.humanTimeSeconds <= r.aiTimeSeconds);
+            const aiFaster = bothSolved && (PRECISION ? r.aiPoints > r.humanPoints : r.aiTimeSeconds < r.humanTimeSeconds);
+            const pts = n => n + (n === 1 ? ' pt' : ' pts');
 
             let humanCell;
             if (r.humanSolved) {
                 humanCell = '<span class="recap-result you' + (humanFaster ? ' faster' : '') + '">' +
-                    '✅ ' + r.humanTimeSeconds.toFixed(1) + 's (' + r.humanAttempts + ')</span>';
+                    '✅ ' + (PRECISION ? pts(r.humanPoints) : r.humanTimeSeconds.toFixed(1) + 's') + ' (' + r.humanAttempts + ')</span>';
             } else {
                 humanCell = '<span class="recap-result none">---</span>';
             }
@@ -1106,7 +1157,7 @@
             let aiCell;
             if (r.aiSolved) {
                 aiCell = '<span class="recap-result ai' + (aiFaster ? ' faster' : '') + '">' +
-                    '✅ ' + r.aiTimeSeconds.toFixed(1) + 's (' + r.aiAttempts + ')</span>';
+                    '✅ ' + (PRECISION ? pts(r.aiPoints) : r.aiTimeSeconds.toFixed(1) + 's') + ' (' + r.aiAttempts + ')</span>';
             } else {
                 aiCell = '<span class="recap-result none">---</span>';
             }
@@ -1133,11 +1184,15 @@
             matchOverlayPanel.classList.add('draw');
             matchOverlayTitle.textContent = "🤝 It's a Draw!";
         }
-        matchOverlaySub.textContent = 'Final tally: ' + data.humanScore + ' - ' + data.aiScore + ' countries';
+        matchOverlaySub.textContent = 'Final tally: ' + data.humanScore + ' - ' + data.aiScore + (PRECISION ? ' points' : ' countries');
 
-        statHumanSolved.textContent = data.humanScore;
+        statHumanSolved.textContent = data.humanSolvedCount;
         statHumanGuesses.textContent = data.totalHumanGuesses;
-        statAiSolved.textContent = data.aiScore;
+        statAiSolved.textContent = data.aiSolvedCount;
+        if (PRECISION) {
+            document.getElementById('statHumanPoints').textContent = data.humanScore;
+            document.getElementById('statAiPoints').textContent = data.aiScore;
+        }
         statAiGuesses.textContent = data.totalAiGuesses;
 
         renderBlitzRecap(data.flagHistory);
@@ -1320,6 +1375,10 @@
         busy = false;
         matchIsOver = false;
         isPaused = false;
+        clearTimeout(boardTimer);
+        boardTimer = null;
+        opening = null;
+        openingNumber = openingShown = 0;
         clearGuesses();
         matchRecap.innerHTML = '';
         pauseOverlay.classList.remove('active');

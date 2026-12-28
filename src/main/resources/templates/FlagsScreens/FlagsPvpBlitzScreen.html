@@ -312,6 +312,7 @@
         }
 
         .guess-row.correct { border-color: #4CAF50; }
+        .guess-row.opening { opacity: 0.85; border: 2px dashed #b0bec5; }
         .guess-row.skipped { border-color: #ffa726; opacity: 0.85; }
 
         .flag { display: flex; flex-direction: column; align-items: center; }
@@ -561,7 +562,7 @@
     <link rel="stylesheet" href="/css/mobile.css?v=17">
 </head>
 
-<body th:attr="data-room-code=${roomCode},data-player-token=${playerToken}">
+<body th:attr="data-room-code=${roomCode},data-player-token=${playerToken},data-rule=${rule}">
 
 <div class="badge-stack">
     <div class="badge" th:classappend="${difficulty.name() eq 'EASY'} ? 'easy' : 'hard'">
@@ -571,7 +572,7 @@
         <span th:text="'🔑 ROOM: ' + ${roomCode}">ROOM: ABC123</span>
     </div>
     <div class="badge format">
-        <span th:text="'⏱️ ' + ${durationMinutes} + ' MINUTE' + (${durationMinutes} > 1 ? 'S' : '') + ' BLITZ'">⏱️ 1 MINUTE BLITZ</span>
+        <span th:text="'⏱️ ' + ${durationMinutes} + ' MINUTE' + (${durationMinutes} > 1 ? 'S' : '') + ' BLITZ' + (${rule} == 'PRECISION' ? ' - 🎯 PRECISION' : '')">⏱️ 1 MINUTE BLITZ</span>
     </div>
 </div>
 
@@ -588,7 +589,7 @@
     <div class="blitz-clock" id="blitzClock" th:text="${durationSeconds == 120} ? '02:00' : '01:00'">01:00</div>
     <div class="score-line">
         <span class="score-you" id="humanScoreText">0</span>
-        <span class="score-sep">FLAGS - YOU vs OPPONENT</span>
+        <span class="score-sep" th:text="(${rule} == 'PRECISION' ? 'POINTS' : 'FLAGS') + ' - YOU vs OPPONENT'">FLAGS - YOU vs OPPONENT</span>
         <span class="score-ai" id="aiScoreText">0</span>
     </div>
 </div>
@@ -650,11 +651,13 @@
         <div class="overlay-stats" id="overlayStats">
             <div class="stat-card you">
                 <div class="stat-title">🙋 You</div>
+                <div class="stat-line" th:if="${rule == 'PRECISION'}">⭐ Points: <span id="statHumanPoints">0</span></div>
                 <div class="stat-line">✅ Flags solved: <span id="statHumanSolved">0</span></div>
                 <div class="stat-line">🎯 Total guesses: <span id="statHumanGuesses">0</span></div>
             </div>
             <div class="stat-card ai">
                 <div class="stat-title">👤 Opponent</div>
+                <div class="stat-line" th:if="${rule == 'PRECISION'}">⭐ Points: <span id="statAiPoints">0</span></div>
                 <div class="stat-line">✅ Flags solved: <span id="statAiSolved">0</span></div>
                 <div class="stat-line">🎯 Total guesses: <span id="statAiGuesses">0</span></div>
             </div>
@@ -682,7 +685,9 @@
     <h2 th:text="${durationMinutes} + ' Minute' + (${durationMinutes} > 1 ? 's' : '') + ' Blitz Rules'">1 Minute Blitz Rules</h2>
     <p>You and your friend both race through the exact <strong>same shuffled sequence of flags</strong> - but each at your own pace. There are no rounds: as soon as you guess a flag correctly (or give it up), you're straight on to the next one.</p>
     <p>You can't see your opponent's actual guesses - only a live <strong>progress percentage</strong> on whatever flag they're currently working on, plus how many flags they've completed so far.</p>
-    <p><strong th:text="${durationSeconds} + ' seconds on the clock.'">60 seconds on the clock.</strong> Whoever has correctly guessed the most flags when time runs out wins the Blitz - a tie is a draw.</p>
+    <p th:if="${rule == 'PRECISION'}"><strong>🎯 PRECISION:</strong> fewer guesses are worth more. A flag you get right on your first guess gives <strong>5 points</strong>, and every extra guess takes 1 point off, down to 1. Each flag opens with the same free guess for both sides (🎲), which isn't counted.</p>
+    <p th:if="${rule == 'PRECISION'}"><strong th:text="${durationSeconds} + ' seconds on the clock.'">60 seconds on the clock.</strong> Whoever has the most points when time runs out wins the Blitz - a tie is a draw.</p>
+    <p th:unless="${rule == 'PRECISION'}"><strong th:text="${durationSeconds} + ' seconds on the clock.'">60 seconds on the clock.</strong> Whoever has correctly guessed the most flags when time runs out wins the Blitz - a tie is a draw.</p>
     <p>You can press <strong>GIVE UP FLAG</strong> to give up on a flag you're stuck on and move straight to the next one - nobody gets credit for a given-up flag.</p>
     <p>Either of you can hit <strong>PAUSE</strong> to freeze the match for up to 60 seconds - each player gets one pause for the whole match, and it auto-resumes if nobody hits resume first.</p>
 </div>
@@ -690,6 +695,8 @@
 <script th:inline="none">
     const ROOM_CODE    = document.body.getAttribute('data-room-code');
     const PLAYER_TOKEN = document.body.getAttribute('data-player-token');
+
+    const PRECISION = document.body.getAttribute('data-rule') === 'PRECISION';   // points for few guesses
 
     const guessForm       = document.getElementById('guessForm');
     const countryInput    = document.getElementById('countryInput');
@@ -750,18 +757,19 @@
         return seconds.toFixed(1) + 's';
     }
 
-    function flashSuccess() {
+    function flashSuccess(points) {
+        successFlash.textContent = PRECISION && points > 0 ? '✅ +' + points + (points === 1 ? ' point' : ' points') : '✅ Correct!';
         successFlash.classList.remove('show');
         void successFlash.offsetWidth; // force reflow so the animation restarts
         successFlash.classList.add('show');
     }
 
-    function addGuessCard(name, guessedImg, resultImg, correct) {
+    function addGuessCard(name, guessedImg, resultImg, correct, opening) {
         const row = document.createElement('div');
-        row.className = 'guess-row' + (correct ? ' correct' : '');
+        row.className = 'guess-row' + (correct ? ' correct' : '') + (opening ? ' opening' : '');
         row.innerHTML =
             '<div class="flag">' +
-                '<div class="guess-label">' + (correct ? '✅ ' : '❌ ') + name + '</div>' +
+                '<div class="guess-label">' + (opening ? '🎲 ' : correct ? '✅ ' : '❌ ') + name + (opening ? ' (free)' : '') + '</div>' +
                 '<img src="data:image/png;base64,' + guessedImg + '" alt="Guessed Flag">' +
             '</div>' +
             '<div class="flag">' +
@@ -815,9 +823,12 @@
         updatePauseButton(data);
     }
 
+    let openingShown = 0;   // which flag's free guess is already on the page
+
     function applyState(data) {
         if (!data || data.humanScore === undefined) { window.MundoGameGone(data); return; }
 
+        const earned = data.humanScore - Number(humanScoreText.textContent);
         humanScoreText.textContent = data.humanScore;
         aiScoreText.textContent = data.aiScore;
         humanAttemptsText.textContent = data.humanAttempts;
@@ -830,17 +841,23 @@
         aiProgressBar.style.width = data.aiProgressPercent + '%';
         aiStatusText.textContent = aiStatusLabel(data.aiProgressPercent);
         aiAttemptsText.textContent = data.aiAttempts;
-        aiCompletedText.textContent = data.aiScore;
+        aiCompletedText.textContent = data.aiSolvedCount;
 
         handlePauseState(data);
 
         if (data.guessedName) {
             addGuessCard(data.guessedName, data.guessedFlagBase64, data.resultFlagBase64, data.correct);
-            if (data.correct) flashSuccess();
+            if (data.correct) flashSuccess(earned);
         }
 
         if (data.givenUpName) {
             addSkipCard(data.givenUpName, data.givenUpFlagBase64);
+        }
+
+        // PRECISION: every flag opens with a free guess (after the card that finished the previous one)
+        if (data.openingNumber > openingShown) {
+            openingShown = data.openingNumber;
+            addGuessCard(data.openingName, data.openingFlagBase64, data.openingResultBase64, false, true);
         }
 
         if (data.matchOver && !matchIsOver) {
@@ -862,13 +879,15 @@
 
             // Whichever side solved the flag faster (both solved it) gets a "faster" highlight
             const bothSolved = r.humanSolved && r.aiSolved;
-            const humanFaster = bothSolved && r.humanTimeSeconds <= r.aiTimeSeconds;
-            const aiFaster = bothSolved && r.aiTimeSeconds < r.humanTimeSeconds;
+            // (in PRECISION: whichever earned more points)
+            const humanFaster = bothSolved && (PRECISION ? r.humanPoints > r.aiPoints : r.humanTimeSeconds <= r.aiTimeSeconds);
+            const aiFaster = bothSolved && (PRECISION ? r.aiPoints > r.humanPoints : r.aiTimeSeconds < r.humanTimeSeconds);
+            const pts = n => n + (n === 1 ? ' pt' : ' pts');
 
             let humanCell;
             if (r.humanSolved) {
                 humanCell = '<span class="recap-result you' + (humanFaster ? ' faster' : '') + '">' +
-                    '✅ ' + fmtTime(r.humanTimeSeconds) + ' (' + r.humanAttempts + ')</span>';
+                    '✅ ' + (PRECISION ? pts(r.humanPoints) : fmtTime(r.humanTimeSeconds)) + ' (' + r.humanAttempts + ')</span>';
             } else {
                 humanCell = '<span class="recap-result none">---</span>';
             }
@@ -876,7 +895,7 @@
             let aiCell;
             if (r.aiSolved) {
                 aiCell = '<span class="recap-result ai' + (aiFaster ? ' faster' : '') + '">' +
-                    '✅ ' + fmtTime(r.aiTimeSeconds) + ' (' + r.aiAttempts + ')</span>';
+                    '✅ ' + (PRECISION ? pts(r.aiPoints) : fmtTime(r.aiTimeSeconds)) + ' (' + r.aiAttempts + ')</span>';
             } else {
                 aiCell = '<span class="recap-result none">---</span>';
             }
@@ -903,11 +922,15 @@
             matchOverlayPanel.classList.add('draw');
             matchOverlayTitle.textContent = "🤝 It's a Draw!";
         }
-        matchOverlaySub.textContent = 'Final tally: ' + data.humanScore + ' - ' + data.aiScore + ' flags';
+        matchOverlaySub.textContent = 'Final tally: ' + data.humanScore + ' - ' + data.aiScore + (PRECISION ? ' points' : ' flags');
 
-        statHumanSolved.textContent = data.humanScore;
+        statHumanSolved.textContent = data.humanSolvedCount;
         statHumanGuesses.textContent = data.totalHumanGuesses;
-        statAiSolved.textContent = data.aiScore;
+        statAiSolved.textContent = data.aiSolvedCount;
+        if (PRECISION) {
+            document.getElementById('statHumanPoints').textContent = data.humanScore;
+            document.getElementById('statAiPoints').textContent = data.aiScore;
+        }
         statAiGuesses.textContent = data.totalAiGuesses;
 
         renderBlitzRecap(data.flagHistory);

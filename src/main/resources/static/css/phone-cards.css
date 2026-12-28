@@ -1,0 +1,120 @@
+/* Phones only: the home page and every "choose a mode / format" page show all their cards in one screen.
+   The cards keep their look (icon, title, explanation, button, colors), just smaller:
+   up to three cards one under the other, four or more in two columns. Loaded after mobile.css. */
+
+.phone-only { display: none; }
+
+@media (max-width: 700px) {
+    .phone-only { display: inline; }
+    .wide-only { display: none; }
+
+    html body {
+        min-height: 100dvh !important;
+        padding-top: calc(62px + env(safe-area-inset-top, 0px)) !important;
+        padding-left: calc(22px + env(safe-area-inset-left, 0px)) !important;
+        padding-right: calc(22px + env(safe-area-inset-right, 0px)) !important;
+        padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+        gap: 6px !important;
+    }
+
+    /* Home page: the title, then the two daily games side by side, then the games.
+       The title needs the whole width, so the music button goes to the bottom corner here. */
+    html body:has(> .daily-badges) {
+        padding-top: calc(18px + env(safe-area-inset-top, 0px)) !important;
+        padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    .hub-header { order: -2; }
+    .daily-badges {
+        order: -1;
+        flex-direction: row !important;
+        gap: 14px !important;
+        width: 100%;
+        max-width: 440px;
+        margin: 8px auto 6px !important;
+    }
+    .daily-badges .daily-quiz-badge { flex: 1 1 0; width: auto !important; min-width: 0; padding: 7px 4px !important; white-space: nowrap; }
+
+    /* the music button sits in the free top corner, so it takes no row of its own */
+    #bg-music-toggle {
+        position: absolute !important;
+        z-index: 6 !important;
+        top: calc(16px + env(safe-area-inset-top, 0px)) !important;
+        right: calc(16px + env(safe-area-inset-right, 0px)) !important;
+        bottom: auto !important;
+        left: auto !important;
+        margin: 0 !important;
+    }
+
+    body:has(> .daily-badges) #bg-music-toggle {
+        top: auto !important;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    .lobby-header, .hub-header { margin-bottom: 2px !important; }
+    .lobby-header h1 { font-size: clamp(27px, 8vw, 34px) !important; }
+    .lobby-subtitle, .hub-subtitle { font-size: 16px !important; line-height: 1.25 !important; margin-top: 2px !important; letter-spacing: 0 !important; }
+
+    /* --rows: how many rows of cards the page has; --head: everything that isn't cards */
+    .modes-grid, .games-grid {
+        --rows: 3;
+        --head: 176px;
+        --cell: min(186px, calc(((100dvh - var(--head)) / var(--rows) - 14px) * 0.93));
+        gap: 14px !important;
+        margin-top: 4px !important;
+        max-width: 440px !important;
+    }
+    .modes-grid:has(> :nth-child(4)), .games-grid { --rows: 2; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .modes-grid:has(> :nth-child(5)) { --rows: 3; }
+    .modes-grid > :nth-child(5):last-child { grid-column: 1 / -1; }      /* fifth card: the full last row */
+    .games-grid { --head: 222px; }
+
+    .mode-card, .game-card {
+        min-height: var(--cell) !important;
+        padding: 8px 10px 10px !important;
+        gap: 5px !important;
+        justify-content: center !important;
+        border-radius: 18px !important;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1) !important;
+        box-sizing: border-box;
+    }
+    .game-card.coming-soon { box-shadow: none !important; }
+    .mode-icon { font-size: 26px !important; line-height: 1.15 !important; }
+    .game-icon { width: 52px !important; height: 52px !important; font-size: 28px !important; }
+    .mode-title, .game-title { font-size: 17px !important; line-height: 1.2 !important; letter-spacing: 0.3px !important; }
+    .game-title { font-size: 20px !important; }
+    .modes-grid:has(> :nth-child(4)) .mode-title { font-size: clamp(13px, 4vw, 16px) !important; letter-spacing: 0 !important; }   /* two columns: one line */
+    .mode-desc, .game-desc { font-size: 14px !important; line-height: 1.25 !important; min-height: 0 !important; margin: 0 !important; }
+    .mode-cta, .game-cta { margin-top: 3px !important; padding: 5px 20px !important; font-size: 15px !important; }
+
+    .mode-cta, .game-cta { white-space: nowrap; }
+    .modes-grid:has(> :nth-child(4)) .mode-cta { padding-left: 14px !important; padding-right: 14px !important; letter-spacing: 0.3px !important; }
+
+    /* "How EASY works" under a card */
+    .mode-slot { gap: 6px !important; }
+    .mode-howto { padding: 5px 6px !important; min-height: 32px !important; font-size: 13px !important; margin: 0 !important; }
+    .mode-howto-spacer { display: none !important; }
+    .modes-grid:has(.mode-howto:not(.mode-howto-spacer)) { --head: 226px; }
+
+    .site-footer { margin-top: 6px !important; }
+}
+
+/* Phones with the browser's bars showing (about 640-700px left): tighter cards */
+@media (max-width: 700px) and (max-height: 700px) {
+    .game-card { padding: 7px 10px 9px !important; gap: 4px !important; }
+    .game-icon { width: 46px !important; height: 46px !important; font-size: 25px !important; }
+    .mode-card { padding: 6px 10px 8px !important; gap: 3px !important; }
+    .mode-icon { font-size: 22px !important; line-height: 1.1 !important; }
+    .mode-cta { margin-top: 2px !important; padding: 4px 20px !important; font-size: 14px !important; }
+}
+
+/* Short phones: tap the card itself, the button inside it gives up its place */
+@media (max-width: 700px) and (max-height: 619px) {
+    .mode-cta, .game-cta { display: none !important; }
+    .mode-desc, .game-desc { font-size: 13px !important; }
+    .mode-card { padding: 4px 8px 5px !important; gap: 2px !important; }
+    .mode-title { font-size: 16px !important; }
+    .mode-icon { font-size: 20px !important; }
+    .game-icon { width: 38px !important; height: 38px !important; font-size: 21px !important; }
+    .game-card { padding: 6px 8px !important; gap: 3px !important; }
+    .modes-grid, .games-grid { gap: 8px !important; }
+}

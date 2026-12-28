@@ -5,6 +5,8 @@ import com.example.flagdemo.BusinessLayer.GlobeBL.GuessResultGlobeBL;
 import com.example.flagdemo.BusinessLayer.GlobeBL.ProximityLevel;
 import com.example.flagdemo.BusinessLayer.MatchBL.AiSkillLevel;
 import com.example.flagdemo.BusinessLayer.MatchBL.BlitzFlagResult;
+import com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring;
+import com.example.flagdemo.BusinessLayer.MatchBL.MatchRule;
 import com.example.flagdemo.BusinessLayer.MatchBL.RoundWinner;
 import com.example.flagdemo.DataAccessLayer.CountryController;
 
@@ -37,6 +39,11 @@ public class GlobeBlitzEngineBL implements java.io.Serializable {
 
     /** The shared sequence of countries both sides race through, fixed for the whole match. */
     private List<CountryBL> queue;
+
+    /** SPEED: most right answers wins. PRECISION: most points wins, see {@link BlitzScoring}. */
+    private MatchRule rule = MatchRule.SPEED;
+    /** PRECISION only: the free opening guess of each target, by its position in the queue. */
+    private List<CountryBL> openings;
 
     private long matchStartTimeMillis;
     private boolean matchOver;
@@ -77,6 +84,7 @@ public class GlobeBlitzEngineBL implements java.io.Serializable {
             queue.add(c);
         }
         Collections.shuffle(queue);
+        openings = rule == MatchRule.PRECISION ? BlitzScoring.openingsFor(queue) : null;
 
         matchStartTimeMillis = System.currentTimeMillis();
         matchOver = false;
@@ -103,9 +111,10 @@ public class GlobeBlitzEngineBL implements java.io.Serializable {
         refreshAiProgress();
         if (matchOver) return null;
 
-        humanAttemptsThisFlag++;
         CountryBL target = queue.get(humanQueueIndex);
         CountryBL guessedCountry = cc.getCountryByName(countryName);
+        if (guessedCountry == null) return null; // a typo costs no guess
+        humanAttemptsThisFlag++;
         GuessResultGlobeBL result = new GuessResultGlobeBL(guessedCountry, target);
 
         if (result.isCorrect()) {
@@ -198,6 +207,18 @@ public class GlobeBlitzEngineBL implements java.io.Serializable {
 
     public boolean isMatchOver() { return matchOver; }
 
+    /** Right answers, or points in PRECISION - whoever has more when time runs out wins. */
+    public int getHumanScore() { return BlitzScoring.score(rule, humanHistory); }
+    public int getAiScore() { return BlitzScoring.score(rule, aiHistory); }
+
+    /** The free guess on the country the human is on now; null in SPEED. */
+    public GuessResultGlobeBL getHumanOpening() {
+        return openings == null ? null : new GuessResultGlobeBL(openings.get(humanQueueIndex), queue.get(humanQueueIndex));
+    }
+
+    public void setRule(MatchRule rule) { this.rule = rule == null ? MatchRule.SPEED : rule; }
+    public MatchRule getRule() { return rule; }
+
     public int getHumanCorrectCount() { return humanCorrectCount; }
     public int getAiCorrectCount() { return aiCorrectCount; }
 
@@ -217,8 +238,9 @@ public class GlobeBlitzEngineBL implements java.io.Serializable {
 
     public RoundWinner getMatchWinner() {
         if (!matchOver) return RoundWinner.NONE;
-        if (humanCorrectCount > aiCorrectCount) return RoundWinner.HUMAN;
-        if (humanCorrectCount < aiCorrectCount) return RoundWinner.AI;
+        int human = getHumanScore(), ai = getAiScore();
+        if (human > ai) return RoundWinner.HUMAN;
+        if (human < ai) return RoundWinner.AI;
         return RoundWinner.DRAW;
     }
 

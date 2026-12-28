@@ -5,6 +5,7 @@ import com.example.flagdemo.BusinessLayer.FlagsBL.DifficultyLevel;
 import com.example.flagdemo.BusinessLayer.FlagsBL.GuessResultBL;
 import com.example.flagdemo.BusinessLayer.MatchBL.AiSkillLevel;
 import com.example.flagdemo.BusinessLayer.MatchBL.BlitzFlagResult;
+import com.example.flagdemo.BusinessLayer.MatchBL.MatchRule;
 import com.example.flagdemo.BusinessLayer.MatchBL.FlagsBlitzEngineBL;
 import com.example.flagdemo.DataAccessLayer.CountryController;
 import com.example.flagdemo.ViewModel.MatchVM.FlagsBlitzViewModel;
@@ -45,17 +46,10 @@ public class FlagsBlitzController {
         this.countryController = countryController;
     }
 
-    /** Step 2 of 2 (mode/duration already chosen): pick flag-reveal difficulty + AI opponent skill. */
+    /** Old address of the separate Blitz setup page; a Blitz is now a length on the one setup page. */
     @GetMapping("/lobby")
-    public String lobby(
-            @RequestParam(name = "durationSeconds", defaultValue = "60") int durationSeconds,
-            Model model) {
-
-        durationSeconds = normalizeDuration(durationSeconds);
-        model.addAttribute("durationSeconds", durationSeconds);
-        model.addAttribute("durationMinutes", durationSeconds / 60);
-
-        return "FlagsScreens/FlagsBlitzLobbyScreen";
+    public String lobby(@RequestParam(name = "durationSeconds", defaultValue = "60") int durationSeconds) {
+        return "redirect:/Flags/match?matchType=BLITZ_" + normalizeDuration(durationSeconds);
     }
 
     @GetMapping("/start")
@@ -63,6 +57,7 @@ public class FlagsBlitzController {
             @RequestParam(name = "difficulty", defaultValue = "HARD") DifficultyLevel difficulty,
             @RequestParam(name = "aiLevel", defaultValue = "MEDIUM") AiSkillLevel aiLevel,
             @RequestParam(name = "durationSeconds", defaultValue = "60") int durationSeconds,
+            @RequestParam(name = "rule", defaultValue = "SPEED") String rule,
             Model model,
             HttpSession session) {
 
@@ -71,12 +66,14 @@ public class FlagsBlitzController {
         String matchId = UUID.randomUUID().toString();
 
         FlagsBlitzViewModel viewModel = new FlagsBlitzViewModel(countryController, difficulty, aiLevel, durationSeconds);
+        viewModel.getEngine().setRule(MatchRule.parse(rule));
         viewModel.startMatch();
 
         session.setAttribute("blitzVM_" + matchId, viewModel);
 
         model.addAttribute("matchId", matchId);
         model.addAttribute("viewModel", viewModel);
+        model.addAttribute("rule", MatchRule.parse(rule).name());
         model.addAttribute("difficulty", difficulty);
         model.addAttribute("aiLevel", aiLevel);
         model.addAttribute("durationSeconds", durationSeconds);
@@ -165,8 +162,11 @@ public class FlagsBlitzController {
         FlagsBlitzEngineBL engine = viewModel.getEngine();
         Map<String, Object> data = new HashMap<>();
 
-        data.put("humanScore", engine.getHumanCorrectCount());
-        data.put("aiScore", engine.getAiCorrectCount());
+        data.put("rule", engine.getRule().name());
+        data.put("humanScore", engine.getHumanScore());
+        data.put("aiScore", engine.getAiScore());
+        data.put("humanSolvedCount", engine.getHumanCorrectCount());
+        data.put("aiSolvedCount", engine.getAiCorrectCount());
         data.put("humanAttempts", engine.getHumanAttemptsThisFlag());
         data.put("durationSeconds", engine.getDurationSeconds());
         data.put("elapsedSeconds", engine.getElapsedSeconds());
@@ -177,6 +177,16 @@ public class FlagsBlitzController {
         double aiElapsedOnCurrent = engine.getAiElapsedOnCurrentFlag();
         data.put("aiAttempts", engine.getAiPlan().getAttemptsSoFar(aiElapsedOnCurrent));
         data.put("aiProgressPercent", engine.getAiPlan().getProgressPercent(aiElapsedOnCurrent));
+
+        // PRECISION: the free opening guess on the flag this player is on now (openingNumber tells
+        // the page when it is a new one)
+        GuessResultBL opening = engine.getHumanOpening();
+        if (opening != null && !engine.isMatchOver()) {
+            data.put("openingNumber", engine.getHumanHistory().size() + 1);
+            data.put("openingName", opening.getGuessedCountry().getName());
+            data.put("openingFlagBase64", opening.getGuessedFlagBase64());
+            data.put("openingResultBase64", opening.getFlagDifferencesBase64());
+        }
 
         boolean matchOver = engine.isMatchOver();
         data.put("matchOver", matchOver);
@@ -216,6 +226,7 @@ public class FlagsBlitzController {
                 flagData.put("humanSolved", humanSolved);
                 if (humanSolved) {
                     flagData.put("humanAttempts", humanFlag.getAttempts());
+                    flagData.put("humanPoints", com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring.pointsFor(humanFlag.getAttempts()));
                     flagData.put("humanTimeSeconds", humanFlag.getTimeTakenSeconds());
                 }
 
@@ -223,6 +234,7 @@ public class FlagsBlitzController {
                 flagData.put("aiSolved", aiSolved);
                 if (aiSolved) {
                     flagData.put("aiAttempts", aiFlag.getAttempts());
+                    flagData.put("aiPoints", com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring.pointsFor(aiFlag.getAttempts()));
                     flagData.put("aiTimeSeconds", aiFlag.getTimeTakenSeconds());
                 }
 
