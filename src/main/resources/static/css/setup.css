@@ -83,14 +83,16 @@
     html body.setup {
         min-height: 100dvh !important;
         padding-top: calc(62px + env(safe-area-inset-top, 0px)) !important;
-        padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;   /* START */
-        gap: 8px !important;
+        padding-left: calc(22px + env(safe-area-inset-left, 0px)) !important;
+        padding-right: calc(22px + env(safe-area-inset-right, 0px)) !important;
+        padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;   /* START */
+        gap: 12px !important;
     }
     .setup .lobby-header h1 { font-size: clamp(27px, 8vw, 34px) !important; }
     .setup .lobby-subtitle { font-size: 16px !important; line-height: 1.25 !important; margin-top: 2px !important; }
-    .setup .lobby-form { gap: 10px !important; margin-top: 6px !important; }
+    .setup .lobby-form { gap: 14px !important; margin-top: 8px !important; }
 
-    .setup .section, .setup .difficulty-block { position: relative; margin: 0 !important; max-width: 480px !important; gap: 0 !important; }
+    .setup .section, .setup .difficulty-block { position: relative; margin: 0 !important; max-width: 440px !important; gap: 0 !important; }
     .setup .section.open, .setup .difficulty-block.open { z-index: 30 !important; }
     .setup .section-title, .setup .option-note, .setup .rule-blitz-note { display: none !important; }
 
@@ -100,7 +102,7 @@
         align-items: center;
         gap: 1px 10px;
         width: 100%;
-        padding: 9px 16px;
+        padding: 6px 15px 7px;
         text-align: left;
         color: #2c2c2c;
         background: rgba(255, 255, 255, 0.92);
@@ -109,9 +111,9 @@
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
         cursor: pointer;
     }
-    .setup .pick-name { font-size: 14px; font-weight: 700; color: #666; }
-    .setup .pick-value { grid-column: 1; font-size: 19px; font-weight: 800; }
-    .setup .pick-desc { grid-column: 1; font-size: 14px; line-height: 1.25; color: #666; }
+    .setup .pick-name { font-size: 13px; font-weight: 700; color: #666; }
+    .setup .pick-value { grid-column: 1; font-size: 17.5px; line-height: 1.25; font-weight: 800; }
+    .setup .pick-desc { grid-column: 1; font-size: 13.5px; line-height: 1.25; color: #666; }
     .setup .pick-arrow {
         grid-column: 2; grid-row: 1 / span 3;
         width: 12px; height: 12px; margin: -6px 4px 0 0;
@@ -176,12 +178,12 @@
         left: 50% !important;
         bottom: calc(14px + env(safe-area-inset-bottom, 0px));
         transform: translateX(-50%) !important;
-        width: calc(100% - 32px) !important;
-        max-width: 480px !important;
-        min-height: 54px;
+        width: calc(100% - 44px) !important;
+        max-width: 440px !important;
+        min-height: 50px;
         margin: 0 !important;
         padding: 12px 10px !important;
-        font-size: 22px !important;
+        font-size: 20px !important;
     }
     .setup #bg-music-toggle {
         position: absolute !important;
@@ -206,7 +208,7 @@
         display: grid !important;
         grid-template-columns: minmax(0, 1fr) auto;
         gap: 6px 8px !important;
-        max-width: 480px !important;
+        max-width: 440px !important;
         padding: 8px 12px 12px;
         background: rgba(255, 255, 255, 0.55);
         border-radius: 18px;
@@ -214,8 +216,8 @@
     }
     .setup .join-col .panel-title, .setup .join-error { grid-column: 1 / -1; justify-content: center; }
     .setup .join-error { max-width: none !important; padding: 6px 10px !important; font-size: 15px !important; box-sizing: border-box; }
-    .setup .room-code-input { max-width: none !important; height: 48px; padding: 4px 8px !important; font-size: 21px !important; letter-spacing: 4px !important; box-sizing: border-box; }
-    .setup .join-btn { width: auto !important; min-height: 48px; padding: 4px 18px !important; font-size: 16px !important; letter-spacing: 0.3px !important; }
+    .setup .room-code-input { max-width: none !important; height: 44px; padding: 4px 8px !important; font-size: 21px !important; letter-spacing: 4px !important; box-sizing: border-box; }
+    .setup .join-btn { width: auto !important; min-height: 44px; padding: 4px 16px !important; font-size: 16px !important; letter-spacing: 0.3px !important; }
 }
 
 /* Very short phones: the explanations show in the list only */
