@@ -203,6 +203,31 @@
 
     function attachAll() { document.querySelectorAll('input[list]').forEach(attach); }
 
+    // ------------------------------------------------------------------ keyboard open during a match
+
+    // While the phone's keyboard covers part of the screen, <html> gets .mf-typing (and .mf-tight when very
+    // little is left), and the match screens keep only what's needed to guess: see mobile.css.
+    function watchKeyboard() {
+        const input = document.querySelector('.match-columns #countryInput'), vv = window.visualViewport;
+        if (!input || !vv) return;
+        const root = document.documentElement;
+        let width = 0, full = 0;
+        const update = () => {
+            if (window.innerWidth !== width) { width = window.innerWidth; full = 0; }     // turned sideways
+            full = Math.max(full, window.innerHeight, vv.height);
+            const typing = document.activeElement === input && full - vv.height > 120 && vv.scale < 1.05;
+            const started = typing && !root.classList.contains('mf-typing');
+            root.style.setProperty('--mf-visible', Math.round(vv.height) + 'px');
+            root.classList.toggle('mf-typing', typing);
+            root.classList.toggle('mf-tight', typing && vv.height < 400);
+            if (started) window.scrollTo(0, 0);
+        };
+        update();
+        vv.addEventListener('resize', update);
+        input.addEventListener('focus', update);
+        input.addEventListener('blur', () => setTimeout(update, 150));    // not for the moment between two guesses
+    }
+
     // ------------------------------------------------------------------ native app (Capacitor)
 
     function setUpNativeApp() {
@@ -300,6 +325,7 @@
         keepGlobeFilesOnDevice();
         countVisit();
         attachAll();
+        watchKeyboard();
         // pages that build their guess box later (e.g. after a round starts) are picked up too
         new MutationObserver(attachAll).observe(document.body, { childList: true, subtree: true });
         setUpNativeApp();

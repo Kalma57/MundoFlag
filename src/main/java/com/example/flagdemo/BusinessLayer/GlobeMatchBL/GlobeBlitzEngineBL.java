@@ -40,7 +40,7 @@ public class GlobeBlitzEngineBL implements java.io.Serializable {
     /** The shared sequence of countries both sides race through, fixed for the whole match. */
     private List<CountryBL> queue;
 
-    /** SPEED: most right answers wins. PRECISION: most points wins, see {@link BlitzScoring}. */
+    /** SPEED: most right answers wins. PRECISION: the same, and a tie goes to fewer guesses. */
     private MatchRule rule = MatchRule.SPEED;
     /** PRECISION only: the free opening guess of each target, by its position in the queue. */
     private List<CountryBL> openings;
@@ -151,11 +151,6 @@ public class GlobeBlitzEngineBL implements java.io.Serializable {
         if (matchOver) return;
 
         double elapsed = getElapsedSeconds();
-        if (elapsed >= durationSeconds) {
-            matchOver = true;
-            return;
-        }
-
         while (true) {
             double aiFlagSolveTime = aiCurrentFlagStartElapsed + aiPlan.getSolveTimeSeconds();
             if (aiFlagSolveTime > elapsed || aiFlagSolveTime >= durationSeconds) break;
@@ -170,6 +165,8 @@ public class GlobeBlitzEngineBL implements java.io.Serializable {
             if (aiQueueIndex >= queue.size()) aiQueueIndex = 0; // wrap-around safety net
             aiPlan = GlobeAiOpponentPlanFactory.createPlan(aiLevel, cc, queue.get(aiQueueIndex));
         }
+        // Only now: what the AI finished while nobody was asking (a locked phone) still counts
+        if (elapsed >= durationSeconds) matchOver = true;
     }
 
     // -------------------- Pause / Resume --------------------
@@ -207,9 +204,9 @@ public class GlobeBlitzEngineBL implements java.io.Serializable {
 
     public boolean isMatchOver() { return matchOver; }
 
-    /** Right answers, or points in PRECISION - whoever has more when time runs out wins. */
-    public int getHumanScore() { return BlitzScoring.score(rule, humanHistory); }
-    public int getAiScore() { return BlitzScoring.score(rule, aiHistory); }
+    /** Countries guessed right - whoever has more when time runs out wins. */
+    public int getHumanScore() { return humanCorrectCount; }
+    public int getAiScore() { return aiCorrectCount; }
 
     /** The free guess on the country the human is on now; null in SPEED. */
     public GuessResultGlobeBL getHumanOpening() {
@@ -238,9 +235,10 @@ public class GlobeBlitzEngineBL implements java.io.Serializable {
 
     public RoundWinner getMatchWinner() {
         if (!matchOver) return RoundWinner.NONE;
-        int human = getHumanScore(), ai = getAiScore();
-        if (human > ai) return RoundWinner.HUMAN;
-        if (human < ai) return RoundWinner.AI;
+        int lead = Integer.compare(humanCorrectCount, aiCorrectCount);
+        if (lead == 0 && rule == MatchRule.PRECISION) lead = BlitzScoring.fewerGuesses(humanHistory, aiHistory);
+        if (lead > 0) return RoundWinner.HUMAN;
+        if (lead < 0) return RoundWinner.AI;
         return RoundWinner.DRAW;
     }
 

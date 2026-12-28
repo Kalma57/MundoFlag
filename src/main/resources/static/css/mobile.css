@@ -908,3 +908,126 @@
 /* Result windows: link buttons look like the other buttons; the music button steps aside for the answer bar */
 .overlay-btn { text-decoration: none !important; }
 body:has(.map-peek.active) #bg-music-toggle { display: none !important; }
+
+/* ================= Match screens (Flags and Globe: rounds and Blitz, vs computer and vs friend) ================= */
+@media (min-width: 701px) {
+    .badge-stack { align-items: flex-start; }        /* a short badge isn't stretched over the title by a long one */
+}
+
+/* Computer: the opponent is always beside the globe, and the whole globe is on the screen */
+@media (min-width: 1181px) {
+    .match-columns:has(#guessForm):has(#globeContainer) { flex-wrap: nowrap !important; gap: 24px !important; }
+    .match-columns:has(#guessForm):has(#globeContainer) > .your-column { flex: 1 1 0 !important; min-width: 0 !important; }
+    .match-columns:has(#guessForm):has(#globeContainer) > .opponent-column {
+        flex: 0 0 clamp(250px, 20vw, 380px) !important;
+        min-width: 0 !important;
+        max-width: none !important;
+    }
+    .match-columns:has(#guessForm) #globeContainer { height: clamp(380px, calc(100vh - 305px), 640px) !important; }
+}
+@media (min-width: 1181px) and (max-width: 1600px) {
+    .match-columns:has(#guessForm):has(#globeContainer) .opponent-panel { padding: 18px 14px !important; gap: 10px !important; }
+    .match-columns:has(#guessForm):has(#globeContainer) .opponent-panel > * { font-size: 17px !important; text-align: center; }
+    .match-columns:has(#guessForm):has(#globeContainer) .opponent-badge { padding: 8px 16px !important; }
+    .match-columns:has(#guessForm):has(#globeContainer) .opponent-level-text { font-size: 17px !important; }
+    .match-columns:has(#guessForm):has(#globeContainer) input[type="text"] { width: 28ch !important; }
+}
+
+@media (max-width: 700px) {
+    /* Everything needed to play is on the first screen: clock and score, the opponent in a small box,
+       the guess box, and right under it the newest flags (or the globe) */
+    body:has(.match-columns #guessForm) { padding-top: calc(8px + env(safe-area-inset-top, 0px)) !important; }
+    body:has(.match-columns #guessForm) .badge-stack, body:has(.match-columns #guessForm) .top-right-actions { gap: 4px !important; margin: 0 auto 5px !important; }
+    body:has(.match-columns #guessForm) .badge-stack > .badge { font-size: 11px !important; padding: 2px 9px !important; min-height: 25px; border-width: 1px; }
+    body:has(.match-columns #guessForm) .top-right-actions > * { font-size: 12px !important; padding: 3px 14px !important; min-height: 34px; }
+    body:has(.match-columns #guessForm) h1 { font-size: 20px !important; margin: 5px 0 5px !important; line-height: 1.1 !important; }
+    body:has(.match-columns #guessForm) .scoreboard {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        justify-content: center !important;
+        gap: 2px 14px !important;
+        margin: 0 0 6px !important;
+    }
+    body:has(.match-columns #guessForm) .round-indicator { font-size: 13px !important; margin: 0 !important; }
+    body:has(.match-columns #guessForm) .blitz-clock, body:has(.match-columns #guessForm) .match-clock { font-size: 22px !important; padding: 2px 12px !important; margin: 0 !important; }
+    body:has(.match-columns #guessForm) .score-line { gap: 8px !important; margin: 0 !important; }
+    body:has(.match-columns #guessForm) .score-you, body:has(.match-columns #guessForm) .score-ai { font-size: 25px !important; line-height: 1.1; }
+    body:has(.match-columns #guessForm) .score-sep { font-size: 11px !important; max-width: 96px; line-height: 1.15; text-align: center; }
+
+    .match-columns:has(#guessForm) { gap: 6px !important; }
+    .match-columns:has(#guessForm) > .column > .column-title { display: none !important; }
+    .match-columns:has(#guessForm) .opponent-panel { padding: 5px 10px !important; gap: 1px 10px !important; }
+    .match-columns:has(#guessForm) .opponent-panel::before { content: "Opponent"; font-size: 12px; font-weight: 800; color: #888; }
+    .match-columns:has(#guessForm) .opponent-panel > * { font-size: 12px !important; }
+    .match-columns:has(#guessForm) .opponent-panel .opponent-percent { font-size: 16px !important; }
+    .match-columns:has(#guessForm) .opponent-panel .opponent-percent-label { display: none !important; }
+    .match-columns:has(#guessForm) .opponent-panel .progress-track { flex: 1 1 60px !important; }
+    .match-columns:has(#guessForm) .opponent-panel .opponent-badge { padding: 1px 8px !important; gap: 6px !important; }
+    .match-columns:has(#guessForm) .opponent-panel .opponent-level-text { font-size: 12px !important; }
+    .match-columns:has(#guessForm) .opponent-panel :is(.opponent-dot, .opponent-progress-dot) { width: 13px !important; height: 13px !important; }
+
+    /* Guess box and button on one line, under them the attempts and the skip / give up button */
+    .match-columns:has(#guessForm) .guess-form { flex-wrap: nowrap !important; gap: 8px !important; padding: 5px 0 !important; margin: 0 !important; }
+    body:not(:has(#globeContainer)):not(:has(#stage1)) .match-columns:has(#guessForm) .guess-form { padding: 5px 0 !important; margin: 0 !important; }
+    .match-columns:has(#guessForm) .guess-form input[type="text"] { flex: 1 1 auto !important; width: auto !important; padding: 10px 8px !important; font-size: 17px !important; }
+    .match-columns:has(#guessForm) .guess-form button { flex: none !important; padding: 0 16px !important; min-height: 44px; font-size: 16px !important; }
+    .match-columns:has(#guessForm) .attempts-text { font-size: 13px !important; margin: 0 !important; }
+    .match-columns:has(#guessForm) :is(.giveup-btn, .hint-btn) { font-size: 12px !important; padding: 4px 12px !important; min-height: 34px; margin: 0 !important; }
+    .match-columns:has(#guessForm) .controls-row { gap: 4px 12px !important; }
+    .match-columns:has(#guessForm) .proximity-banner { padding: 5px 10px !important; margin: 0 !important; font-size: 14px !important; }
+    .match-columns:has(#guessForm):has(#globeContainer) > .your-column { gap: 6px !important; }
+    .match-columns:has(#guessForm) #globeContainer { height: clamp(250px, calc(100dvh - 330px), 92vw) !important; }
+
+    .match-columns:has(#guessForm):not(:has(#globeContainer)) { flex-flow: row wrap !important; justify-content: space-between !important; }
+    .match-columns:has(#guessForm):not(:has(#globeContainer)) > .your-column > * { flex: 0 0 100% !important; }
+    .match-columns:has(#guessForm):not(:has(#globeContainer)) > .your-column > :is(.attempts-text, .giveup-btn) { flex: 0 1 auto !important; order: 1; }
+    .match-columns:has(#guessForm):not(:has(#globeContainer)) > .your-column > .precision-banner { order: 2; }
+    .match-columns:has(#guessForm):not(:has(#globeContainer)) > .your-column > .guesses { order: 4; margin-top: 2px !important; gap: 8px !important; }
+    .match-columns:has(#guessForm):not(:has(#globeContainer)) > .opponent-column { order: 3; }
+
+    .success-flash { top: 228px !important; font-size: 23px !important; padding: 11px 26px !important; white-space: nowrap; }
+
+    /* Keyboard open (.mf-typing, set by /js/mobile.js): only the clock, the score, Pause, the guess box
+       and the flags or globe are left, so all of them fit above the keyboard */
+    .mf-typing body:has(.match-columns #guessForm) { padding-top: calc(5px + env(safe-area-inset-top, 0px)) !important; }
+    .mf-typing body:has(.match-columns #guessForm) :is(.badge-stack, h1, .rules-btn, .round-indicator) { display: none !important; }
+    .mf-typing body:has(.match-columns #guessForm) .top-right-actions { position: absolute !important; top: calc(5px + env(safe-area-inset-top, 0px)); right: 16px; margin: 0 !important; }
+    .mf-typing body:has(.match-columns #guessForm) .scoreboard { width: 100%; min-height: 34px; justify-content: flex-start !important; padding-right: 110px; margin-bottom: 2px !important; }
+    .mf-typing body:has(.match-columns #guessForm) .scoreboard { flex-wrap: nowrap !important; }
+    .mf-typing body:has(.match-columns #guessForm) .score-sep { font-size: 10px !important; max-width: 74px; }
+    .mf-typing body:has(.match-columns #guessForm) .success-flash { top: 92px !important; }
+    .mf-typing .match-columns:has(#guessForm):has(#globeContainer) > .opponent-column > .opponent-panel { order: 4; }
+    .mf-typing .match-columns:has(#guessForm) #globeContainer { height: max(150px, calc(var(--mf-visible) - 180px)) !important; }
+    .mf-typing.mf-tight .match-columns:has(#guessForm):not(:has(#globeContainer)) > .opponent-column { order: 5; }
+
+    /* Result window: HOME / NEW GAME stay at its bottom while the list scrolls */
+    .overlay-backdrop:not(.map-peek) .overlay-panel:has(.match-recap) > .overlay-actions {
+        position: sticky;
+        bottom: -22px;                          /* over the window's own bottom padding */
+        z-index: 2;
+        margin: 8px -16px -22px !important;
+        padding: 10px 12px 14px;
+        background: #fff;
+        box-shadow: 0 -6px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Waiting for a friend: one screen */
+    body:has(> .waiting-panel) { gap: 0 !important; padding-top: calc(64px + env(safe-area-inset-top, 0px)) !important; padding-bottom: 12px !important; }
+    body:has(> .waiting-panel) h1 { font-size: 27px !important; }
+    .waiting-sub { font-size: 16px !important; margin-top: 4px !important; }
+    .waiting-panel { margin-top: 8px !important; padding: 18px 16px !important; gap: 14px !important; }
+    body:has(> .waiting-panel) #bg-music-toggle { margin-top: 14px !important; }
+}
+
+/* Low computer screens: less empty space, so these pages need no scrolling */
+@media (min-width: 901px) and (max-height: 720px) {
+    body:has(> .waiting-panel) { padding: 20px !important; }
+    .waiting-panel { margin-top: 12px !important; padding: 26px 46px !important; gap: 16px !important; }
+    body:has(> .match-format-section) { padding-top: 12px !important; padding-bottom: 8px !important; gap: 2px !important; }
+    .match-format-section { margin-top: 10px !important; }
+    body:has(> .match-format-section) .top-area { margin-top: 8px !important; }
+    body:has(> .hub-header) { padding-top: 26px !important; padding-bottom: 10px !important; gap: 6px !important; }
+    .hub-header + .games-grid { margin-top: 8px !important; }
+    body:has(> .hub-header) .site-footer { margin-top: 12px !important; }
+    .match-type-card label { padding: 11px 14px 9px !important; }
+}

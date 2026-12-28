@@ -690,6 +690,8 @@ public class FlagsMultiplayerController {
             data.put("guessedFlagBase64", lastGuess.getGuessedFlagBase64());
             data.put("resultFlagBase64", lastGuess.getFlagDifferencesBase64());
             data.put("correct", lastGuess.isCorrect());
+            if (lastGuess.isCorrect() && engine.getRule() == com.example.flagdemo.BusinessLayer.MatchBL.MatchRule.PRECISION)
+                data.put("earnedPoints", com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring.pointsFor(engine.getHistory(mySlot).getLast().getAttempts()));
         }
 
         if (givenUpName != null) {

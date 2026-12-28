@@ -707,7 +707,6 @@ public class GlobeMultiplayerController {
                 flagData.put("humanSolved", humanSolved);
                 if (humanSolved) {
                     flagData.put("humanAttempts", myFlag.getAttempts());
-                    flagData.put("humanPoints", com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring.pointsFor(myFlag.getAttempts()));
                     flagData.put("humanTimeSeconds", myFlag.getTimeTakenSeconds());
                 }
 
@@ -715,7 +714,6 @@ public class GlobeMultiplayerController {
                 flagData.put("aiSolved", aiSolved);
                 if (aiSolved) {
                     flagData.put("aiAttempts", oppFlag.getAttempts());
-                    flagData.put("aiPoints", com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring.pointsFor(oppFlag.getAttempts()));
                     flagData.put("aiTimeSeconds", oppFlag.getTimeTakenSeconds());
                 }
 
