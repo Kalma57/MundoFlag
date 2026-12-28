@@ -210,6 +210,7 @@ public class DailyQuizController {
                                       HttpSession session) throws SQLException {
 
         FlagsViewModel viewModel = (FlagsViewModel) session.getAttribute("dailyQuizFlagsVM_" + gameId);
+        if (viewModel == null) return Map.of(); // session expired (idle, or the server restarted) - the page says so
         viewModel.Guess(countryName);
 
         List<GuessResultBL> guesses = viewModel.getGuesses();
@@ -237,6 +238,7 @@ public class DailyQuizController {
                                        HttpSession session) {
 
         FlagsViewModel viewModel = (FlagsViewModel) session.getAttribute("dailyQuizFlagsVM_" + gameId);
+        if (viewModel == null) return Map.of(); // session expired (idle, or the server restarted) - the page says so
         CountryBL target = viewModel.getTargetCountry();
 
         Map<String, Object> result = new LinkedHashMap<>();
@@ -272,6 +274,7 @@ public class DailyQuizController {
                                             HttpSession session) {
 
         DailyQuizStage2EngineBL stage2 = (DailyQuizStage2EngineBL) session.getAttribute("dailyQuizStage2Engine_" + gameId);
+        if (stage2 == null) return Map.of(); // session expired - the page says so
         DailyQuizNeighborGuessResult guessResult = stage2.guess(countryName, countryController);
 
         Map<String, Object> result = new LinkedHashMap<>();
@@ -304,6 +307,7 @@ public class DailyQuizController {
                                              HttpSession session) {
 
         DailyQuizStage2EngineBL stage2 = (DailyQuizStage2EngineBL) session.getAttribute("dailyQuizStage2Engine_" + gameId);
+        if (stage2 == null) return Map.of(); // session expired - the page says so
         List<CountryBL> revealed = stage2.giveUp();
 
         // Same shape as a guess result (flag + distance/color) so the client

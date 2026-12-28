@@ -36,6 +36,11 @@ public class GlobeAiOpponentPlan implements Serializable {
     /**
      * How many attempts the AI has made so far, given how much time has elapsed.
      */
+    /** Every attempt the plan holds, the final correct one included. */
+    public int getTotalAttempts() {
+        return attemptTimestamps.size();
+    }
+
     public int getAttemptsSoFar(double elapsedSeconds) {
         int count = 0;
         for (double t : attemptTimestamps) {

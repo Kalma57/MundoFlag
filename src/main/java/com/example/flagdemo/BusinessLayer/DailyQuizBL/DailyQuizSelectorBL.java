@@ -269,7 +269,7 @@ public final class DailyQuizSelectorBL {
      * worked out ahead of time from the public source code either.
      */
     private static CountryBL pickDeterministic(CountryController cc, LocalDate date) {
-        List<CountryBL> pool = CapitalGlobeTargetPicker.eligibleTargets(cc);
+        List<CountryBL> pool = CapitalGlobeTargetPicker.dailyQuizPool(cc);
         String key = secretKey();
         String seed = key == null ? date.toString() : key + "|" + date;
         int index = Math.floorMod(seed.hashCode(), pool.size());

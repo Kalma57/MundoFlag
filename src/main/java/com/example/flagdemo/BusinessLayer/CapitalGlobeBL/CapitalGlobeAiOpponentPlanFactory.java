@@ -34,6 +34,14 @@ public class CapitalGlobeAiOpponentPlanFactory {
                 minSeconds = 6; maxSeconds = 10;
                 correctProbability = 0.85;
             }
+            case VERY_HARD -> {
+                minSeconds = 4.5; maxSeconds = 8;
+                correctProbability = 0.91;
+            }
+            case EXPERT -> {
+                minSeconds = 3.5; maxSeconds = 6.5;
+                correctProbability = 0.95;
+            }
             default -> { // MEDIUM
                 minSeconds = 3; maxSeconds = 6;
                 correctProbability = 0.50;

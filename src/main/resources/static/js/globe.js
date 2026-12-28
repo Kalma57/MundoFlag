@@ -19,7 +19,7 @@ const countryNameMapping = {
     "St Pierre & Miquelon": "St. Pierre and Miquelon",
     "Turks & Caicos Islands": "Turks and Caicos Is.",
     "Wallis & Futuna": "Wallis and Futuna Is.",
-    "Svalbard & Jan Mayen": "Svalbard",
+    "Svalbard & Jan Mayen": "Svalbard and Jan Mayen",
     "South Georgia & South Sandwich Islands": "S. Geo. and the Is.",
     "Heard & McDonald Islands": "Heard I. and McDonald Is.",
 
@@ -47,6 +47,7 @@ const countryNameMapping = {
     "Eswatini": "eSwatini",
     "Cape Verde": "Cabo Verde",
     "Falkland Islands": "Falkland Is.",
+    "French Southern Territories": "Fr. S. Antarctic Lands",
     "Solomon Islands": "Solomon Is.",
 
     // Apostrophe fix (your DB uses a curly apostrophe ’, the map expects a straight one ')
@@ -98,7 +99,12 @@ const tinyCountriesExtras = {
     "Nauru": { lat: -0.52, lon: 166.93 },
     "San Marino": { lat: 43.94, lon: 12.45 },
     "Singapore": { lat: 1.35, lon: 103.81 },
-    "Tuvalu": { lat: -7.10, lon: 177.64 }
+    "Tuvalu": { lat: -7.10, lon: 177.64 },
+    // no polygon of their own in the map data (Christmas and Cocos share one "Indian Ocean Ter.")
+    "Bouvet Island": { lat: -54.42, lon: 3.41 },
+    "Tokelau": { lat: -8.97, lon: -171.86 },
+    "Christmas Island": { lat: -10.45, lon: 105.69 },
+    "Cocos (Keeling) Islands": { lat: -12.16, lon: 96.87 }
 };
 
 // Some countries' map polygon is a MultiPolygon that includes overseas territories our own DB
@@ -186,7 +192,7 @@ function unwrapAntimeridianRings(data) {
 // a selection in the first place rather than letting the player pick something and then
 // silently fail on Confirm.
 const NON_PLAYABLE_TERRITORIES = new Set([
-    "Ashmore and Cartier Is.", "Fr. S. Antarctic Lands", "Indian Ocean Ter.",
+    "Ashmore and Cartier Is.", "Indian Ocean Ter.",
     "N. Cyprus", "Palestine", "Siachen Glacier", "Somaliland", "Åland"
 ]);
 
@@ -574,6 +580,59 @@ function animate() {
     requestAnimationFrame(animate);
     if (controls) controls.update();
     if (renderer && scene && camera) renderer.render(scene, camera);
+    if (markers.length) positionMarkers();
+}
+
+// ---------- Name labels pinned to places on the globe (Border Hop's start and goal) ----------
+// Plain HTML elements laid over the canvas and moved every frame to where their spot projects
+// on screen - only a couple of them, so this costs next to nothing - and hidden while their
+// spot is on the far side of the globe.
+let markers = [];
+const markerPoint = new THREE.Vector3();
+
+/** Replaces the labels: [{ text, lat, lng, className }]. Pass [] to remove them. */
+export function setMarkers(list) {
+    markers.forEach(m => m.el.remove());
+    markers = [];
+    const canvas = renderer && renderer.domElement;
+    if (!canvas || !canvas.parentElement) return;
+    (list || []).forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'globe-marker' + (item.className ? ' ' + item.className : '');
+        el.textContent = item.text;
+        el.style.position = 'absolute';
+        el.style.pointerEvents = 'none';
+        el.style.transform = 'translate(-50%, -120%)';
+        el.style.zIndex = '2';
+        canvas.parentElement.appendChild(el);
+        markers.push({ el, lat: item.lat, lng: item.lng });
+    });
+    if (markers.length) positionMarkers();
+}
+
+function positionMarkers() {
+    if (!world || !camera || !renderer) return;
+    const canvas = renderer.domElement;
+    const camDir = camera.position.clone().normalize();
+    markers.forEach(m => {
+        const c = world.getCoords(m.lat, m.lng, 0.02);
+        markerPoint.set(c.x, c.y, c.z);
+        const facing = markerPoint.clone().normalize().dot(camDir);
+        if (facing < 0.2) { m.el.style.display = 'none'; return; }
+        markerPoint.project(camera);
+        m.el.style.display = '';
+        m.el.style.left = (canvas.offsetLeft + (markerPoint.x + 1) / 2 * canvas.clientWidth) + 'px';
+        m.el.style.top = (canvas.offsetTop + (1 - markerPoint.y) / 2 * canvas.clientHeight) + 'px';
+    });
+}
+
+/** Turns the globe to face a point from a chosen distance (altitude in globe radii, e.g. 1.6). */
+export function showPoint(lat, lng, altitude = 1.6) {
+    if (!world || !camera) return;
+    const { x, y, z } = world.getCoords(lat, lng, altitude);
+    camera.position.set(x, y, z);
+    camera.lookAt(0, 0, 0);
+    if (controls) controls.update();
 }
 
 export function resetGlobeColors() {

@@ -64,6 +64,13 @@ public class FlagsMatchEngineBL implements java.io.Serializable {
 
     private final List<MatchRoundResult> roundHistory = new ArrayList<>();
 
+    // -------------------- PRECISION rule (fewest guesses wins) --------------------
+    private MatchRule rule = MatchRule.SPEED;
+    private Double humanSolvedAt;        // round-elapsed second the human found the target
+    private int humanSolveCount;
+    private CountryBL openingCountry;     // shared random first guess, shown to both, not counted
+    private GuessResultBL openingResult;
+
     // -------------------- Constructor --------------------
 
     public FlagsMatchEngineBL(CountryController cc, DifficultyLevel difficulty, AiSkillLevel aiLevel, int pointsToWin) {
@@ -72,6 +79,14 @@ public class FlagsMatchEngineBL implements java.io.Serializable {
         this.aiLevel = aiLevel;
         this.pointsToWin = pointsToWin;
     }
+
+    /** Must be called before {@link #startMatch()}. */
+    public void setRule(MatchRule rule) { this.rule = rule == null ? MatchRule.SPEED : rule; }
+    public MatchRule getRule() { return rule; }
+    private final java.util.List<PrecisionRoundInfo> precisionHistory = new java.util.ArrayList<>();
+    public java.util.List<PrecisionRoundInfo> getPrecisionHistory() { return precisionHistory; }
+    public PrecisionRoundInfo getLastPrecisionRound() { return precisionHistory.isEmpty() ? null : precisionHistory.get(precisionHistory.size() - 1); }
+    private boolean precision() { return rule == MatchRule.PRECISION; }
 
     // -------------------- Match / Round control --------------------
 
@@ -84,6 +99,7 @@ public class FlagsMatchEngineBL implements java.io.Serializable {
         this.roundNumber = 0;
         this.matchOver = false;
         this.roundHistory.clear();
+        this.precisionHistory.clear();
         this.matchStartTimeMillis = System.currentTimeMillis();
         startNextRound();
     }
@@ -107,6 +123,22 @@ public class FlagsMatchEngineBL implements java.io.Serializable {
         roundStartTimeMillis = System.currentTimeMillis();
         pausedMillisThisRound = 0;
         aiPlan = AiOpponentPlanFactory.createPlan(aiLevel, cc, currentTarget, difficulty);
+        humanSolvedAt = null;
+        humanSolveCount = 0;
+        openingCountry = null;
+        openingResult = null;
+        if (precision()) {
+            List<CountryBL> pool = cc.getFlagGameCountries();
+            do {
+                openingCountry = pool.get(new Random().nextInt(pool.size()));
+            } while (openingCountry.equals(currentTarget));
+            if (difficulty == DifficultyLevel.EASY) {
+                openingResult = new GuessResultBL(openingCountry, currentTarget, DifficultyLevel.EASY, null);
+                humanRevealedFlag = openingResult.getFlagDifferences();
+            } else {
+                openingResult = new GuessResultBL(openingCountry, currentTarget, DifficultyLevel.HARD);
+            }
+        }
     }
 
     private CountryBL selectRandomCountry() throws SQLException {
@@ -136,6 +168,7 @@ public class FlagsMatchEngineBL implements java.io.Serializable {
         // (e.g. two nearly-simultaneous requests) before crediting a human win.
         refreshAiTimeout();
         if (currentRoundWinner != RoundWinner.NONE) return null;
+        if (precision() && humanSolvedAt != null) return null; // already found it - waiting for the opponent
 
         humanAttemptsThisRound++;
         CountryBL guessedCountry = cc.getFlagGameCountryByName(countryName);
@@ -149,9 +182,17 @@ public class FlagsMatchEngineBL implements java.io.Serializable {
         }
 
         if (result.isCorrect()) {
-            currentRoundWinner = RoundWinner.HUMAN;
-            humanScore++;
-            finishRound();
+            if (precision()) {
+                humanSolvedAt = getRoundElapsedSeconds();
+                humanSolveCount = humanAttemptsThisRound;
+                refreshPrecision();
+            } else {
+                currentRoundWinner = RoundWinner.HUMAN;
+                humanScore++;
+                finishRound();
+            }
+        } else if (precision()) {
+            refreshPrecision(); // using up the opponent's count ends the round
         }
 
         return result;
@@ -174,6 +215,7 @@ public class FlagsMatchEngineBL implements java.io.Serializable {
      */
     public synchronized void refreshAiTimeout() {
         if (matchOver || paused || currentRoundWinner != RoundWinner.NONE) return;
+        if (precision()) { refreshPrecision(); return; }
         double elapsed = getRoundElapsedSeconds();
         if (aiPlan.isSolved(elapsed)) {
             currentRoundWinner = RoundWinner.AI;
@@ -182,7 +224,41 @@ public class FlagsMatchEngineBL implements java.io.Serializable {
         }
     }
 
+    // -------------------- PRECISION --------------------
+
+    private final PrecisionJudgeBL.Side humanSide = new PrecisionJudgeBL.Side() {
+        public Double solvedAt(double now) { return humanSolvedAt; }
+        public int solveCount() { return humanSolveCount; }
+        public int attemptsAt(double t) { return humanAttemptsThisRound; }
+    };
+
+    private final PrecisionJudgeBL.Side aiSide = new PrecisionJudgeBL.Side() {
+        public Double solvedAt(double now) { return aiPlan.isSolved(now) ? aiPlan.getSolveTimeSeconds() : null; }
+        public int solveCount() { return aiPlan.getTotalAttempts(); }
+        public int attemptsAt(double t) { return aiPlan.getAttemptsSoFar(t); }
+    };
+
+    private void refreshPrecision() {
+        if (currentRoundWinner != RoundWinner.NONE) return;
+        PrecisionJudgeBL.Verdict verdict = PrecisionJudgeBL.decide(getRoundElapsedSeconds(),
+                PrecisionJudgeBL.FLAGS_ROUND_CAP_SECONDS, humanSide, aiSide);
+        switch (verdict) {
+            case A -> { currentRoundWinner = RoundWinner.HUMAN; humanScore++; finishRound(); }
+            case B -> { currentRoundWinner = RoundWinner.AI; aiScore++; finishRound(); }
+            case DRAW -> { currentRoundWinner = RoundWinner.DRAW; finishRound(); }
+            case PENDING -> { }
+        }
+    }
+
+    public boolean isHumanSolved() { return humanSolvedAt != null; }
+    public int getHumanSolveCount() { return humanSolveCount; }
+    public boolean isAiSolved() { return aiPlan != null && aiPlan.isSolved(getRoundElapsedSeconds()); }
+    public int getAiSolveCount() { return aiPlan != null ? aiPlan.getTotalAttempts() : 0; }
+    public double getGraceLeft() { return PrecisionJudgeBL.graceLeft(getRoundElapsedSeconds(), humanSide, aiSide); }
+    public GuessResultBL getOpeningResult() { return openingResult; }
+
     private void finishRound() {
+        if (precision()) precisionHistory.add(PrecisionRoundInfo.of(roundNumber, humanSolvedAt, humanSolveCount, (aiPlan.isSolved(getRoundElapsedSeconds()) ? aiPlan.getSolveTimeSeconds() : null), aiPlan.getTotalAttempts()));
         double elapsed = getRoundElapsedSeconds();
         int aiAttemptsAtEnd = aiPlan.getAttemptsSoFar(elapsed);
         roundHistory.add(new MatchRoundResult(roundNumber, currentRoundWinner, currentTarget.getName(), humanAttemptsThisRound, aiAttemptsAtEnd));

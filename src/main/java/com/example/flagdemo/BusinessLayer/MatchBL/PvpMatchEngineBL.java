@@ -92,6 +92,21 @@ public class PvpMatchEngineBL implements java.io.Serializable {
 
     private final List<PvpRoundResult> roundHistory = new ArrayList<>();
 
+    // -------------------- PRECISION rule (fewest guesses wins) --------------------
+    private MatchRule rule = MatchRule.SPEED;
+    private Double solvedAt1, solvedAt2;
+    private int solveCount1, solveCount2;
+    private CountryBL openingCountry;            // shared random first guess, shown to both, not counted
+    private GuessResultBL openingResult1, openingResult2;
+
+    /** Must be called before {@link #startMatch()}. */
+    public void setRule(MatchRule rule) { this.rule = rule == null ? MatchRule.SPEED : rule; }
+    public MatchRule getRule() { return rule; }
+    private final java.util.List<PrecisionRoundInfo> precisionHistory = new java.util.ArrayList<>();
+    public java.util.List<PrecisionRoundInfo> getPrecisionHistory() { return precisionHistory; }
+    public PrecisionRoundInfo getLastPrecisionRound() { return precisionHistory.isEmpty() ? null : precisionHistory.get(precisionHistory.size() - 1); }
+    private boolean precision() { return rule == MatchRule.PRECISION; }
+
     // -------------------- Constructor --------------------
 
     public PvpMatchEngineBL(CountryController cc, DifficultyLevel difficulty, int pointsToWin) {
@@ -111,6 +126,7 @@ public class PvpMatchEngineBL implements java.io.Serializable {
         this.roundNumber = 0;
         this.matchOver = false;
         this.roundHistory.clear();
+        this.precisionHistory.clear();
         this.matchStartTimeMillis = System.currentTimeMillis();
         startNextRound();
     }
@@ -143,6 +159,26 @@ public class PvpMatchEngineBL implements java.io.Serializable {
         pausedMillisThisRound = 0;
         ready1 = false;
         ready2 = false;
+        solvedAt1 = null; solvedAt2 = null;
+        solveCount1 = 0; solveCount2 = 0;
+        openingCountry = null; openingResult1 = null; openingResult2 = null;
+        if (precision()) {
+            do {
+                openingCountry = selectRandomCountry();
+            } while (openingCountry.equals(currentTarget));
+            openingResult1 = openingResultFor(1);
+            openingResult2 = openingResultFor(2);
+        }
+    }
+
+    /** The opening guess as each player sees it; on EASY it also seeds that player's revealed flag. */
+    private GuessResultBL openingResultFor(int slot) {
+        if (difficulty == DifficultyLevel.EASY) {
+            GuessResultBL r = new GuessResultBL(openingCountry, currentTarget, DifficultyLevel.EASY, null);
+            if (slot == 1) revealedFlag1 = r.getFlagDifferences(); else revealedFlag2 = r.getFlagDifferences();
+            return r;
+        }
+        return new GuessResultBL(openingCountry, currentTarget, DifficultyLevel.HARD);
     }
 
     private CountryBL selectRandomCountry() throws SQLException {
@@ -166,6 +202,7 @@ public class PvpMatchEngineBL implements java.io.Serializable {
         refreshPauseTimeout();
         if (matchOver || paused) return null;
         if (currentRoundWinner != PvpRoundWinner.NONE) return null;
+        if (precision() && (slot == 1 ? solvedAt1 : solvedAt2) != null) return null; // already found it
 
         CountryBL guessedCountry = cc.getFlagGameCountryByName(countryName);
         GuessResultBL result;
@@ -192,6 +229,15 @@ public class PvpMatchEngineBL implements java.io.Serializable {
                     GuessResultBL.calculateMatchPercentage(result.getFlagDifferences(), difficulty == DifficultyLevel.EASY));
         }
 
+        if (precision()) {
+            if (result.isCorrect()) {
+                if (slot == 1) { solvedAt1 = getRoundElapsedSeconds(); solveCount1 = attempts1; }
+                else           { solvedAt2 = getRoundElapsedSeconds(); solveCount2 = attempts2; }
+            }
+            refreshPrecision();
+            return result;
+        }
+
         if (result.isCorrect()) {
             currentRoundWinner = (slot == 1) ? PvpRoundWinner.PLAYER1 : PvpRoundWinner.PLAYER2;
             if (slot == 1) score1++; else score2++;
@@ -208,6 +254,7 @@ public class PvpMatchEngineBL implements java.io.Serializable {
     public synchronized void giveUpRound(int slot) {
         refreshPauseTimeout();
         if (matchOver || paused || currentRoundWinner != PvpRoundWinner.NONE) return;
+        if (precision() && (slot == 1 ? solvedAt1 : solvedAt2) != null) return; // found it - nothing to give up
         if (slot == 1) {
             currentRoundWinner = PvpRoundWinner.PLAYER2;
             score2++;
@@ -218,7 +265,37 @@ public class PvpMatchEngineBL implements java.io.Serializable {
         finishRound();
     }
 
+    // -------------------- PRECISION --------------------
+
+    private PrecisionJudgeBL.Side side(int slot) {
+        return new PrecisionJudgeBL.Side() {
+            public Double solvedAt(double now) { return slot == 1 ? solvedAt1 : solvedAt2; }
+            public int solveCount() { return slot == 1 ? solveCount1 : solveCount2; }
+            public int attemptsAt(double t) { return slot == 1 ? attempts1 : attempts2; }
+        };
+    }
+
+    /** Settles the round once the PRECISION rules allow it (called on every guess and status poll). */
+    private void refreshPrecision() {
+        if (!precision() || matchOver || paused || currentTarget == null || currentRoundWinner != PvpRoundWinner.NONE) return;
+        PrecisionJudgeBL.Verdict verdict = PrecisionJudgeBL.decide(getRoundElapsedSeconds(),
+                PrecisionJudgeBL.FLAGS_ROUND_CAP_SECONDS, side(1), side(2));
+        switch (verdict) {
+            case A -> { currentRoundWinner = PvpRoundWinner.PLAYER1; score1++; finishRound(); }
+            case B -> { currentRoundWinner = PvpRoundWinner.PLAYER2; score2++; finishRound(); }
+            case DRAW -> { currentRoundWinner = PvpRoundWinner.DRAW; finishRound(); }
+            case PENDING -> { }
+        }
+    }
+
+    public boolean isSolved(int slot) { return (slot == 1 ? solvedAt1 : solvedAt2) != null; }
+    public int getSolveCount(int slot) { return slot == 1 ? solveCount1 : solveCount2; }
+    public double getGraceLeft() { return precision() ? PrecisionJudgeBL.graceLeft(getRoundElapsedSeconds(), side(1), side(2)) : -1; }
+    public CountryBL getOpeningCountry() { return openingCountry; }
+    public GuessResultBL getOpeningResult(int slot) { return slot == 1 ? openingResult1 : openingResult2; }
+
     private void finishRound() {
+        if (precision()) precisionHistory.add(PrecisionRoundInfo.of(roundNumber, solvedAt1, solveCount1, solvedAt2, solveCount2));
         roundHistory.add(new PvpRoundResult(roundNumber, currentRoundWinner, currentTarget.getName(), attempts1, attempts2));
 
         if (score1 >= pointsToWin || score2 >= pointsToWin) {
@@ -296,10 +373,10 @@ public class PvpMatchEngineBL implements java.io.Serializable {
      * the top of every mutating method, plus explicitly on every status poll.
      */
     public synchronized void refreshPauseTimeout() {
-        if (!paused) return;
-        if (System.currentTimeMillis() - pauseStartedAtMillis >= PAUSE_MAX_MILLIS) {
+        if (paused && System.currentTimeMillis() - pauseStartedAtMillis >= PAUSE_MAX_MILLIS) {
             resumeMatch();
         }
+        refreshPrecision();
     }
 
     public boolean isPaused() { return paused; }

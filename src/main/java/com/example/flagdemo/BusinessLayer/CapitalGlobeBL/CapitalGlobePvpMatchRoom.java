@@ -42,7 +42,8 @@ public class CapitalGlobePvpMatchRoom implements java.io.Serializable {
         this.roomCode = roomCode;
         this.gameMode = gameMode;
         this.bestOf = bestOf;
-        this.pointsToWin = bestOf > 0 ? (bestOf + 1) / 2 : 0;
+        // The lobby labels this "FIRST TO N": the chosen value is the net score to reach, as vs the computer
+        this.pointsToWin = Math.max(bestOf, 0);
         this.durationSeconds = durationSeconds;
         this.player1Token = player1Token;
         this.cc = cc;

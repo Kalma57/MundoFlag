@@ -42,7 +42,8 @@ public final class CapitalGlobeTargetPicker {
 
     private CapitalGlobeTargetPicker() {}
 
-    public static List<CountryBL> eligibleTargets(CountryController cc) {
+    /** Unchanged on purpose: the daily quiz's fallback pick is an index into this list. */
+    public static List<CountryBL> dailyQuizPool(CountryController cc) {
         List<CountryBL> pool = new ArrayList<>();
         for (CountryBL c : cc.getFlagGameCountries()) {
             if (!c.hasCapital()) continue;
@@ -51,6 +52,17 @@ public final class CapitalGlobeTargetPicker {
             if (NO_CLICKABLE_POLYGON.contains(c.getName())) continue;
             pool.add(c);
         }
+        return pool;
+    }
+
+    /**
+     * The game's targets: {@link #dailyQuizPool} minus a country whose capital name belongs to
+     * another country too ("Kingston" means Jamaica, not Norfolk Island), so every capital shown
+     * has exactly one right country.
+     */
+    public static List<CountryBL> eligibleTargets(CountryController cc) {
+        List<CountryBL> pool = new ArrayList<>(dailyQuizPool(cc));
+        pool.removeIf(c -> com.example.flagdemo.BusinessLayer.CapitalBL.CapitalOptionsBuilder.capitalBelongsToAnother(cc, c));
         return pool;
     }
 

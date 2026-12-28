@@ -46,6 +46,17 @@ public class AiOpponentPlanFactory {
                 minSeconds = 8; maxSeconds = 18;
                 sampleSize = 10; // samples several candidates and keeps the closest match
             }
+            // VERY_HARD: ~9s a flag (about 13 flags in a 2-minute Blitz); EXPERT: ~7s (about 17)
+            case VERY_HARD -> {
+                minAttempts = 2; maxAttempts = 3;
+                minSeconds = 6.5; maxSeconds = 11.5;
+                sampleSize = 20;
+            }
+            case EXPERT -> {
+                minAttempts = 1; maxAttempts = 3;
+                minSeconds = 5; maxSeconds = 9;
+                sampleSize = 40;
+            }
             default -> { // MEDIUM
                 minAttempts = 4; maxAttempts = 6;
                 minSeconds = 22; maxSeconds = 38;

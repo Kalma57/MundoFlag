@@ -354,6 +354,7 @@ public class CapitalGlobeMultiplayerController {
         data.put("aiScore", engine.getScore(opponentSlot));
         data.put("roundNumber", engine.getRoundNumber());
         data.put("pointsToWin", engine.getPointsToWin());
+        data.put("tieBreak", engine.isTieBreak());
         data.put("bestOf", engine.getBestOf());
         data.put("humanAttempts", engine.getAttempts(mySlot));
         data.put("aiAttempts", engine.getAttempts(opponentSlot));

@@ -26,6 +26,11 @@ public class GlobePvpMatchRoom implements java.io.Serializable {
 
     private final CountryController cc;
 
+    /** SPEED (first right answer wins) or PRECISION (fewest guesses wins); Best-of rooms only. */
+    private volatile com.example.flagdemo.BusinessLayer.MatchBL.MatchRule rule = com.example.flagdemo.BusinessLayer.MatchBL.MatchRule.SPEED;
+    public void setRule(com.example.flagdemo.BusinessLayer.MatchBL.MatchRule rule) { this.rule = rule == null ? com.example.flagdemo.BusinessLayer.MatchBL.MatchRule.SPEED : rule; }
+    public com.example.flagdemo.BusinessLayer.MatchBL.MatchRule getRule() { return rule; }
+
     private final String player1Token;
     private volatile String player2Token;
 
@@ -76,6 +81,7 @@ public class GlobePvpMatchRoom implements java.io.Serializable {
             this.blitzEngine.startMatch();
         } else {
             this.engine = new PvpGlobeMatchEngineBL(cc, pointsToWin);
+            this.engine.setRule(rule);
             this.engine.startMatch();
         }
 
