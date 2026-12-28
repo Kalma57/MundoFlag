@@ -7,6 +7,8 @@ package com.example.flagdemo.BusinessLayer.MatchBL;
  * PRECISION - the side that finds it in fewer guesses wins; a tie goes to whoever found it first.
  * Both sides start from the same random opening guess, which is shown to both and not counted.
  * See {@link PrecisionJudgeBL} for when a round ends.
+ *
+ * In a Blitz (no rounds) SPEED counts right answers and PRECISION counts points: {@link BlitzScoring}.
  */
 public enum MatchRule {
     SPEED,

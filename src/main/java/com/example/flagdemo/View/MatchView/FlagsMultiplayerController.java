@@ -93,6 +93,7 @@ public class FlagsMultiplayerController {
     public String createBlitz(
             @RequestParam(name = "difficulty", defaultValue = "HARD") DifficultyLevel difficulty,
             @RequestParam(name = "durationSeconds", defaultValue = "60") int durationSeconds,
+            @RequestParam(name = "rule", defaultValue = "SPEED") String rule,
             Model model,
             HttpSession session) {
 
@@ -100,6 +101,7 @@ public class FlagsMultiplayerController {
 
         String token = UUID.randomUUID().toString();
         PvpMatchRoom room = registry.createBlitzRoom(difficulty, durationSeconds, token);
+        room.setRule(com.example.flagdemo.BusinessLayer.MatchBL.MatchRule.parse(rule));
         session.setAttribute("pvpToken_" + room.getRoomCode(), token);
 
         // Redirect to the GET room page so a refresh, Back, or Safari reopening the tab
@@ -182,6 +184,7 @@ public class FlagsMultiplayerController {
         model.addAttribute("difficulty", room.getDifficulty());
         model.addAttribute("allCountries", countryController.getFlagGameCountries());
 
+        model.addAttribute("rule", room.getRule().name());
         if (room.getGameMode() == PvpGameMode.BLITZ) {
             model.addAttribute("durationSeconds", room.getDurationSeconds());
             model.addAttribute("durationMinutes", room.getDurationSeconds() / 60);
@@ -190,7 +193,6 @@ public class FlagsMultiplayerController {
 
         model.addAttribute("bestOf", room.getBestOf());
         model.addAttribute("pointsToWin", room.getPointsToWin());
-        model.addAttribute("rule", room.getRule().name());
         return "FlagsScreens/FlagsPvpMatchScreen";
     }
 
@@ -577,8 +579,11 @@ public class FlagsMultiplayerController {
         data.put("roomStatus", viewModel.getRoom().getStatus().name());
         data.put("roomCode", viewModel.getRoom().getRoomCode());
 
-        data.put("humanScore", engine.getCorrectCount(mySlot));
-        data.put("aiScore", engine.getCorrectCount(opponentSlot));
+        data.put("rule", engine.getRule().name());
+        data.put("humanScore", engine.getScore(mySlot));
+        data.put("aiScore", engine.getScore(opponentSlot));
+        data.put("humanSolvedCount", engine.getCorrectCount(mySlot));
+        data.put("aiSolvedCount", engine.getCorrectCount(opponentSlot));
         data.put("humanAttempts", engine.getAttemptsThisFlag(mySlot));
         data.put("durationSeconds", engine.getDurationSeconds());
         data.put("elapsedSeconds", engine.getElapsedSeconds());
@@ -594,6 +599,16 @@ public class FlagsMultiplayerController {
         // Opponent progress - percentage/attempt-count only, never real guesses
         data.put("aiAttempts", engine.getAttemptsThisFlag(opponentSlot));
         data.put("aiProgressPercent", engine.getProgressPercent(opponentSlot));
+
+        // PRECISION: the free opening guess on the flag this player is on now (openingNumber tells
+        // the page when it is a new one)
+        GuessResultBL opening = engine.getOpening(mySlot);
+        if (opening != null && !engine.isMatchOver()) {
+            data.put("openingNumber", engine.getHistory(mySlot).size() + 1);
+            data.put("openingName", opening.getGuessedCountry().getName());
+            data.put("openingFlagBase64", opening.getGuessedFlagBase64());
+            data.put("openingResultBase64", opening.getFlagDifferencesBase64());
+        }
 
         boolean matchOver = engine.isMatchOver();
         data.put("matchOver", matchOver);
@@ -633,6 +648,7 @@ public class FlagsMultiplayerController {
                 flagData.put("humanSolved", humanSolved);
                 if (humanSolved) {
                     flagData.put("humanAttempts", myFlag.getAttempts());
+                    flagData.put("humanPoints", com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring.pointsFor(myFlag.getAttempts()));
                     flagData.put("humanTimeSeconds", myFlag.getTimeTakenSeconds());
                 }
 
@@ -640,6 +656,7 @@ public class FlagsMultiplayerController {
                 flagData.put("aiSolved", aiSolved);
                 if (aiSolved) {
                     flagData.put("aiAttempts", oppFlag.getAttempts());
+                    flagData.put("aiPoints", com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring.pointsFor(oppFlag.getAttempts()));
                     flagData.put("aiTimeSeconds", oppFlag.getTimeTakenSeconds());
                 }
 

@@ -49,12 +49,10 @@
                 if (!picked) return;
                 const card = picked.parentElement;
                 const about = textOf(card.querySelector('.option-desc, .match-type-desc'));
-                const off = section.classList.contains('rule-muted');        // a Blitz has no round rule
                 note.textContent = about;
                 value.textContent = textOf(card.querySelector('.option-icon, .match-type-icon')) + ' '
                     + textOf(card.querySelector('.option-title, .match-type-title'));
-                desc.textContent = off ? textOf(section.querySelector('.rule-blitz-note')) : about;
-                button.disabled = off;
+                desc.textContent = about;
                 button.style.setProperty('--accent',
                     getComputedStyle(card.querySelector('label')).getPropertyValue('--accent'));
             },
@@ -86,12 +84,19 @@
     const closeAll = () => pickers.forEach(p => p.toggle(false));
     document.addEventListener('click', e => { if (!e.target.closest('.open')) closeAll(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
-    // one choice can affect another row (Blitz turns the round rule off), so all rows refresh
-    document.addEventListener('change', () => pickers.forEach(p => p.show()));
-    pickers.forEach(p => p.show());
-
-    // lets the page's own listeners (e.g. Blitz greys out SPEED / PRECISION) see the restored choices
-    radios.filter(r => r.checked).forEach(r => r.dispatchEvent(new Event('change', { bubbles: true })));
+    // SPEED / PRECISION and rounds / Blitz explain each other: an explanation with data-blitz reads
+    // differently while a Blitz is picked, and one with data-precision while PRECISION is
+    const explained = [...document.querySelectorAll('[data-blitz], [data-precision]')].map(e => ({ e, usual: textOf(e) }));
+    const picked = name => (document.querySelector('input[name="' + name + '"]:checked') || {}).value || '';
+    const refresh = () => {
+        const blitz = picked('matchType').startsWith('BLITZ'), precision = picked('rule') === 'PRECISION';
+        for (const { e, usual } of explained) {
+            e.textContent = (blitz && e.dataset.blitz) || (precision && e.dataset.precision) || usual;
+        }
+        pickers.forEach(p => p.show());
+    };
+    document.addEventListener('change', refresh);
+    refresh();
 
     // saved when a game is actually started
     document.addEventListener('submit', e => {

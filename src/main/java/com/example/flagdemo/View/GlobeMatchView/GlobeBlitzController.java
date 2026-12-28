@@ -6,6 +6,7 @@ import com.example.flagdemo.BusinessLayer.GlobeBL.ProximityLevel;
 import com.example.flagdemo.BusinessLayer.GlobeMatchBL.GlobeBlitzEngineBL;
 import com.example.flagdemo.BusinessLayer.MatchBL.AiSkillLevel;
 import com.example.flagdemo.BusinessLayer.MatchBL.BlitzFlagResult;
+import com.example.flagdemo.BusinessLayer.MatchBL.MatchRule;
 import com.example.flagdemo.DataAccessLayer.CountryController;
 import com.example.flagdemo.ViewModel.GlobeMatchVM.GlobeBlitzViewModel;
 import jakarta.servlet.http.HttpSession;
@@ -38,23 +39,17 @@ public class GlobeBlitzController {
         this.countryController = countryController;
     }
 
-    /** Step 2 of 2 (mode/duration already chosen): pick the AI opponent skill. */
+    /** Old address of the separate Blitz setup page; a Blitz is now a length on the one setup page. */
     @GetMapping("/lobby")
-    public String lobby(
-            @RequestParam(name = "durationSeconds", defaultValue = "60") int durationSeconds,
-            Model model) {
-
-        durationSeconds = normalizeDuration(durationSeconds);
-        model.addAttribute("durationSeconds", durationSeconds);
-        model.addAttribute("durationMinutes", durationSeconds / 60);
-
-        return "GlobeScreens/GlobeBlitzLobbyScreen";
+    public String lobby(@RequestParam(name = "durationSeconds", defaultValue = "60") int durationSeconds) {
+        return "redirect:/Globe/match?matchType=BLITZ_" + normalizeDuration(durationSeconds);
     }
 
     @GetMapping("/start")
     public String start(
             @RequestParam(name = "aiLevel", defaultValue = "MEDIUM") AiSkillLevel aiLevel,
             @RequestParam(name = "durationSeconds", defaultValue = "60") int durationSeconds,
+            @RequestParam(name = "rule", defaultValue = "SPEED") String rule,
             Model model,
             HttpSession session) {
 
@@ -63,6 +58,7 @@ public class GlobeBlitzController {
         String matchId = UUID.randomUUID().toString();
 
         GlobeBlitzViewModel viewModel = new GlobeBlitzViewModel(countryController, aiLevel, durationSeconds);
+        viewModel.getEngine().setRule(MatchRule.parse(rule));
         viewModel.startMatch();
         // The clock waits for the page: the globe can take a few seconds to load on a phone, and
         // those seconds must not count (the computer would be playing while the player can't).
@@ -74,6 +70,7 @@ public class GlobeBlitzController {
 
         model.addAttribute("matchId", matchId);
         model.addAttribute("viewModel", viewModel);
+        model.addAttribute("rule", MatchRule.parse(rule).name());
         model.addAttribute("aiLevel", aiLevel);
         model.addAttribute("durationSeconds", durationSeconds);
         model.addAttribute("durationMinutes", durationSeconds / 60);
@@ -91,6 +88,7 @@ public class GlobeBlitzController {
     public Map<String, Object> restartAjax(
             @RequestParam(name = "aiLevel", defaultValue = "MEDIUM") AiSkillLevel aiLevel,
             @RequestParam(name = "durationSeconds", defaultValue = "60") int durationSeconds,
+            @RequestParam(name = "rule", defaultValue = "SPEED") String rule,
             @RequestParam(name = "oldMatchId", required = false) String oldMatchId,
             HttpSession session) {
 
@@ -99,6 +97,7 @@ public class GlobeBlitzController {
         durationSeconds = normalizeDuration(durationSeconds);
         String matchId = UUID.randomUUID().toString();
         GlobeBlitzViewModel viewModel = new GlobeBlitzViewModel(countryController, aiLevel, durationSeconds);
+        viewModel.getEngine().setRule(MatchRule.parse(rule));
         viewModel.startMatch();
         session.setAttribute("globeBlitzVM_" + matchId, viewModel);
 
@@ -185,8 +184,11 @@ public class GlobeBlitzController {
         GlobeBlitzEngineBL engine = viewModel.getEngine();
         Map<String, Object> data = new HashMap<>();
 
-        data.put("humanScore", engine.getHumanCorrectCount());
-        data.put("aiScore", engine.getAiCorrectCount());
+        data.put("rule", engine.getRule().name());
+        data.put("humanScore", engine.getHumanScore());
+        data.put("aiScore", engine.getAiScore());
+        data.put("humanSolvedCount", engine.getHumanCorrectCount());
+        data.put("aiSolvedCount", engine.getAiCorrectCount());
         data.put("humanAttempts", engine.getHumanAttemptsThisFlag());
         data.put("durationSeconds", engine.getDurationSeconds());
         data.put("elapsedSeconds", engine.getElapsedSeconds());
@@ -199,6 +201,23 @@ public class GlobeBlitzController {
         ProximityLevel aiProgressLevel = engine.getAiProgressLevel();
         data.put("aiProgressLevel", aiProgressLevel != null ? aiProgressLevel.name() : null);
         data.put("aiProgressColorHex", aiProgressLevel != null ? aiProgressLevel.getColorHex() : null);
+
+        // PRECISION: the free opening guess on the country this player is on now (openingNumber tells
+        // the page when it is a new one)
+        GuessResultGlobeBL opening = engine.getHumanOpening();
+        if (opening != null && !engine.isMatchOver()) {
+            data.put("openingNumber", engine.getHumanHistory().size() + 1);
+            CountryBL country = opening.getGuessedCountry();
+            Map<String, Object> o = new HashMap<>();
+            o.put("guessedName", country.getName());
+            o.put("colorHex", opening.getColorHex());
+            o.put("distance", opening.getDistance());
+            o.put("proximityLevel", opening.getProximityLevel().name());
+            o.put("lat", country.getLatitude());
+            o.put("lon", country.getLongitude());
+            o.put("flagPath", country.getFlagPath());
+            data.put("opening", o);
+        }
 
         boolean matchOver = engine.isMatchOver();
         data.put("matchOver", matchOver);
@@ -238,6 +257,7 @@ public class GlobeBlitzController {
                 flagData.put("humanSolved", humanSolved);
                 if (humanSolved) {
                     flagData.put("humanAttempts", humanFlag.getAttempts());
+                    flagData.put("humanPoints", com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring.pointsFor(humanFlag.getAttempts()));
                     flagData.put("humanTimeSeconds", humanFlag.getTimeTakenSeconds());
                 }
 
@@ -245,6 +265,7 @@ public class GlobeBlitzController {
                 flagData.put("aiSolved", aiSolved);
                 if (aiSolved) {
                     flagData.put("aiAttempts", aiFlag.getAttempts());
+                    flagData.put("aiPoints", com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring.pointsFor(aiFlag.getAttempts()));
                     flagData.put("aiTimeSeconds", aiFlag.getTimeTakenSeconds());
                 }
 

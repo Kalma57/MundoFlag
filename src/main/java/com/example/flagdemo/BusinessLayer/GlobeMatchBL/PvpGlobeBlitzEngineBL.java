@@ -4,6 +4,8 @@ import com.example.flagdemo.BusinessLayer.CountryBL;
 import com.example.flagdemo.BusinessLayer.GlobeBL.GuessResultGlobeBL;
 import com.example.flagdemo.BusinessLayer.GlobeBL.ProximityLevel;
 import com.example.flagdemo.BusinessLayer.MatchBL.BlitzFlagResult;
+import com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring;
+import com.example.flagdemo.BusinessLayer.MatchBL.MatchRule;
 import com.example.flagdemo.BusinessLayer.MatchBL.PvpRoundWinner;
 import com.example.flagdemo.DataAccessLayer.CountryController;
 
@@ -40,6 +42,11 @@ public class PvpGlobeBlitzEngineBL implements java.io.Serializable {
 
     /** The shared sequence of countries both players race through, fixed for the whole match. */
     private List<CountryBL> queue;
+
+    /** SPEED: most right answers wins. PRECISION: most points wins, see {@link BlitzScoring}. */
+    private MatchRule rule = MatchRule.SPEED;
+    /** PRECISION only: the free opening guess of each target, by its position in the queue. */
+    private List<CountryBL> openings;
 
     private long matchStartTimeMillis;
     private boolean matchOver;
@@ -91,6 +98,7 @@ public class PvpGlobeBlitzEngineBL implements java.io.Serializable {
             queue.add(c);
         }
         Collections.shuffle(queue);
+        openings = rule == MatchRule.PRECISION ? BlitzScoring.openingsFor(queue) : null;
 
         matchStartTimeMillis = System.currentTimeMillis();
         matchOver = false;
@@ -125,6 +133,7 @@ public class PvpGlobeBlitzEngineBL implements java.io.Serializable {
 
         CountryBL target = queue.get(slot == 1 ? queueIndex1 : queueIndex2);
         CountryBL guessedCountry = cc.getCountryByName(countryName);
+        if (guessedCountry == null) return null; // a typo costs no guess
         GuessResultGlobeBL result = new GuessResultGlobeBL(guessedCountry, target);
         int ordinal = result.getProximityLevel().ordinal();
 
@@ -248,6 +257,18 @@ public class PvpGlobeBlitzEngineBL implements java.io.Serializable {
 
     public boolean isMatchOver() { return matchOver; }
 
+    /** Right answers, or points in PRECISION - whoever has more when time runs out wins. */
+    public int getScore(int slot) { return BlitzScoring.score(rule, getHistory(slot)); }
+
+    /** The free guess on the country this player is on now; null in SPEED. */
+    public GuessResultGlobeBL getOpening(int slot) {
+        int index = slot == 1 ? queueIndex1 : queueIndex2;
+        return openings == null ? null : new GuessResultGlobeBL(openings.get(index), queue.get(index));
+    }
+
+    public void setRule(MatchRule rule) { this.rule = rule == null ? MatchRule.SPEED : rule; }
+    public MatchRule getRule() { return rule; }
+
     public int getCorrectCount(int slot) { return slot == 1 ? correctCount1 : correctCount2; }
     public int getAttemptsThisFlag(int slot) { return slot == 1 ? attemptsThisFlag1 : attemptsThisFlag2; }
     /** The best (closest) proximity band the given player has reached so far on their current country, or null if they haven't guessed yet. */
@@ -265,8 +286,9 @@ public class PvpGlobeBlitzEngineBL implements java.io.Serializable {
 
     public PvpRoundWinner getMatchWinner() {
         if (!matchOver) return PvpRoundWinner.NONE;
-        if (correctCount1 > correctCount2) return PvpRoundWinner.PLAYER1;
-        if (correctCount2 > correctCount1) return PvpRoundWinner.PLAYER2;
+        int score1 = getScore(1), score2 = getScore(2);
+        if (score1 > score2) return PvpRoundWinner.PLAYER1;
+        if (score2 > score1) return PvpRoundWinner.PLAYER2;
         return PvpRoundWinner.DRAW;
     }
 }
