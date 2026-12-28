@@ -84,19 +84,8 @@
     const closeAll = () => pickers.forEach(p => p.toggle(false));
     document.addEventListener('click', e => { if (!e.target.closest('.open')) closeAll(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
-    // SPEED / PRECISION and rounds / Blitz explain each other: an explanation with data-blitz reads
-    // differently while a Blitz is picked, and one with data-precision while PRECISION is
-    const explained = [...document.querySelectorAll('[data-blitz], [data-precision]')].map(e => ({ e, usual: textOf(e) }));
-    const picked = name => (document.querySelector('input[name="' + name + '"]:checked') || {}).value || '';
-    const refresh = () => {
-        const blitz = picked('matchType').startsWith('BLITZ'), precision = picked('rule') === 'PRECISION';
-        for (const { e, usual } of explained) {
-            e.textContent = (blitz && e.dataset.blitz) || (precision && e.dataset.precision) || usual;
-        }
-        pickers.forEach(p => p.show());
-    };
-    document.addEventListener('change', refresh);
-    refresh();
+    document.addEventListener('change', () => pickers.forEach(p => p.show()));
+    pickers.forEach(p => p.show());
 
     // saved when a game is actually started
     document.addEventListener('submit', e => {

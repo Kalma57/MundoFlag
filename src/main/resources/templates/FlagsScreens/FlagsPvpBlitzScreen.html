@@ -559,7 +559,7 @@
             color: #4CAF50;
         }
     </style>
-    <link rel="stylesheet" href="/css/mobile.css?v=17">
+    <link rel="stylesheet" href="/css/mobile.css?v=18">
 </head>
 
 <body th:attr="data-room-code=${roomCode},data-player-token=${playerToken},data-rule=${rule}">
@@ -572,7 +572,7 @@
         <span th:text="'🔑 ROOM: ' + ${roomCode}">ROOM: ABC123</span>
     </div>
     <div class="badge format">
-        <span th:text="'⏱️ ' + ${durationMinutes} + ' MINUTE' + (${durationMinutes} > 1 ? 'S' : '') + ' BLITZ' + (${rule} == 'PRECISION' ? ' - 🎯 PRECISION' : '')">⏱️ 1 MINUTE BLITZ</span>
+        <span th:text="'⏱️ ' + ${durationMinutes} + ' MIN BLITZ' + (${rule} == 'PRECISION' ? ' - 🎯 PRECISION' : '')">⏱️ 1 MINUTE BLITZ</span>
     </div>
 </div>
 
@@ -828,7 +828,6 @@
     function applyState(data) {
         if (!data || data.humanScore === undefined) { window.MundoGameGone(data); return; }
 
-        const earned = data.humanScore - Number(humanScoreText.textContent);
         humanScoreText.textContent = data.humanScore;
         aiScoreText.textContent = data.aiScore;
         humanAttemptsText.textContent = data.humanAttempts;
@@ -847,7 +846,7 @@
 
         if (data.guessedName) {
             addGuessCard(data.guessedName, data.guessedFlagBase64, data.resultFlagBase64, data.correct);
-            if (data.correct) flashSuccess(earned);
+            if (data.correct) flashSuccess(data.earnedPoints);
         }
 
         if (data.givenUpName) {
@@ -1076,6 +1075,6 @@
 <script src="/js/game-expired.js?v=1"></script>
 <script src="/js/blitz-end.js?v=1"></script>
 <script src="/js/bg-music.js?v=4"></script>
-<script src="/js/mobile.js?v=3"></script>
+<script src="/js/mobile.js?v=4"></script>
 </body>
 </html>

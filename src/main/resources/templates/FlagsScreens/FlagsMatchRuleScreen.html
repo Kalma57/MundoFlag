@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Free geography games: guess countries by their flags, find them on a 3D globe, match capital cities, and take a new daily quiz. Play solo, against the computer, or 1v1 with a friend.">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <!-- "Add to Home Screen" opens the game full screen, like the app -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="MundoFlag">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#E8F9F4">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MundoFlag">
+    <meta property="og:title" content="MundoFlag - geography games">
+    <meta property="og:description" content="Guess countries by their flags, find them on a 3D globe, match capital cities, and take a new daily quiz. Solo, vs the computer, or 1v1 with a friend.">
+    <meta property="og:image" th:if="${siteUrl}" th:content="${siteUrl} + '/img/og-image.png'">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <title th:text="${friend} ? 'Flags - 1v1 vs Friend' : 'Flags - 1v1 vs Computer'">Flags - 1v1</title>
+
+    <link rel="stylesheet" href="/css/fonts.css?v=1">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        h1, h2, .mode-title { font-family: 'Baloo 2', 'Nunito', sans-serif; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            padding: 60px 20px;
+            background: linear-gradient(-45deg, #e8f7ee, #f9f9f9, #e1f5e6, #f0fff3);
+            background-size: 400% 400%;
+            animation: gradientMove 12s ease infinite;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientMove {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glow {
+            position: fixed;
+            width: 350px;
+            height: 350px;
+            background: #4CAF50;
+            opacity: 0.15;
+            filter: blur(120px);
+            border-radius: 50%;
+            animation: float 8s infinite alternate ease-in-out;
+            pointer-events: none;
+        }
+
+        .glow1 { top: 5%; left: 10%; }
+        .glow2 { bottom: 5%; right: 10%; }
+
+        @keyframes float {
+            from { transform: translateY(0px); }
+            to   { transform: translateY(-60px); }
+        }
+
+        .back-link {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 21px;
+            font-weight: bold;
+            color: #4CAF50;
+            text-decoration: none;
+            padding: 10px 18px;
+            background: rgba(255,255,255,0.85);
+            border-radius: 999px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+            transition: 0.3s;
+        }
+
+        .back-link:hover { transform: translateX(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+
+        .lobby-header { position: relative; z-index: 1; text-align: center; margin-bottom: 10px; }
+
+        h1 {
+            font-size: 64px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            color: #4CAF50;
+            text-shadow: 0 8px 20px rgba(76,175,80,0.35);
+        }
+
+        .lobby-subtitle { font-size: 23px; color: #4a4a4a; margin-top: 10px; }
+
+        .modes-grid {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: repeat(5, minmax(250px, 1fr));
+            gap: 26px;
+            width: 100%;
+            max-width: 1600px;
+            margin-top: 25px;
+        }
+
+        .mode-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 12px;
+            padding: 30px 22px 26px;
+            text-decoration: none;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 22px;
+            border: 2px solid transparent;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+            transition: all 0.35s ease;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            border-color: var(--accent);
+            box-shadow: 0 22px 45px rgba(0,0,0,0.2);
+        }
+
+        .mode-icon { font-size: 40px; }
+        .mode-title { font-size: 26px; letter-spacing: 1px; color: #2c2c2c; }
+        .mode-desc { font-size: 23px; color: #666; min-height: 68px; }
+
+        .mode-cta {
+            margin-top: 4px;
+            padding: 9px 26px;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: white;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        .mode-card:hover .mode-cta { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(0,0,0,0.3); }
+
+        .mode-card.best5 { --accent: #8e24aa; --accent-dark: #6a1b9a; }
+        .mode-card.best7 { --accent: #6a1b9a; --accent-dark: #4a148c; }
+
+        /* Friend: joining needs only the code, so it sits right here, before any choice */
+        .join-box {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-top: 34px;
+            padding: 16px 26px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 22px;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+        }
+        .join-title { font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 24px; font-weight: 700; color: #2c2c2c; }
+        .join-error { flex-basis: 100%; padding: 8px 14px; border-radius: 12px; background: #fdeaea; color: #c62828; font-size: 17px; font-weight: 700; text-align: center; }
+        .room-code-input {
+            width: 190px;
+            padding: 9px 12px;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            text-align: center;
+            text-transform: uppercase;
+            color: #2c2c2c;
+            background: #fff;
+            border: 2px solid #4CAF50;
+            border-radius: 12px;
+            outline: none;
+        }
+        .room-code-input:focus { box-shadow: 0 0 0 4px color-mix(in srgb, #4CAF50 25%, transparent); }
+        .join-btn {
+            padding: 11px 26px;
+            font-size: 19px;
+            font-weight: 800;
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #4CAF50, #3f9142);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+        }
+        @media (max-width: 700px) {
+            .join-box { width: 100%; max-width: 440px; gap: 6px 8px; margin-top: 12px; padding: 8px 12px 12px; border-radius: 18px; }
+            .join-title { flex-basis: 100%; font-size: 18px; line-height: 1.2; text-align: center; }
+            .join-error { padding: 5px 10px; font-size: 14px; }
+            .room-code-input { flex: 1 1 0; width: 0; height: 44px; padding: 4px 8px; font-size: 20px; }
+            .join-btn { min-height: 44px; padding: 4px 18px; font-size: 16px; }
+        }
+    </style>
+    <link rel="stylesheet" href="/css/mobile.css?v=18">
+    <link rel="stylesheet" href="/css/phone-cards.css?v=2">
+</head>
+
+<body>
+
+<div class="glow glow1"></div>
+<div class="glow glow2"></div>
+
+<a class="back-link" href="/Flags">← Flags</a>
+
+<div class="lobby-header">
+    <h1><span th:text="${friend} ? '⚔️👥' : '⚔️'">⚔️</span> <th:block th:text="${friend} ? '1v1 vs Friend' : '1v1 vs Computer'">1v1 vs Computer</th:block></h1>
+    <p class="lobby-subtitle">How do you want to win?</p>
+</div>
+
+<div class="modes-grid">
+
+    <a class="mode-card best5" th:href="${friend} ? '/Flags/match/pvp/lobby?rule=SPEED' : '/Flags/match?rule=SPEED'">
+        <div class="mode-icon">⚡</div>
+        <h2 class="mode-title">SPEED</h2>
+        <p class="mode-desc">Same flag for both - be the first to guess it right</p>
+        <span class="mode-cta">CHOOSE ▶</span>
+    </a>
+
+    <a class="mode-card best7" th:href="${friend} ? '/Flags/match/pvp/lobby?rule=PRECISION' : '/Flags/match?rule=PRECISION'">
+        <div class="mode-icon">🎯</div>
+        <h2 class="mode-title">PRECISION</h2>
+        <p class="mode-desc">Same flag for both - find it in fewer guesses</p>
+        <span class="mode-cta">CHOOSE ▶</span>
+    </a>
+
+</div>
+
+<form class="join-box" th:if="${friend}" action="/Flags/match/pvp/join" method="post">
+    <div class="join-title">🔑 Got a code from a friend?</div>
+    <div class="join-error" th:if="${joinError}" th:text="${joinError}">Room not found.</div>
+    <input type="text" name="roomCode" class="room-code-input" placeholder="ABC123" aria-label="Room code" maxlength="6" required autocomplete="off">
+    <button type="submit" class="join-btn">JOIN ROOM</button>
+</form>
+
+<script src="/js/bg-music.js?v=4"></script>
+<script src="/js/mobile.js?v=4"></script>
+</body>
+</html>
