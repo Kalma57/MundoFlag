@@ -7,11 +7,12 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Scoring of a Blitz, shared by the Flags and Globe engines.
+ * What decides a Blitz, shared by the Flags and Globe engines.
  *
- * SPEED - one for every right answer.
- * PRECISION - points: {@value #FIRST_GUESS_POINTS} for a right first guess, one less for every extra
- * guess, never less than {@value #MIN_POINTS}. A skipped flag or country gives nothing.
+ * Globe - one for every right answer, never points; in PRECISION a tie goes to {@link #fewerGuesses}.
+ * Flags, SPEED - one for every right answer.
+ * Flags, PRECISION - points: {@value #FIRST_GUESS_POINTS} for a right first guess, one less for every extra
+ * guess, never less than {@value #MIN_POINTS}. A skipped flag gives nothing.
  */
 public final class BlitzScoring {
 
@@ -28,6 +29,15 @@ public final class BlitzScoring {
     public static int score(MatchRule rule, List<BlitzFlagResult> history) {
         return history.stream().filter(BlitzFlagResult::isSolved)
                 .mapToInt(r -> rule == MatchRule.PRECISION ? pointsFor(r.getAttempts()) : 1).sum();
+    }
+
+    /** Who needed fewer guesses for the right answers: above 0 the first side, below 0 the second, 0 a tie. */
+    public static int fewerGuesses(List<BlitzFlagResult> first, List<BlitzFlagResult> second) {
+        return Integer.compare(guesses(second), guesses(first));
+    }
+
+    private static int guesses(List<BlitzFlagResult> history) {
+        return history.stream().filter(BlitzFlagResult::isSolved).mapToInt(BlitzFlagResult::getAttempts).sum();
     }
 
     /**

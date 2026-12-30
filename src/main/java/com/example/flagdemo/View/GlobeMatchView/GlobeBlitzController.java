@@ -39,10 +39,10 @@ public class GlobeBlitzController {
         this.countryController = countryController;
     }
 
-    /** Old address of the separate Blitz setup page; a Blitz is now a length on the one setup page. */
+    /** Old address of the separate Blitz setup page; a Blitz is now a match length in the usual setup. */
     @GetMapping("/lobby")
-    public String lobby(@RequestParam(name = "durationSeconds", defaultValue = "60") int durationSeconds) {
-        return "redirect:/Globe/match?matchType=BLITZ_" + normalizeDuration(durationSeconds);
+    public String lobby() {
+        return "redirect:/Globe/match";
     }
 
     @GetMapping("/start")
@@ -257,7 +257,6 @@ public class GlobeBlitzController {
                 flagData.put("humanSolved", humanSolved);
                 if (humanSolved) {
                     flagData.put("humanAttempts", humanFlag.getAttempts());
-                    flagData.put("humanPoints", com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring.pointsFor(humanFlag.getAttempts()));
                     flagData.put("humanTimeSeconds", humanFlag.getTimeTakenSeconds());
                 }
 
@@ -265,7 +264,6 @@ public class GlobeBlitzController {
                 flagData.put("aiSolved", aiSolved);
                 if (aiSolved) {
                     flagData.put("aiAttempts", aiFlag.getAttempts());
-                    flagData.put("aiPoints", com.example.flagdemo.BusinessLayer.MatchBL.BlitzScoring.pointsFor(aiFlag.getAttempts()));
                     flagData.put("aiTimeSeconds", aiFlag.getTimeTakenSeconds());
                 }
 

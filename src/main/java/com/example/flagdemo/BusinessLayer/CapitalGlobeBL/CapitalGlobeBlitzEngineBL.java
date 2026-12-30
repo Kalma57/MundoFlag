@@ -136,11 +136,6 @@ public class CapitalGlobeBlitzEngineBL implements java.io.Serializable {
         if (matchOver) return;
 
         double elapsed = getElapsedSeconds();
-        if (elapsed >= durationSeconds) {
-            matchOver = true;
-            return;
-        }
-
         while (true) {
             double aiTargetAnswerTime = aiCurrentTargetStartElapsed + aiPlan.getAnswerTimeSeconds();
             if (aiTargetAnswerTime > elapsed || aiTargetAnswerTime >= durationSeconds) break;
@@ -156,6 +151,8 @@ public class CapitalGlobeBlitzEngineBL implements java.io.Serializable {
             if (aiQueueIndex >= queue.size()) aiQueueIndex = 0; // wrap-around safety net
             aiPlan = CapitalGlobeAiOpponentPlanFactory.createPlan(aiLevel);
         }
+        // Only now: what the AI finished while nobody was asking (a locked phone) still counts
+        if (elapsed >= durationSeconds) matchOver = true;
     }
 
     // -------------------- Pause / Resume --------------------

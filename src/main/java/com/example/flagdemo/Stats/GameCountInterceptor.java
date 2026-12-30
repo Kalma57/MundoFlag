@@ -43,6 +43,8 @@ public class GameCountInterceptor implements HandlerInterceptor, WebMvcConfigure
         if (ex != null || res.getStatus() >= 400) return;
         String ua = req.getHeader("User-Agent");
         if (ua == null || BOT.matcher(ua).find()) return;
+        // A Blitz picked on the setup page is passed on to /match/blitz/start, which counts it
+        if (res.getStatus() / 100 == 3 && req.getRequestURI().endsWith("/match/start")) return;
         String key = gameKey(req.getMethod(), req.getRequestURI());
         if (key != null) stats.count("game|" + key);
     }

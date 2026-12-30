@@ -43,7 +43,7 @@ public class PvpGlobeBlitzEngineBL implements java.io.Serializable {
     /** The shared sequence of countries both players race through, fixed for the whole match. */
     private List<CountryBL> queue;
 
-    /** SPEED: most right answers wins. PRECISION: most points wins, see {@link BlitzScoring}. */
+    /** SPEED: most right answers wins. PRECISION: the same, and a tie goes to fewer guesses. */
     private MatchRule rule = MatchRule.SPEED;
     /** PRECISION only: the free opening guess of each target, by its position in the queue. */
     private List<CountryBL> openings;
@@ -257,8 +257,8 @@ public class PvpGlobeBlitzEngineBL implements java.io.Serializable {
 
     public boolean isMatchOver() { return matchOver; }
 
-    /** Right answers, or points in PRECISION - whoever has more when time runs out wins. */
-    public int getScore(int slot) { return BlitzScoring.score(rule, getHistory(slot)); }
+    /** Countries guessed right - whoever has more when time runs out wins. */
+    public int getScore(int slot) { return getCorrectCount(slot); }
 
     /** The free guess on the country this player is on now; null in SPEED. */
     public GuessResultGlobeBL getOpening(int slot) {
@@ -286,9 +286,10 @@ public class PvpGlobeBlitzEngineBL implements java.io.Serializable {
 
     public PvpRoundWinner getMatchWinner() {
         if (!matchOver) return PvpRoundWinner.NONE;
-        int score1 = getScore(1), score2 = getScore(2);
-        if (score1 > score2) return PvpRoundWinner.PLAYER1;
-        if (score2 > score1) return PvpRoundWinner.PLAYER2;
+        int lead = Integer.compare(getScore(1), getScore(2));
+        if (lead == 0 && rule == MatchRule.PRECISION) lead = BlitzScoring.fewerGuesses(getHistory(1), getHistory(2));
+        if (lead > 0) return PvpRoundWinner.PLAYER1;
+        if (lead < 0) return PvpRoundWinner.PLAYER2;
         return PvpRoundWinner.DRAW;
     }
 }

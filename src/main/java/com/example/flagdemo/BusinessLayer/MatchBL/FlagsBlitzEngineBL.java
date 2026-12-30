@@ -198,11 +198,6 @@ public class FlagsBlitzEngineBL implements java.io.Serializable {
         if (matchOver) return;
 
         double elapsed = getElapsedSeconds();
-        if (elapsed >= durationSeconds) {
-            matchOver = true;
-            return;
-        }
-
         while (true) {
             double aiFlagSolveTime = aiCurrentFlagStartElapsed + aiPlan.getSolveTimeSeconds();
             if (aiFlagSolveTime > elapsed || aiFlagSolveTime >= durationSeconds) break;
@@ -217,6 +212,8 @@ public class FlagsBlitzEngineBL implements java.io.Serializable {
             if (aiQueueIndex >= queue.size()) aiQueueIndex = 0; // wrap-around safety net
             aiPlan = AiOpponentPlanFactory.createPlan(aiLevel, cc, queue.get(aiQueueIndex), difficulty);
         }
+        // Only now: what the AI finished while nobody was asking (a locked phone) still counts
+        if (elapsed >= durationSeconds) matchOver = true;
     }
 
     // -------------------- Pause / Resume --------------------

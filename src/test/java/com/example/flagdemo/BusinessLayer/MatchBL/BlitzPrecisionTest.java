@@ -13,7 +13,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Blitz played by PRECISION (points for few guesses) and by SPEED (number of right answers). */
+/** Blitz played by PRECISION (Flags: points for few guesses; Globe: a tie goes to fewer guesses) and by SPEED (number of right answers). */
 class BlitzPrecisionTest {
 
     private static CountryController cc;
@@ -78,28 +78,45 @@ class BlitzPrecisionTest {
     }
 
     @Test
-    void friendGlobeScoresByTheRule() throws Exception {
+    void globeCountsCountriesAndATieGoesToFewerGuesses() throws Exception {
         for (MatchRule rule : MatchRule.values()) {
-            PvpGlobeBlitzEngineBL e = new PvpGlobeBlitzEngineBL(cc, 0.6);
-            e.setRule(rule);
-            e.startMatch();
             boolean precision = rule == MatchRule.PRECISION;
-            assertEquals(precision, e.getOpening(1) != null);
-            e.submitGuess(1, e.getCurrentTarget(1).getName());
-            for (int i = 0; i < 2; i++) {
-                for (int k = 0; k < 4; k++) e.submitGuess(2, wrong(e.getCurrentTarget(2)));
+            PvpGlobeBlitzEngineBL tie = new PvpGlobeBlitzEngineBL(cc, 0.6), more = new PvpGlobeBlitzEngineBL(cc, 0.6);
+            for (PvpGlobeBlitzEngineBL e : List.of(tie, more)) {
+                e.setRule(rule);
+                e.startMatch();
+                assertEquals(precision, e.getOpening(1) != null);
+                e.submitGuess(1, wrong(e.getCurrentTarget(1)));
+                e.submitGuess(1, e.getCurrentTarget(1).getName());
                 e.submitGuess(2, e.getCurrentTarget(2).getName());
+                assertEquals(1, e.getScore(1));      // never points, however many guesses
+                assertEquals(1, e.getScore(2));
             }
-            assertEquals(precision ? 5 : 1, e.getScore(1));
-            assertEquals(2, e.getScore(2));
+            more.submitGuess(1, more.getCurrentTarget(1).getName());
             Thread.sleep(700);
-            e.refreshState();
-            assertEquals(precision ? PvpRoundWinner.PLAYER1 : PvpRoundWinner.PLAYER2, e.getMatchWinner());
+            tie.refreshState();
+            more.refreshState();
+            assertEquals(precision ? PvpRoundWinner.PLAYER2 : PvpRoundWinner.DRAW, tie.getMatchWinner());
+            assertEquals(PvpRoundWinner.PLAYER1, more.getMatchWinner());
         }
     }
 
+    /** A page that stops asking (a locked phone) must not stop the computer's score. */
     @Test
-    void computerFlagsAndGlobeGivePoints() {
+    void theComputerKeepsPlayingWhileNobodyAsks() throws Exception {
+        FlagsBlitzEngineBL f = new FlagsBlitzEngineBL(cc, DifficultyLevel.EASY, AiSkillLevel.EXPERT, 25);
+        f.startMatch();
+        java.lang.reflect.Field start = FlagsBlitzEngineBL.class.getDeclaredField("matchStartTimeMillis");
+        start.setAccessible(true);
+        start.setLong(f, System.currentTimeMillis() - 60_000);
+        f.refreshAiProgress();
+        assertTrue(f.isMatchOver());
+        assertTrue(f.getAiCorrectCount() > 0);
+        assertTrue(f.getAiHistory().stream().mapToDouble(BlitzFlagResult::getTimeTakenSeconds).sum() < 25);
+    }
+
+    @Test
+    void computerFlagsGivePointsAndGlobeCounts() {
         FlagsBlitzEngineBL f = new FlagsBlitzEngineBL(cc, DifficultyLevel.EASY, AiSkillLevel.EASY, 60);
         f.setRule(MatchRule.PRECISION);
         f.startMatch();
@@ -117,7 +134,7 @@ class BlitzPrecisionTest {
         assertNotEquals(g.getCurrentHumanTarget(), g.getHumanOpening().getGuessedCountry());
         g.humanGuess(g.getCurrentHumanTarget().getName());
         g.humanGiveUpFlag();
-        assertEquals(5, g.getHumanScore());
+        assertEquals(1, g.getHumanScore());
 
         FlagsBlitzEngineBL speed = new FlagsBlitzEngineBL(cc, DifficultyLevel.HARD, AiSkillLevel.EASY, 60);
         speed.startMatch();
