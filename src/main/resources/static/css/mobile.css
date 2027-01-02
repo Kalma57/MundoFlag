@@ -829,6 +829,8 @@
     .back-link, .badge-stack, .top-right-actions, .top-actions, .top-right-controls, .timer-badge, .daily-badges {
         position: absolute !important;
     }
+    /* Except the Daily Country quiz: a long page, so Pause and Home stay in the corner while scrolling */
+    body:has(#stage1) .top-right-controls { position: fixed !important; }
 }
 
 /* ================= "SEE ON MAP" (Globe matches, /js/answer-map.js) ================= */
@@ -903,6 +905,11 @@
 }
 @media (min-width: 701px) and (max-width: 1150px) {
     body:has(#stage1) { padding-top: 92px !important; }
+}
+/* Smaller Pause / Home here, so that while scrolling they stay beside the flags and not over them */
+@media (min-width: 701px) and (max-width: 1400px) {
+    body:has(#stage1) .top-right-controls { gap: 8px !important; right: 14px !important; }
+    body:has(#stage1) .top-right-controls > * { font-size: 15px !important; padding: 9px 15px !important; }
 }
 
 /* Result windows: link buttons look like the other buttons; the music button steps aside for the answer bar */
